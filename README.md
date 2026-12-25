@@ -1,0 +1,42 @@
+# RAKETAZO
+
+Tenis arcade en pixel art 3D para navegador: 40 personajes, 12 estadios, copas, jefes y un mundo con cinco zonas que se recorre andando. Hecho con JavaScript y Three.js, sin compilar nada.
+
+## Jugar en local
+
+Los módulos de JavaScript necesitan un servidor; abrir `index.html` con doble clic no funciona.
+
+```
+python -m http.server 8000
+```
+
+Y luego `http://localhost:8000`. Hace falta conexión: Three.js y las fuentes se cargan de internet.
+
+## Controles
+
+| Tecla | Paseando | En partido |
+|---|---|---|
+| WASD o flechas | Caminar | Moverse |
+| Mayús | Correr | Acelerón |
+| E | Entrar, hablar, usar | Técnica del elemento |
+| J K L I O | | Liftado, plano, cortado, dejada, globo |
+| Espacio | | Súper golpe |
+| M | Menú | |
+
+En móvil se juega tocando la pantalla.
+
+## Dónde está cada cosa
+
+- `js/game.js`, `js/match.js`, `js/physics.js`: partido, reglas y pelota
+- `js/arenas*.js`, `js/court.js`: estadios
+- `js/hub.js`: la plaza
+- `js/mundo.js`, `js/zonas.js`, `js/desierto.js`: el mundo, sus minijuegos y sus zonas
+- `js/ui*.js`, `css/style.css`: menús y marcador
+- `js/data/`: personajes, diálogos, encargos, raquetas, premios
+- `assets/`: retratos, fondos, sonidos y animaciones
+
+La partida se guarda en el navegador (`localStorage`), así que es distinta en cada dispositivo y en cada dirección web.
+
+## Créditos
+
+Animaciones base: Mesh2Motion (CC0). Sonidos: SFX Kit by Wyzowl (CC0). Motor: three.js (MIT).

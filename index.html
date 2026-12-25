@@ -1,0 +1,25 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<title>RAKETAZO</title>
+<meta name="claude:search" content="Videojuego de tenis arcade en pixel art 3D para navegador. Cuarenta personajes inventados de siete naciones, agua, aire, fuego, tierra, eclipse, escarcha y arena, y doce estadios vivos al aire libre: lago de otoño, mar de nubes, caldera, selva y eclipse. Modo Viaje con mapa, copas, retos, Corona, supervivencia y dos jugadores en un teclado. Se juega con teclado o pantalla táctil.">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Jersey+10&display=swap">
+<link rel="stylesheet" href="css/style.css">
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
+</head>
+<body>
+<canvas id="gl" aria-label="Pista de tenis en 3D"></canvas>
+<canvas id="fx"></canvas>
+<div id="hud" hidden></div>
+<main id="ui"></main>
+<div id="modal" hidden></div>
+<div id="touch" hidden></div>
+<div id="fade"></div>
+<div id="load"><div class="l0"><i class="lsun"></i><i class="lhill"></i><i class="lcourt"></i><i class="lnet"></i><i class="lb"></i><strong>RAKETAZO</strong><span id="loadtxt">Abriendo las puertas de la plaza…</span></div></div>
+<script type="module" src="js/main.js" onerror="document.getElementById('loadtxt').textContent='No se ha podido cargar el motor 3D. Comprueba la conexión y recarga.'"></script>
+</body>
+</html>
