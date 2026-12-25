@@ -4,19 +4,22 @@ import { Avatar, POSE_N } from './avatar.js';
 import { Stadium, loadArena, backdrop, image } from './court.js';
 import { VECINOS } from './data/vecinos.js';
 import { Plaza } from './hub.js';
+import { gentesDe } from './puertas.js';
 import { Post, LIT, setLight, BAY } from './px.js';
 import { Fx, K as KF, Trail, Swoosh, decal, EL } from './fx.js';
 import { loadChars } from './chars.js';
 import { trophy } from './trophy.js';
 import { Gigante } from './gigantes.js';
 import { JefeVista } from './jefesv.js';
-import { suelta } from './dashes.js';
+import { suelta, DASH } from './dashes.js';
+import { FIRMA } from './data/supers.js';
 import { Clima } from './clima.js';
 import { Escena } from './escenas.js';
 import { charMat } from './px.js';
 import { racketGeo, racketMat, stringMat, tickRackets } from './racket.js';
 import { WALL } from './arcade.js';
 import { Sculpt } from './sculpt.js';
+import { Primera } from './primera.js';
 import { SUPERS, ELEMENTS } from './data/players.js';
 import { speedOf, COURT, ZONES } from './physics.js';
 import { SHOTS, TECHS, SPIN_COL } from './shots.js';
@@ -110,9 +113,12 @@ export class View {
   async openPlaza(me, gear, ids, vigente = () => true) {
     const [A, G] = await Promise.all([loadArena('agua'), image('assets/gente.png'), loadChars([me.id, ...ids, ...VECINOS.filter((n) => !n.zona).map((n) => n.id)])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (!this.pl) this.pl = new Plaza(A, this.q, G); this.pz = this.pl; this.pz.enter(me, gear, ids); this.pzOn = true; this.post.pal('plaza'); this.resize(); return true;
   }
-  /** Una zona del mundo: se queda en memoria hasta que visitas otra */
+  idsZona(Z, me) { return [...Z.npcs.map((q) => q[0]), ...gentesDe(Z, me), ...VECINOS.filter((n) => n.zona === Z.id).map((n) => n.id)]; }
+  /** Va dejando listas las zonas vecinas mientras paseas: una pieza cada vez, para no dar tirones */
+  async adelanta(zs, me) { const k = this.adK = (this.adK || 0) + 1, espera = (t) => new Promise((r) => setTimeout(r, t)); for (const Z of zs) { await espera(1800); if (k !== this.adK || !this.pzOn) return; await loadArena(Z.pano).catch(() => 0); for (const id of this.idsZona(Z, me)) { await espera(260); if (k !== this.adK || !this.pzOn) return; await loadChars([id]).catch(() => 0); } } }
+  /** Una zona del mundo: las últimas visitadas se quedan en memoria */
   async openZona(Z, me, gear, vigente = () => true) {
-    const ids = [...Z.npcs.map((q) => q[0]), ...VECINOS.filter((n) => n.zona === Z.id).map((n) => n.id)], [A, G] = await Promise.all([loadArena(Z.pano), image('assets/gente.png'), loadChars([me.id, ...ids])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (this.pl === undefined) this.pl = this.pz || null; if (this.zn && this.zn.zo !== Z) { this.zn.F.dispose && this.zn.F.dispose(); this.zn.dispose(); this.zn = null; } if (!this.zn) this.zn = new Plaza(A, this.q, G, Z); this.pz = this.zn; this.pz.enterZona(me, gear); this.pzOn = true; this.post.pal(Z.pal); this.resize(); return true;
+    const ids = this.idsZona(Z, me.id), [A, G] = await Promise.all([loadArena(Z.pano), image('assets/gente.png'), loadChars([me.id, ...ids])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (this.pl === undefined) this.pl = this.pz || null; { const C = this.zc || (this.zc = new Map()); this.zn = C.get(Z.id) || null; if (this.zn) C.delete(Z.id); else this.zn = new Plaza(A, this.q, G, Z); C.set(Z.id, this.zn); const tope = matchMedia('(pointer:coarse)').matches ? 1 : 3; for (const [k, z] of C) { if (C.size <= tope) break; C.delete(k); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } } this.pz = this.zn; this.pz.enterZona(me, gear); this.pzOn = true; this.post.pal(Z.pal); this.resize(); return true;
   }
   async pzMe(d, gear, vigente) { await loadChars([d.id]); if (this.pzOn && vigente()) this.pz.setMe(d, gear); }
   closePlaza() { if (this.pz) this.pz.sleep(); this.pzOn = false; }
@@ -121,9 +127,12 @@ export class View {
   }
   /** Punto del suelo bajo el dedo o el ratón */
   ground(px, py) { const v = this._pv || (this._pv = V()); v.set(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(this.cam).sub(this.cam.position); if (v.y > -.02) return null; const k = -this.cam.position.y / v.y; return [this.cam.position.x + v.x * k, this.cam.position.z + v.z * k]; }
-  unload() { if (this.clima) { this.clima.dispose(); this.clima = null; } if (this.esc) { this.esc.dispose(); this.esc = null; } if (this.jv) { this.jv.dispose(); this.jv = null; } this.ladeo = 0; this.fw = null; this.closePlaza(); this.takeTrophy(); this.arcClear(); if (this.stadium) this.stadium.dispose(); this.stadium = null; this.av.forEach((v) => v.dispose()); this.av = []; }
+  unload() { this.finPrimera(); if (this.clima) { this.clima.dispose(); this.clima = null; } if (this.esc) { this.esc.dispose(); this.esc = null; } if (this.jv) { this.jv.dispose(); this.jv = null; } this.ladeo = 0; this.fw = null; this.closePlaza(); this.takeTrophy(); this.arcClear(); if (this.stadium) this.stadium.dispose(); this.stadium = null; this.av.forEach((v) => v.dispose()); this.av = []; }
 
   // ---------- Cámaras ----------
+  /** Primera persona: el cuerpo propio pasa a una capa que la cámara no mira; la sombra se queda */
+  primera(d, gear) { this.finPrimera(); if (!d) return; this.fp = new Primera(this, d, gear); const A = this.av[0], c = A.c, sh = [c.mats[2], c.mats[3]]; A.group.traverse((o) => { if (o.isMesh && !sh.includes(o.material)) o.layers.set(1); }); }
+  finPrimera() { this.F.ojos = null; if (this.fp) { this.fp.dispose(); this.fp = null; } this.cam.layers.enable(1); }
   setCam(mode, o = {}) { this.mode = mode; this.camO = o; this.camT = 0; if (o.cut !== false) this.camCut = true; }
   camera(dt, m) {
     if (this.stadium) this.stadium.show = ['fly', 'vs', 'win'].includes(this.mode) ? 1 : 0;
@@ -131,6 +140,7 @@ export class View {
     this.nr = .15; this.partes = null; if ((this.mode === 'play' && P) || this.mode === 'replay') { const s = this.mode === 'play' ? P[0].side : o.side || 1; this.partes = this._pt || (this._pt = {}); this.partes.s = s; this.partes.z = .45; }
     switch (this.mode) {
       case 'play': {
+        if (this.fp) { fov = this.fp.mira(dt, m, p, l); this.nr = .12; this.partes = null; this.rollT = clamp(m.yo.vx * m.yo.side, -7, 7) * -.0035; k = 26; break; }
         if (m.coop) { const q = m.yo, w = m.all[2], s = q.side, port = clamp(1.25 - asp, 0, .7); p.set((q.x + w.x) * .28, 7.6 + port * 5, (28 + port * 6) * s); l.set((q.x + w.x) * .2, 1.0, 1.2 * s); fov = 30 + port * 20 - (m.slow > 0 ? 3 : 0); k = 4.5; this.nr = 11.4 + port * 6; this.rollT = 0; break; }
         if (m.two) { const s = P[0].side, q = m.yo, w = m.all[1]; p.set((q.x + w.x) * .16, 8.6, Math.min(27, Math.max(q.v, 11.4) + 11.4) * s); l.set((q.x + w.x) * .12, .9, -.6 * s); fov = 42; k = 4.5; this.rollT = 0; break; }
         if (m.arc) { const q = P[0]; p.set(q.x * .62, 3.75 + Math.max(0, 1.25 - asp) * 4, Math.max(q.v, 11.4) + 7.8 + Math.max(0, 1.25 - asp) * 7); l.set(q.x * .42, .95, -1); fov = 41 + Math.max(0, 1.25 - asp) * 22 - (m.slow > 0 ? 6 : 0); k = 5; this.rollT = 0; break; }
@@ -161,7 +171,7 @@ export class View {
   frame(dt, m, ui) {
     this.t += dt; tickRackets(this.t); if (this.stadium) { this.stadium.update(dt, this.t); if (dt > 0 && this.set().effects) this.stadium.spawn(this.F, dt, KF); if (this.esc) this.esc.update(dt); if (this.clima) this.clima.update(dt, m); if (m && m.ball) this.stadium.bz = m.ball.z; }
     if (this.replay) this.playReplay(dt); else if (m) this.live(dt, m, ui);
-    this.camera(dt, m); this.snap(this.cam); this.draw(this.scene, this.cam);
+    this.camera(dt, m); if (this.fp) { const on = this.mode === 'play' && m && !this.replay; this.cam.layers[on ? 'disable' : 'enable'](1); this.F.ojos = on ? this.cam.position : null; if (on) { this.cam.updateMatrixWorld(); this.fp.paso_(dt, m); } else this.fp.hide(); } this.snap(this.cam); this.draw(this.scene, this.cam);
   }
   /** La luz principal acompaña a la cámara: el sol queda detrás, pero las caras no se apagan */
   key(sun, dx, dz) { const v = LIT.uSun.value, l = Math.hypot(dx, dz) || 1, n = Math.hypot(sun[0], sun[2]) || 1, d = (sun[0] * dx + sun[2] * dz) / l / n, k = d < .2 ? .55 : 0; v.set(sun[0] / n * .62 + dx / l * k, sun[1] * 1.15, sun[2] / n * .62 + dz / l * k); const m = Math.hypot(v.x, v.z); if (m < .35) { v.x += -dz / l * .5; v.z += dx / l * .5; } v.normalize(); }
@@ -184,8 +194,8 @@ export class View {
     });
     this.trailSup = m.lastShot && m.lastShot.sup && m.phase === 'rally' ? m.lastShot.sup : null; this.trailTech = m.phase === 'rally' && m.lastShot && m.lastShot.tech || null; this.heat = m.phase === 'rally' ? m.heat : 0; { const L = m.lastShot, on = m.phase === 'rally' && L; this.tk = on ? (L.fin ? 2.3 : L.weak ? .5 : .75 + (L.chg || 0) * .75) : 0; this.tint = on ? (L.fin ? '#ffd23a' : SPIN_COL[L.type] || '#f4ffa8') : '#f4ffa8'; } this.kindT = m.phase === 'rally' && m.lastShot ? { top: 1, flat: 2, slice: 3, smash: 2, serve: 2, volley: 2 }[m.lastShot.type] || 0 : 0; if (this.trailSup && b.live && dt > 0 && this.set().effects) this.F.superWake(this.trailSup, b.x, b.y, b.z, b.vx, b.vy, b.vz, this.hdr(SUPERS[this.trailSup].col), this.t); this.mine = m.lastHitter === 0 && m.P[0] === m.yo; this.setBall(b.x, b.y, b.z, b, dt * (m.k || 1)); this.fx(dt);
     // Halo, rastro elemental de la bola y energía del jugador preparado
-    { const g = b.live && b.tech === 'desierto' ? b.tt : 0; this.ball.visible = !(g > .16) || (g < .34 && Math.floor(this.t * 40) % 2 === 0); if (g > .16) this.tk = 0; }
-    { const L = m.lastShot, on = m.phase === 'rally' && L && this.set().effects, el = L ? L.tech || m.P[m.lastHitter]?.data.el : null, c = !on ? null : m.mod === 'bomba' ? (Math.sin(this.t * (m.fuse < 2 ? 40 : m.fuse < 4 ? 22 : 11)) > 0 ? '#ff3a1a' : '#ffd23a') : L.sup ? SUPERS[L.sup].col : L.tech ? EL[L.tech].l : L.fin ? '#ffd27a' : this.heat > .45 ? '#ff9a4a' : null, H = this.halo; H.visible = !!c; if (c) { H.position.copy(this.ball.position); H.quaternion.copy(this.cam.quaternion); H.u.c.value.set(c); H.scale.setScalar((L.sup ? .26 : L.tech ? .19 : L.fin ? .19 : .10 + this.heat * .08) * (Math.floor(this.t * 20) % 2 ? 1 : 1.15)); if (L.sup || L.tech) this.lightUp(c, b.x, Math.max(.5, b.y), b.z, L.sup ? 20 : 11); }
+    { const g = b.live && b.tech === 'desierto' ? b.tt : 0; const o = b.live && b.sup === 'sombra' && m.phase === 'rally' ? b.tt : 0; this.ball.visible = !(g > .16 || o > .16) || ((g || o) < .34 && Math.floor(this.t * 40) % 2 === 0); if (g > .16 || o > .16) this.tk = 0; this.oculta = o > .16; this.clones(b, m.phase === 'rally'); }
+    { const L = m.lastShot, on = m.phase === 'rally' && L && this.set().effects, el = L ? L.tech || m.P[m.lastHitter]?.data.el : null, c = !on ? null : m.mod === 'bomba' ? (Math.sin(this.t * (m.fuse < 2 ? 40 : m.fuse < 4 ? 22 : 11)) > 0 ? '#ff3a1a' : '#ffd23a') : L.sup ? SUPERS[L.sup].col : L.tech ? EL[L.tech].l : L.fin ? '#ffd27a' : this.heat > .45 ? '#ff9a4a' : null, H = this.halo; H.visible = !!c && !this.oculta; if (c) { H.position.copy(this.ball.position); H.quaternion.copy(this.cam.quaternion); H.u.c.value.set(c); H.scale.setScalar((L.sup ? .26 : L.tech ? .19 : L.fin ? .19 : .10 + this.heat * .08) * (Math.floor(this.t * 20) % 2 ? 1 : 1.15)); if (L.sup || L.tech) this.lightUp(c, b.x, Math.max(.5, b.y), b.z, L.sup ? 20 : 11); }
       const w = on && b.live && dt > 0 ? m.mod === 'bomba' && m.fuse < 3.5 ? 1 : (L.sup ? 1.5 : L.tech ? 1.25 : L.fin ? 1.1 : L.chg >= 1 ? .7 : 0) : 0; if (w) { const v = Math.hypot(b.vx || 0, b.vy || 0, b.vz || 0), n = w > 1 ? 2 : 1; for (let i = 0; i < n; i++) { const f = i / n * dt; this.F.wake(m.mod === 'bomba' && !L.tech ? 'fuego' : el, b.x - (b.vx || 0) * f, b.y - (b.vy || 0) * f, b.z - (b.vz || 0) * f, w); } void v; }
       if (dt > 0 && this.set().effects) m.all.forEach((p) => { const k = p.supOn ? 1.35 : p.techOn ? 1.1 : p.chg >= 1 && m.lastHitter !== p.idx ? .7 : 0; if (k && Math.random() < k * 34 * dt) this.F.aura(p.data.el, p.x, p.z, k); }); }
     // Bola entregada: estrella donde hay que ir a rematarla
@@ -224,11 +234,21 @@ export class View {
     for (const [q, o] of M) { const a = m.now - q.t, s = m.arc === 'bloques' ? (a < .25 ? .4 + .6 * smooth(a / .25) : 1) : Math.min(1, smooth(a / .22)); o.position.set(q.x, q.y, WALL.z); o.scale.setScalar(s); o.rotation.z = a < .3 ? Math.sin(a * 60) * .05 * (1 - a / .3) : 0; if (m.arc !== 'bloques') o.rotation.y = a < .5 ? (1 - smooth(a / .5)) * 3 : Math.sin(this.t * 1.4 + q.x0) * .12; }
     const p = m.P[0], A = this.arcA; A.visible = this.aim.visible; if (A.visible) { const f = (p.z - WALL.z) / (p.z - this.aim.position.z || 1); A.position.set(clamp(p.x + (this.aim.position.x - p.x) * f, -4.2, 4.2), .10 + Math.abs(Math.sin(this.t * 7)) * .12 + (m.arc === 'bloques' ? 2.62 : 0), WALL.z + .35); A.rotation.z = m.arc === 'bloques' ? Math.PI : 0; if (m.arc === 'bloques') A.position.y += .4; }
   }
+  /** Dos bolas de mentira que se abren hacia los lados y se deshacen al botar */
+  clones(b, on) {
+    if (!this.clon) { this.clon = [0, 1].map(() => { const o = new THREE.Mesh(this.ball.geometry, this.ball.material); o.visible = false; this.ball.parent.add(o); return o; }); }
+    const f = on && b.live && b.sup === 'clones', h = Math.hypot(b.vx, b.vz) || 1; this.clon.forEach((o, i) => { o.visible = f; if (!f) return; const q = (i ? 1 : -1) * Math.min(2.3, b.tt * 3.4), y = Math.max(.06, b.y + Math.sin(b.tt * 7 + i * 2) * .10); o.position.set(b.x + b.vz / h * q, y, b.z - b.vx / h * q); o.quaternion.copy(this.ball.quaternion); o.scale.copy(this.ball.scale); if (this.set().effects && Math.random() < .7) this.F.superWake('clones', o.position.x, y, o.position.z, b.vx, b.vy, b.vz, this.hdr(SUPERS.clones.col), this.t); });
+  }
+  /** Firma del personaje al soltar su súper: figura, partícula y colores propios */
+  firma(p, col) {
+    if (!this.set().effects) return; const d = p.data, D = DASH[d.id] || DASH.marlo, n = [...d.id].reduce((a, c) => a * 31 + c.charCodeAt(0) >>> 0, 7), k = { humo: 'astro', gota: 'gota', chispa: 'destello' }[D.p] || D.p || 'astro', s = -p.side;
+    this.F.firma(FIRMA[n % FIRMA.length], 4 + (n >> 5) % 5, KF[k] ?? KF.astro, p.x, 1.25, p.z + s * .4, 6 * -s, [this.hdr(col), this.hdr(d.pal ? d.pal[0] : d.racket[0]), this.hdr(d.racket[1])]);
+  }
   setBall(x, y, z, b, dt) {
-    const B = this.ball, d = this.cam.position.distanceTo(B.position), k = 1.6 * clamp(d / 13, 1, 2.3); B.position.set(x, Math.max(y, .033 * k), z); { const v = b && b.live ? Math.hypot(b.vx, b.vy, b.vz) : 0, q = this.t - (this.sqT || -9), sq = q < .09 ? 1 - .42 * (1 - q / .09) : 1, e = q < .09 ? 1 : 1 + Math.min(.95, Math.max(0, v - 13) * .034); if (e > 1.02 && this.set().effects) { this._bd = (this._bd || V()).set(b.vx, b.vy, b.vz).normalize(); B.quaternion.setFromUnitVectors(this._up || (this._up = V(0, 1, 0)), this._bd); B.scale.set(k / Math.sqrt(e), k * e, k / Math.sqrt(e)); this.stre = 1; } else { if (this.stre || q < .1) { B.rotation.set(0, 0, 0); this.stre = 0; } B.scale.set(k / Math.sqrt(sq), k * sq, k / Math.sqrt(sq)); } } if (b && !this.stre) { B.rotation.x += b.wx * dt * .25; B.rotation.z += b.wz * dt * .25; B.rotation.y += b.wy * dt * .2; }
+    const B = this.ball, d = this.cam.position.distanceTo(B.position), k = 1.6 * clamp(d / 13, 1, 2.3) * (b && b.live && b.sup === 'gigante' ? 1 + Math.min(1, b.tt * 3) * 3.4 : 1); B.position.set(x, Math.max(y, .033 * k), z); { const v = b && b.live ? Math.hypot(b.vx, b.vy, b.vz) : 0, q = this.t - (this.sqT || -9), sq = q < .09 ? 1 - .42 * (1 - q / .09) : 1, e = q < .09 ? 1 : 1 + Math.min(.95, Math.max(0, v - 13) * .034); if (e > 1.02 && this.set().effects) { this._bd = (this._bd || V()).set(b.vx, b.vy, b.vz).normalize(); B.quaternion.setFromUnitVectors(this._up || (this._up = V(0, 1, 0)), this._bd); B.scale.set(k / Math.sqrt(e), k * e, k / Math.sqrt(e)); this.stre = 1; } else { if (this.stre || q < .1) { B.rotation.set(0, 0, 0); this.stre = 0; } B.scale.set(k / Math.sqrt(sq), k * sq, k / Math.sqrt(sq)); } } if (b && !this.stre) { B.rotation.x += b.wx * dt * .25; B.rotation.z += b.wz * dt * .25; B.rotation.y += b.wy * dt * .2; }
     this.blob.position.set(x, .009, z); const s = clamp(1.25 - y * .13, .55, 1.25) * (k * .55 + .4); this.blob.scale.setScalar(s); this.blob.material.uniforms.k.value = clamp(.55 - y * .05, .2, .55); this.blob.visible = Math.abs(z) < 19 && Math.abs(x) < 10;
-    const sp = this.trailSup, heat = this.heat || 0, U = this.trail.u; U.c.value.set(sp ? SUPERS[sp].col : this.trailTech ? EL[this.trailTech].l : heat > .8 ? '#ff7a2a' : this.tint || '#f4ffa8'); if (sp || this.trailTech) { void 0; } { const g = this.mine && this.gear, t = g && g.trail; if (t && !sp && !this.trailTech) { U.c.value.set(t.c[Math.floor(this.t * (t.k || 6)) % t.c.length]); U.w.value.set(t.w); this.tk = Math.max(this.tk || 0, b && b.live ? 1.15 : 0); if (t.el && b && b.live && dt > 0 && this.set().effects && Math.random() < dt * 34) this.F.wake(t.el, x, y, z, .6); } else U.w.value.set(g && g.tint ? g.tint : '#ffffff'); } U.e.value = sp || this.trailTech ? 1 : .45; U.m.value = this.trailTech ? 1 : sp ? (sp === 'rayo' ? 2 : 1) : this.kindT || 0;
-    this.trail.push(x, Math.max(y, .033 * k), z, b && b.live && this.set().effects ? (sp ? 2.4 : this.trailTech ? 2.1 : (this.tk || 0) + heat * .6) : 0, (sp ? .30 : this.trailTech ? .24 : this.kindT ? .13 + Math.min(.05, heat * .06) : .06) * Math.min(1.5, k * .7), this.cam.position, dt);
+    const sp = this.trailSup, heat = this.heat || 0, U = this.trail.u; U.c.value.set(sp ? SUPERS[sp].col : this.trailTech ? EL[this.trailTech].l : heat > .8 ? '#ff7a2a' : this.tint || '#f4ffa8'); if (sp || this.trailTech) { void 0; } { const g = this.mine && this.gear, t = g && g.trail; if (t && !sp && !this.trailTech) { U.c.value.set(t.c[Math.floor(this.t * (t.k || 6)) % t.c.length]); U.w.value.set(t.w); this.tk = Math.max(this.tk || 0, b && b.live ? 1.15 : 0); if (t.el && b && b.live && dt > 0 && this.set().effects && Math.random() < dt * 34) this.F.wake(t.el, x, y, z, .6); } else U.w.value.set(g && g.tint ? g.tint : '#ffffff'); } U.e.value = sp || this.trailTech ? 1 : .45; U.m.value = this.trailTech ? 1 : sp ? (sp === 'rayo' || sp === 'zigzag' || sp === 'petardo' ? 2 : sp === 'patin' || sp === 'bumeran' ? 3 : 1) : this.kindT || 0;
+    this.trail.push(x, Math.max(y, .033 * k), z, b && b.live && !this.oculta && this.set().effects ? (sp ? 2.4 : this.trailTech ? 2.1 : (this.tk || 0) + heat * .6) : 0, (sp ? .30 : this.trailTech ? .24 : this.kindT ? .13 + Math.min(.05, heat * .06) : .06) * Math.min(1.5, k * .7), this.cam.position, dt);
   }
   fx(dt) {
     if (this.ivT > 0) this.ivT -= dt; if (this.foT > 0) this.foT -= dt; this.fuegos(dt); this.F.step(dt); if (this.lines > 0) this.lines = Math.max(0, this.lines - dt * 2.4); if (this.palT > 0) this.palT -= dt; this.gk = (this.gk || 0) * Math.exp(-dt * 7); LIT.uGlow.value.w = this.gk > .05 ? this.gk : 0; this.flashK *= Math.exp(-dt * 9);
@@ -252,7 +272,7 @@ export class View {
     this.rcam = new THREE.PerspectiveCamera(30, 1, .1, 60); this.ra = null; this.rt = 0;
   }
   /** Fondo de la sala: el paisaje de la nación del personaje, desenfocado */
-  async setRoom(el) { if (this.roomK === el) return; this.roomK = el; let b; try { b = await backdrop(el); } catch (e) { console.error(e); this.roomK = null; return; } if (this.roomK !== el) { b.dispose(); return; } if (this.bd) this.bd.dispose(); this.bd = b; this.room.add(b.sky); }
+  async setRoom(el) { if (el === 'glam') el = 'neon'; if (this.roomK === el) return; this.roomK = el; let b; try { b = await backdrop(el); } catch (e) { console.error(e); this.roomK = null; return; } if (this.roomK !== el) { b.dispose(); return; } if (this.bd) this.bd.dispose(); this.bd = b; this.room.add(b.sky); }
   async showPlayer(d, gear) { const k = gear ? [gear.id, gear.coat, gear.skin, gear.cele && gear.cele.k].join() : ''; this.want = d; if (this.ra && this.ra.d === d && this.rk === k) return; try { await loadChars([d.id]); } catch (e) { console.error(e); return; } if (this.want !== d || (this.ra && this.ra.d === d && this.rk === k)) return; if (this.ra) this.ra.dispose(); this.hideTrophy(); this.hideRacket(); this.rk = k; this.ra = new Avatar(d, gear ? { racket: gear, skin: gear.skin || 0, cele: gear.cele ? gear.cele.k : null } : {}); this.room.add(this.ra.group); this.setRoom(d.el); this.rt = 0; this.rs = { x: 0, z: 0, vx: 0, vz: 0, face: Math.PI, now: 0, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, par: 1 }; }
   /** Trofeo en la peana; tier = metal según la dificultad */
   showTrophy(id, tier) { this.hidePlayer(); this.tro = trophy(id, tier); this.tro.scale.setScalar(1.55); this.room.add(this.tro); this.setRoom(id); }

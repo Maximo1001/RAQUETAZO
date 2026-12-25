@@ -196,6 +196,7 @@ export class Match {
   onBounce() {
     const b = this.ball, h = this.lastHitter, hp = this.P[h], op = this.P[1 - h];
     this.bounces++; if (this.bounces === 1 && this.phase === 'rally' && this.lastShot && this.lastShot.tech) { if (this.lastShot.tech === 'tierra') op.slowT = .5; else if (this.lastShot.tech === 'hielo') op.slowT = .32; this.emit('techBounce', { el: this.lastShot.tech, x: b.x, z: b.z }); }
+    if (this.bounces === 1 && this.phase === 'rally' && this.lastShot && this.lastShot.sup) { const k = this.lastShot.sup, L = this.all.filter((q) => q.idx !== h); if (k === 'miel') L.forEach((q) => { q.slowT = Math.max(q.slowT, .8); }); else if (k === 'onda' || k === 'gigante') L.forEach((q) => { q.v = Math.min(17, q.v + (k === 'onda' ? 1.1 : .5)); q.slowT = Math.max(q.slowT, .25); }); this.emit('superBounce', { kind: k, x: b.x, z: b.z }); }
     if (this.bounces === 1 && this.phase === 'rally' && this.vivo && inZone(b.x, b.z) && Math.sign(b.z) !== hp.side && inSingles(b.x, b.z, op.side) && (this.debil !== 'zona' || (this.hitWeak(hp), 1))) this.emit('zone', { p: hp, el: ZONES.el, x: b.x, z: b.z });
     this.emit('bounce', { x: b.x, z: b.z, v: Math.abs(b.vy), n: this.bounces, sx: b.vx, sz: b.vz });
     if (this.phase !== 'rally') return;

@@ -17,7 +17,7 @@ export function makeBall() {
 export const speedOf = (b) => Math.hypot(b.vx, b.vy, b.vz);
 
 /** Técnicas elementales: alteran el vuelo de la bola hasta su primer bote */
-export const TECH = { agua: { w: 7.4, a: 1.15 }, aire: { t: .42, up: .15, down: 2.15 }, cosmos: { a: .26, b: .62, k: .28 } };
+export const TECH = { agua: { w: 7.4, a: 1.15 }, aire: { t: .42, up: .15, down: 2.15 }, cosmos: { a: .26, b: .62, k: .28 }, glam: { t: .34, a: .58, b: 1.42 } };
 /** Fuerzas de los jefes: viento lateral y pozo de gravedad */
 export const AIRE = { x: 0, pozo: null };
 export function integrate(b, dt) {
@@ -26,9 +26,15 @@ export function integrate(b, dt) {
     b.tt += dt; const t = b.tt;
     if (b.tech === 'agua') lat = TECH.agua.w ** 2 * TECH.agua.a * Math.cos(TECH.agua.w * t) * b.ts;
     else if (b.tech === 'aire') gk = t < TECH.aire.t ? TECH.aire.up : TECH.aire.down;
-    else if (b.tech === 'cosmos' && t > TECH.cosmos.a && t < TECH.cosmos.b) dt *= TECH.cosmos.k;
+    else if (b.tech === 'cosmos' && t > TECH.cosmos.a && t < TECH.cosmos.b) dt *= TECH.cosmos.k; else if (b.tech === 'glam') dt *= t < TECH.glam.t ? TECH.glam.a : TECH.glam.b;
   }
-  if (b.sup === 'reloj') { b.tt += dt; if (b.tt > .20) dt *= b.tt < 1.05 ? .10 : 2.1; }
+  if (b.sup) {
+    b.tt += dt; const t = b.tt, h = Math.hypot(b.vx, b.vz);
+    if (b.sup === 'reloj') { if (t > .20) dt *= t < 1.05 ? .10 : 2.1; }
+    else if (b.sup === 'zigzag') { if (h > 14 || t < .8) lat = 128 * (Math.cos(12.6 * t) > 0 ? 1 : -1) * b.ts; }
+    else if (b.sup === 'canguro') gk = 1 + 3.6 * Math.cos(13.5 * t);
+    else if (b.sup === 'meteoro') { if (t > .34) gk = b.vy > 0 ? 2.4 : 6.5; }
+  }
   const v = Math.hypot(b.vx, b.vy, b.vz), w = Math.hypot(b.wx, b.wy, b.wz);
   let ax = 0, ay = -G * gk, az = 0; if (lat) { const h = Math.hypot(b.vx, b.vz) || 1; ax += lat * b.vz / h; az -= lat * b.vx / h; }
   if (v > .1) {
@@ -65,7 +71,7 @@ export function bounce(b, surf) {
   // Con mucho topspin la bola "salta"; con slice se queda baja
   let e = surf.e * (1 - Math.max(0, vyIn - 6) * .012);
   e += top > 0 ? surf.kick * Math.min(1.4, top / 260) : Math.max(-.14, top / 1700);
-  if (b.sup === 'tornado') e = Math.min(1.02, e + .2); else if (b.sup === 'seda') e *= .72;
+  if (b.sup === 'tornado') e = Math.min(1.02, e + .2); else if (b.sup === 'seda') e *= .72; const su = b.sup;
   const sx = b.vx + b.wz * R, sz = b.vz - b.wx * R, s = Math.hypot(sx, sz);
   if (s > 1e-4) {
     const j = Math.min(surf.mu * (1 + e) * vyIn, s * ALPHA / (1 + ALPHA)) / s;
@@ -79,10 +85,21 @@ export function bounce(b, surf) {
   }
   b.wy *= .6;
   b.vy = vyIn * e; if (b.sup === 'tornado') { b.vx *= 1.18; b.vz *= 1.18; } b.sup = null;
+  switch (su) {
+    case 'gigante': b.vx *= 1.24; b.vz *= 1.24; b.vy = Math.max(b.vy * 1.12, 5.4); break;
+    case 'meteoro': { const h = Math.hypot(b.vx, b.vz) || 1, k = Math.max(1, 17 / h); b.vx *= k; b.vz *= k; b.vy = 3.1; break; }
+    case 'canguro': b.vy = 9.2; b.vx *= .82; b.vz *= .82; break;
+    case 'miel': b.vx *= .20; b.vz *= .20; b.vy = 2.3; b.wx = b.wy = b.wz = 0; break;
+    case 'bumeran': b.vx *= -.25; b.vz *= -.34; b.vy = 5.2; b.wx = b.wz = 0; break;
+    case 'petardo': b.vy = 5.8; b.vx = b.vx * .8 + b.ts * 7.4; b.vz *= .94; break;
+    case 'patin': b.vy = 2.35; b.vx *= 1.12; b.vz *= 1.12; b.wx = b.wz = 0; break;
+    case 'onda': b.vx *= 1.12; b.vz *= 1.12; break;
+    case 'sombra': b.vy *= .88; break;
+  }
   if (b.tech) {
     const t = b.tech; b.tech = null;
     if (t === 'agua') { b.vy *= .74; b.vx *= 1.06; b.vz *= 1.06; } else if (t === 'aire') b.vy = Math.max(b.vy, 6.4); else if (t === 'fuego') { b.vx *= 1.34; b.vz *= 1.34; b.vy *= .94; }
-    else if (t === 'tierra') { b.vy = Math.max(b.vy * 1.1, 8.1); b.vx *= .74; b.vz *= .74; } else if (t === 'cosmos') { b.vx *= 1.16; b.vz *= 1.16; } else if (t === 'desierto') { b.vx *= .72; b.vz *= .72; b.vy = Math.max(3.6, b.vy); } else if (t === 'hielo') { b.vy = Math.max(2.7, b.vy * .5); b.vx *= 1.1; b.vz *= 1.1; }
+    else if (t === 'tierra') { b.vy = Math.max(b.vy * 1.1, 8.1); b.vx *= .74; b.vz *= .74; } else if (t === 'cosmos' || t === 'glam') { b.vx *= 1.16; b.vz *= 1.16; } else if (t === 'desierto') { b.vx *= .72; b.vz *= .72; b.vy = Math.max(3.6, b.vy); } else if (t === 'hielo') { b.vy = Math.max(2.7, b.vy * .5); b.vx *= 1.1; b.vz *= 1.1; }
   }
   if (vyIn > 1.4 && b.live !== 0) { const q = inZone(b.x, b.z); if (q) zone(b, q); }
   b.y = R + (R - b.y) * .5;
@@ -154,7 +171,7 @@ function launch(b, speed, el, az, top, side) {
   b.wx = top * dz; b.wz = -top * dx; b.wy = side;
 }
 function fly(from, speed, el, az, top, side) {
-  S.tech = from.tech || null; S.tt = 0; S.ts = from.ts || 1; S.x = from.x; S.y = from.y; S.z = from.z; launch(S, speed, el, az, top, side);
+  S.tech = from.tech || null; S.sup = from.sup && from.sup !== 'reloj' ? from.sup : null; S.tt = 0; S.ts = from.ts || 1; S.x = from.x; S.y = from.y; S.z = from.z; launch(S, speed, el, az, top, side);
   L.clear = 9; let t = 0; const dt = 1 / 100;
   for (let i = 0; i < 500; i++) {
     integrate(S, dt); t += dt;
@@ -175,7 +192,7 @@ export function solveShot(from, to, o) {
   const { top = 0, side = 0, minClear = .12 } = o;
   const D = Math.hypot(to.x - from.x, to.z - from.z);
   let az = Math.atan2(to.x - from.x, to.z - from.z), speed = o.speed || 12, el = o.angle || 0;
-  for (let pass = 0, np = from.tech ? 4 : 2; pass < np; pass++) {
+  for (let pass = 0, np = from.tech || from.sup ? 4 : 2; pass < np; pass++) {
     if (o.angle !== undefined) {
       let lo = 3, hi = 48;
       for (let i = 0; i < 15; i++) { speed = (lo + hi) / 2; if (fly(from, speed, el, az, top, side) < D) lo = speed; else hi = speed; }

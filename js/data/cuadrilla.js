@@ -168,3 +168,6 @@ export const ROSTRO_C = {
   // Direte: el que contesta. Misma cara, ninguna gracia
   direte: { h: { jaw: .1, chin: .15, chinL: -.02, cheek: 1.2, fat: .05, brow: .3, nw: 1.0, nh: .9, nu: 1.2, nl: -.02, lip: .8, wide: 1.0 }, f: { ojo: 'sueno', eye: { h: 9.5, yi: 2, yo: -2, sx: 29 }, ir: 9.4, lash: 1, ceja: { t: 5.5, tilt: 3, arch: 1.5, y: 1 }, cejaR: { y: -4 }, boca: 'recta', mw: 13, full: .7, nw: 1.0, bag: 1, blush: 'rgba(90,120,230,.20)', marks: (x) => { x.fillStyle = '#2450b0'; x.beginPath(); x.moveTo(36, 78); x.lineTo(41, 86); x.lineTo(36, 97); x.lineTo(31, 86); x.fill(); } } },
 };
+
+import { GIRA, POSE_G, ROSTRO_G } from './gira.js';
+Object.assign(CUADRILLA, GIRA); Object.assign(POSE_C, POSE_G); Object.assign(ROSTRO_C, ROSTRO_G);

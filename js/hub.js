@@ -12,6 +12,8 @@ import { clamp, damp } from './util.js';
 import { barrios, dentro, ISLAS } from './barrios.js';
 import { VECINOS, PELOTAS } from './data/vecinos.js';
 import { mundo } from './mundo.js';
+import { puertas, aliento } from './puertas.js';
+const postal = (z) => new URL(`assets/zona_${z}.webp`, document.baseURI).href;
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c), both = (f) => { f(1); f(-1); };
 /** Sitios de la plaza: punto de entrada, edificio (para la cámara), emblema y altura del rótulo */
 export const ZONES = [
@@ -28,8 +30,8 @@ const two2 = (b, s, g, c, m) => both((e) => { const x = s * (HX - .35), z = g + 
 export class Plaza extends Stadium {
   constructor(A, q, gente, Z = null) {
     const sc = new THREE.Scene(); super(sc, { id: Z ? Z.pal : 'agua', plaza: 1 }, q, A); this.zo = Z; this.scene = sc; this.id = 'plaza'; this.T = Z ? THEME[Z.th || Z.pal] : THEME.plaza; this.P = Z ? PAL[Z.pal] : PAL.plaza; this.pt = pano(A[0]); this.crowdImg = gente; this.sky = skyMesh(this.pt); this.g.add(this.sky); this.wm = this.mat(); this.HX = HX; this.HZ = HZ; this.col = []; this.shd = []; this.vec = []; this.npc = []; this.t = 0; this.cam = { p: V(0, 5, 26), l: V(0, 3, -6), f: 38 }; this.mode = 'title';
-    this.pts = []; this.sg = []; this.bub = []; if (Z) { this.armar(Z); this.F = new Fx(sc, 520); return; }
-    this.pos = { x: 0, z: 7.4, vx: 0, vz: 0, face: 0, a: 0 }; this.b = new Build(); this.arch(this.b); this.ground(); this.isl = ISLAS; this.water(); const m = this.b.mesh(this.wm); m.frustumCulled = false; this.own_(m.geometry); this.g.add(m); barrios(this); this.zones = ZONES; this.signs(); this.people(); this.air(); this.birds(); this.F = new Fx(sc, 420);
+    this.pts = []; this.sg = []; this.bub = []; if (Z) { this.armar(Z); puertas(this, postal); this.F = new Fx(sc, 520); return; }
+    this.pos = { x: 0, z: 7.4, vx: 0, vz: 0, face: 0, a: 0 }; this.b = new Build(); this.arch(this.b); this.ground(); this.isl = ISLAS; this.water(); const m = this.b.mesh(this.wm); m.frustumCulled = false; this.own_(m.geometry); this.g.add(m); barrios(this); this.zones = ZONES; this.signs(); this.people(); this.air(); this.birds(); puertas(this, postal); this.F = new Fx(sc, 420);
   }
   rect(x, z, w, d, h) { this.col.push([x, z, w / 2, d / 2]); if (h) this.shd.push([x, z, w / 2, d / 2, h]); } circ(x, z, r, h) { this.col.push([x, z, r]); if (h) this.shd.push([x, z, r * .8, r * .8, h]); }
   // ---------- Suelo ----------
@@ -137,7 +139,7 @@ export class Plaza extends Stadium {
     // Fuente, palomas y aviso del suelo
     if (!this.zo && Math.random() < dt * 60) { const a = Math.random() * 6.28, R = Math.random() < .5; if (R) this.F.put(KF.gota, Math.sin(a) * .15, 2.1, Math.cos(a) * .15, Math.sin(a) * 1.2, 3.4, Math.cos(a) * 1.2, .05, .95, [.75, .95, 1], 0, 9, .2); else { const i = Math.floor(Math.random() * 5), q = (i + .5) / 5 * 6.2832 + PI; this.F.put(KF.gota, Math.sin(q) * 3.0, .9, Math.cos(q) * 3.0, -Math.sin(q) * 2.6, 3.0, -Math.cos(q) * 2.6, .045, .75, [.70, .92, 1], 0, 8, .1); } }
     const O = this._o; if (this.bm) this.bd.forEach((b, i) => { b.t += dt; if (!b.f && Math.hypot(b.hx - p.x, b.hz - p.z) < 2.0 && W) { b.f = 1; b.t = 0; b.a = Math.atan2(b.hx - p.x, b.hz - p.z) + (i % 3 - 1) * .5; if (this.onBird) this.onBird(); } if (b.f && b.t > 9) { b.f = 0; b.t = 0; } const u = b.f ? b.t : 0, up = b.f ? u * u * 2.2 + u * 2 : 0; O.position.set(b.hx + (b.f ? Math.sin(b.a) * u * 5 : Math.sin(this.t * .4 + b.s) * .2), up, b.hz + (b.f ? Math.cos(b.a) * u * 5 : 0)); O.rotation.set(b.f ? .3 : Math.max(0, Math.sin(this.t * 2.3 + b.s * 3)) * .5, b.a + PI, b.f ? Math.sin(b.t * 30) * .5 : 0); O.scale.setScalar(b.f && u > 4 ? .001 : 1.5); O.updateMatrix(); this.bm.setMatrixAt(i, O.matrix); }); if (this.bm) this.bm.instanceMatrix.needsUpdate = true;
-    const N = W && !this.hu && !this.jg ? this.near() : null, h = this.fm.uniforms.uHi.value; if (N) { const o = N.z || N.n || N.p; h.set(o.x, o.z, N.z ? 1.7 : .9, 1); } else h.w = 0; this.nr = N; const tp = this.fm.uniforms.uTap.value; tp.z += dt; this.extras2(dt, W); this.F.step(dt); this.camera(dt, asp);
+    const N = W && !this.hu && !this.jg ? this.near() : null, h = this.fm.uniforms.uHi.value; if (N) { const o = N.z || N.n || N.p; h.set(o.x, o.z, N.z ? 1.7 : .9, 1); } else h.w = 0; this.nr = N; const tp = this.fm.uniforms.uTap.value; tp.z += dt; this.extras2(dt, W); aliento(this, dt); this.F.step(dt); this.camera(dt, asp);
   }
   rally(dt) {
     const on = Math.hypot(20.6 - this.cam.l.x, 2 - this.cam.l.z) < (this.mode === 'title' ? 30 : 15), B = this.rb; for (const r of this.ral) r.a.group.visible = on; this.ball.visible = on && !!this.ral.length; if (!on || this.ral.length < 2) return; const T = 1.15; B.t += dt; if (B.t > T) { B.t -= T; B.to = 1 - B.to; B.x0 = B.x1; B.x1 = 20.6 + (Math.random() - .5) * 3.4; B.sw = 0; }

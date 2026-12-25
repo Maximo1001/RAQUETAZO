@@ -7,6 +7,7 @@ import { Avatar } from './avatar.js';
 import { K as KF } from './fx.js';
 import { emblem } from './data/emblemas.js';
 import { playerById, PLAYERS } from './data/players.js';
+import { gentesDe, sitios } from './puertas.js';
 import { VECINOS } from './data/vecinos.js';
 import { PAREJAS, MURMULLOS } from './data/charla.js';
 const PI = Math.PI, C = (c) => new THREE.Color(c), R = Math.random, p0 = 'pelvis';
@@ -42,7 +43,7 @@ export const mundo = {
   enterZona(me, gear) {
     this.sleep(); const Z = this.zo, mk = (d, o) => { const a = new Avatar(d, o || {}); this.scene.add(a.group); return a; }, st = (x, z, f) => ({ x, z, vx: 0, vz: 0, face: f, now: R() * 9 + 2, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, mood: null, relaxed: true, look: null, freeFace: 0 });
     this.me = { d: me, a: mk(me, { racket: gear, skin: gear ? gear.skin : 0 }), s: st(this.pos.x, this.pos.z, this.pos.face) };
-    this.npc = Z.npcs.filter((q) => q[0] !== me.id).map(([id, x, z, f, o = {}]) => { const d = playerById(id), n = { d, a: mk(d), s: st(x, z, f), f0: f, x, z, x0: x, z0: z, w: o.w || 0, wt: 2 + R() * 6, ruta: o.ruta, rv: o.rv || 2.4, ri: 0, dejar: o.dejar }; this.ponClip(n, o); return n; });
+    this.npc = [...Z.npcs, ...sitios(this, gentesDe(Z, me.id))].filter((q) => q[0] !== me.id).map(([id, x, z, f, o = {}]) => { const d = playerById(id), n = { d, a: mk(d), s: st(x, z, f), f0: f, x, z, x0: x, z0: z, w: o.w || 0, wt: 2 + R() * 6, ruta: o.ruta, rv: o.rv || 2.4, ri: 0, dejar: o.dejar }; this.ponClip(n, o); return n; });
     this.vec = VECINOS.filter((d) => d.zona === Z.id).map((d) => { const a = mk(d); a.racket.visible = false; const n = { d, v: 1, a, s: st(d.x, d.z, d.f), f0: d.f, x: d.x, z: d.z, x0: d.x, z0: d.z, w: d.w || 0, wt: 3, ruta: d.ruta ? Z.ruta : undefined, rv: d.rv || 2.2, ri: 0 }; this.ponClip(n, d); return n; }); this.npc.push(...this.vec); this.ral = []; if (this.pb) { this.ex.forEach((m) => m.removeFromParent()); this.pb = null; }
   },
   ponClip(n, o) { if (!o.clip) return; n.s.clip = o.clip; n.s.clipV = o.cv || 1; n.s.alto = o.alto || 0; n.fijo = 1; n.a.racket.visible = false; },

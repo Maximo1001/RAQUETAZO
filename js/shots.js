@@ -1,6 +1,7 @@
 // Catálogo de golpes y ejecución: convierte intención + timing + estadísticas en velocidad y efecto de la bola.
 import { solveShot, applyShot, COURT } from './physics.js';
 import { clamp, gaussT } from './util.js';
+import { SUPERS } from './data/supers.js';
 
 export const SHOTS = {
   top: { name: 'Liftado', err: .95, clear: .5, depth: [7.2, 10.7] },
@@ -19,6 +20,7 @@ export const SERVES = {
 };
 /** Técnicas de cada nación: se gastan con la barra de chi y se suman a cualquier golpe */
 export const TECHS = {
+  glam: { name: 'Purpurina', col: '#ff9ad0', desc: 'La bola sale despacio, posando para la foto, y a mitad de camino pega un tirón' },
   desierto: { name: 'Espejismo', col: '#ffe49c', desc: 'La bola se desvanece en el aire y reaparece al botar, corta y pesada' },
   hielo: { name: 'Ventisca', col: '#aeeaff', desc: 'La bola apenas bota, sale patinando y te deja los pies fríos' },
   agua: { name: 'Marejada', col: '#4fe6f0', desc: 'La bola serpentea en el aire y sale rasa del bote' }, aire: { name: 'Corriente', col: '#e8f7ff', desc: 'La bola flota y cae en picado' }, fuego: { name: 'Llamarada', col: '#ff7a1f', desc: 'La bola explota en el bote y acelera' },
@@ -113,13 +115,12 @@ export function strike(p, ball, req) {
 
 /** Súper golpe: siempre limpio, con física propia según el tipo */
 function strikeSuper(p, ball, req) {
-  const k = req.sup, s = p.st, fh = req.kind === 'fh', P = fh ? s.fhP : s.bhP; let speed, top, side = 0, angle, tu = clamp(req.tu, -1, 1) * 3.55 * COURT.W / COURT.SW, depth = 9.9, type = 'flat';
-  if (k === 'rayo') { speed = 43 + P * .07; top = 150; }
-  else if (k === 'tornado') { speed = 30 + P * .03; top = 620; type = 'top'; depth = 9; }
-  else if (k === 'reloj') { speed = 31 + P * .05; top = 210; type = 'top'; depth = 9.6; }
-  else if (k === 'curva') { speed = 30 + P * .03; top = 190; const d = Math.sign(tu || .5); side = d * 760; type = 'top'; tu = d * Math.max(2.9, Math.abs(tu)); }
-  else { angle = clamp(.42 + (p.v - 6) * .012, .34, .64); top = -430; depth = 1.7; type = 'drop'; }
-  ball.sup = k; ball.tt = 0; const to = { x: tu * p.side, z: -depth * p.side }, sol = solveShot(ball, to, { speed, angle, top, side, minClear: .14 }); applyShot(ball, sol, top, side);
+  const k = req.sup, s = p.st, P = req.kind === 'fh' ? s.fhP : s.bhP, Q = SUPERS[k], top = Q.top; let side = 0, angle, tu = clamp(req.tu, -1, 1) * (k === 'petardo' || k === 'zigzag' ? 2.5 : 3.55) * COURT.W / COURT.SW;
+  const speed = Q.v ? Q.v + P * Q.vp : undefined; if (Q.ang) angle = k === 'seda' ? clamp(Q.ang + (p.v - 6) * .012, .34, .64) : Q.ang;
+  if (Q.side) { const d = Math.sign(tu || .5); side = d * Q.side; tu = d * Math.max(Q.min, Math.abs(tu)); }
+  const type = k === 'seda' ? 'drop' : k === 'meteoro' ? 'lob' : k === 'bumeran' ? 'slice' : k === 'rayo' || k === 'onda' ? 'flat' : 'top';
+  ball.sup = k; ball.tt = 0; ball.ts = k === 'petardo' ? (tu * p.side > .2 ? 1 : tu * p.side < -.2 ? -1 : Math.random() < .5 ? 1 : -1) : Math.random() < .5 ? 1 : -1;
+  const to = { x: tu * p.side, z: -Q.d * p.side }; let sol = solveShot(ball, to, { speed, angle, top, side, minClear: .14 }); for (let a = angle ?? .22, n = 0; sol.clear < .06 && n < 6; n++) sol = solveShot(ball, to, { angle: a += .13, top: k === 'seda' ? -330 : top, side, minClear: .14 }); applyShot(ball, sol, top, side);
   return { type, kind: req.kind, timing: 'perfect', speed: sol.speed, top, target: to, sigma: 0, clear: sol.clear, flight: sol.t + (k === 'reloj' ? .6 : 0), sup: k };
 }
 /** Saque. req: {serve, power, tu -1..1 dentro del cuadro, td, dev, deuce, errMul, second} */

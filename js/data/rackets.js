@@ -2,6 +2,7 @@
 import { PI } from '../sculpt.js';
 import { BAZAR_R } from './rackets2.js';
 import { RAQ_C } from './fichas.js';
+import { RAQ_G } from './girafichas.js';
 const P = 'pelvis', both = (f) => { f(1); f(-1); }, sc = (n, f) => { for (let i = 0; i < n; i++) f(i / n * 2 * PI, i); };
 /** Taller: forma del aro (S), piezas del marco y mango. a = ángulo desde la punta */
 export class Forge {
@@ -74,7 +75,7 @@ export const RACKETS = {
   viajera_: ['Raqueta Viajera', oval(.158, .174), (f) => { const B = '#a8602e', C = '#f0b060', N = '#3d3a72', W = '#fff0cf', R = '#e8503a'; f.rim(.020, B); f.rim(.012, C, { k: 1.02, z: .020 }); for (let i = 0; i < 4; i++) { const a = i * PI / 2; if (i === 2) continue; const p = f.pt(a, 1.02), t = f.pt(a, i ? 1.26 : 1.44); f.b.plate(P, [[p[0] - Math.cos(a) * .028, p[1] + Math.sin(a) * .028], [t[0], t[1]], [p[0] + Math.cos(a) * .028, p[1] - Math.sin(a) * .028]], .018, i ? W : R, {}); } f.legs(.015, B); f.bar(C); f.b.lathe(P, [0, .205, 0], [[-.012, .034], [.012, .034]], C, { r: [PI / 2, 0, 0], k: 2, sides: 12 }); f.b.plate(P, [[-.006, 0], [0, .026], [.006, 0], [0, -.026]], .030, R, { at: [0, .205, 0], r: [0, 0, .6] }); f.grip(N, '#6a66a8', { cap: C }); }, { c: '#ffe8c8', p: 0 }, { k: 'cinta', c: '#ff8a4a', c2: '#3d3a72' }],
   astral_: ['Raqueta Astral', oval(.156, .176, (a) => 1 + .05 * Math.cos(a * 5)), (f) => { const N = '#1c1a48', Y = '#ffe07c', P1 = '#ff5aa8', C = '#a6e2dc'; f.rim(.016, N); const st = [0, 1.25, 2.1, -2.1, -1.25]; st.forEach((a, i) => { const [x, y] = f.pt(a, i ? 1.10 : 1.18), q = [], R = i ? .040 : .066; for (let j = 0; j < 10; j++) { const u = j / 10 * 2 * PI, r = j % 2 ? R * .42 : R; q.push([x + Math.sin(u) * r, y + Math.cos(u) * r]); } f.b.plate(P, q, .022, i ? (i % 2 ? P1 : C) : Y, {}); }); for (let i = 0; i < 9; i++) f.gem(i * .7 + .35, .009, i % 2 ? Y : C, { z: .018, k: 4 }); f.legs(.013, N); f.bar(Y); f.grip(N, '#4a3a90', { cap: P1 }); }, { c: '#ffe8f8', p: 3 }, { k: 'estrella', c: '#ffe07c', c2: '#ff5aa8' }],
 };
-Object.assign(RACKETS, RAQ_C({ P, sc, oval, poly, peak }), BAZAR_R({ PI, P, both, sc, oval, poly, peak }));
+Object.assign(RACKETS, RAQ_C({ P, sc, oval, poly, peak }), RAQ_G, BAZAR_R({ PI, P, both, sc, oval, poly, peak }));
 function R0(c) { return c; }
 /** Baños: repintan el metal de cualquier raqueta */
 export const COATS = { oro: ['#6a3a1c', '#b8762a', '#f0c048', '#ffe07c', '#fff6d0'], plata: ['#3a3c5c', '#6a6e90', '#a8aec8', '#d8dcec', '#ffffff'], noche: ['#0f0d20', '#1c1a48', '#3d3a72', '#6a58ac', '#b8a0ff'], cereza: ['#43161f', '#8c1c30', '#d8412e', '#ff8a7a', '#ffd8d0'], neon: ['#14122a', '#2a1a6a', '#ff2e8a', '#3af0e0', '#f4ffd0'], menta: ['#123a3a', '#1f7a70', '#4ac8a0', '#a8f0c8', '#f4fff0'] };

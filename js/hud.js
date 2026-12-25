@@ -15,7 +15,7 @@ export const pix = (k, s = 2, c = null) => `<svg class="pix" width="${9 * s}" he
 export class Hud {
   constructor(settings, img = () => ({})) {
     this.set = settings; this.img = img; this.el = $('hud'); this.cv = $('fx'); this.cx = this.cv.getContext('2d'); this.pt = {}; this.hintN = {};
-    this.el.innerHTML = '<div id="score" hidden></div><div id="tpo" hidden></div><div id="tpt"></div><button id="pbtn" tabindex="-1" aria-label="Pausa"><svg width="16" height="18"><path d="M1 0h5v18H1zM10 0h5v18h-5z" fill="#fff"/></svg></button><div id="heat"></div><div id="dom" hidden><u></u><i></i><b></b></div><div id="banner"></div><div id="info"><div id="speed"></div><div id="last"></div></div><div id="sel"></div><div id="hint"></div><div id="rep" hidden>Repetición</div><div id="sup" hidden></div><div id="rally" hidden></div><div id="jefeb" hidden></div><div id="vs" hidden></div><div id="sbig" hidden></div><div id="ptitle" hidden></div><div id="breakc" hidden></div>';
+    this.el.innerHTML = '<div id="score" hidden></div><div id="tpo" hidden></div><div id="tpt"></div><button id="pbtn" tabindex="-1" aria-label="Pausa"><svg width="16" height="18"><path d="M1 0h5v18H1zM10 0h5v18h-5z" fill="#fff"/></svg></button><div id="heat"></div><div id="dom" hidden><u></u><i></i><b></b></div><div id="banner"></div><div id="info"><div id="speed"></div><div id="last"></div></div><div id="sel"></div><div id="hint"></div><div id="rep" hidden>Repetición</div><div id="fpa" hidden></div><div id="sup" hidden></div><div id="rally" hidden></div><div id="jefeb" hidden></div><div id="vs" hidden></div><div id="sbig" hidden></div><div id="ptitle" hidden></div><div id="breakc" hidden></div>';
     this.resize(); addEventListener('resize', () => this.resize());
   }
   resize() { const d = 1; this.d = d; this.dirty = true; this.cv.width = innerWidth * d; this.cv.height = innerHeight * d; }
@@ -57,7 +57,9 @@ export class Hud {
   gaugeOff() { this.cx.setTransform(1, 0, 0, 1, 0, 0); this.cx.clearRect(0, 0, this.cv.width, this.cv.height); }
   /** Se llama en cada fotograma */
   sandy(m) { const e = $('score').querySelector('.sand'); if (!e) return; const c = Math.ceil(m.clock); if (this._sc === c) return; this._sc = c; e.firstChild.style.transform = `scaleX(${Math.max(0, m.clock / m.score.time)})`; e.lastChild.textContent = c; e.classList.toggle('low', c < 11); }
-  live(m, view, input) { if (m.score.time) this.sandy(m);
+  /** Flecha de primera persona: señala la bola cuando se sale de la pantalla */
+  flecha(m, view) { const e = this.fpa || (this.fpa = $('fpa')), q = view.fp && view.mode === 'play' && !view.replay ? view.fp.flecha(m) : null; if (!q) { if (!e.hidden) e.hidden = true; return; } e.hidden = false; e.style.transform = `translate(${Math.round(q[0] * view.w)}px,${Math.round(q[1] * view.h)}px) rotate(${q[2].toFixed(2)}rad)`; }
+  live(m, view, input) { if (view.fp) this.flecha(m, view); if (m.score.time) this.sandy(m);
     const x = this.cx, d = this.d, me = m.coop ? m.P[0] : m.yo, b = me.br; x.setTransform(d, 0, 0, d, 0, 0); if (this.dirty) { x.clearRect(0, 0, innerWidth, innerHeight); this.dirty = false; } void me; this.barras(m); if (view.clima && this.tk0 !== view.clima.e) { this.tk0 = view.clima.e; this.tiempo(view.clima.e.k); } else if (!view.clima && this.tk0) { this.tk0 = null; this.tiempo(''); }
     if (m.arc === 'dianas') { const e = $('arcT'), v = String(Math.ceil(m.time)); if (e && e.textContent !== v) { e.textContent = v; e.classList.toggle('low', m.time < 10); } } this.selector(input, m); this.superBar(m); this.dominio(m, view); if (view.mode !== 'play' || view.replay) return;
     // Etiqueta del aro: tecla y dirección que lo atraviesan

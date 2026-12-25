@@ -86,3 +86,8 @@ export const RAQ_C = ({ P, sc, oval, poly, peak }) => ({
   butacon: ['Sacudidor', oval(.150, .175), (f) => { const L = '#d89a4c', L2 = '#8a4c2c'; f.rim(.017, (a, t) => (Math.floor(t * 46) % 2 ? L : L2)); f.rim(.010, L, { k: .84, z: .008 }); f.rim(.008, '#f0b840', { k: 1.12, m: 2 }); f.gem(0, .026, '#e2654c', { at: 1.14 }); f.legs(.016, L); f.bar(L2); f.b.ell(P, [0, .19, .0], [.034, .034, .022], '#e2654c', { sides: 12, n: 7 }); f.grip('#1f5a48', '#2f7c60', { cap: '#f0b840' }); }, { c: '#ffe8b8', p: 1 }, { k: 'gota', c: '#f0b840', c2: '#e2654c' }],
 });
 const i0 = (a) => (a < 0 ? '#c23a34' : '#3a62a0');
+
+// Los dieciséis fichajes de la gira
+import * as Gi from './girafichas.js';
+FICHAS.push(...Gi.FICHAS_G); DUOS_C.push(...Gi.DUOS_G);
+for (const [a, b] of [[RASGO, Gi.RASGO_G], [CARAC, Gi.CARAC_G], [FRASES_C, Gi.FRASES_G], [LINEAS_C, Gi.LINEAS_G], [SUELTAS_C, Gi.SUELTAS_G], [MOCAP_C, Gi.MOCAP_G], [DASH_C, Gi.DASH_G], [SKINS_C, Gi.SKINS_G], [EMB_C, Gi.EMB_G]]) Object.assign(a, b);

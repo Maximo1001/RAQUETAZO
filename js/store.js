@@ -25,7 +25,7 @@ function merge(a, b) {
 let data = clone(DEFAULTS), ok = true;
 try { const raw = localStorage.getItem(KEY); if (raw) merge(data, JSON.parse(raw)); } catch { ok = false; }
 // Partidas guardadas con el plantel antiguo
-if (!isPlayer(data.last.me)) data.last.me = 'pluma'; if (!isPlayer(data.last.rival)) data.last.rival = 'coral'; if (data.tournament && /"me":"(\w+)"/.test(JSON.stringify(data.tournament)) && ![data.tournament.me, ...(JSON.stringify(data.tournament).match(/"rival":"(\w+)"/g) || []).map((x) => x.slice(9, -1)), ...((data.tournament.rounds || [])[0] || []), ...(data.tournament.groups || []).flat()].every(isPlayer)) data.tournament = null;
+if (!isPlayer(data.last.me)) data.last.me = 'pluma'; if (!isPlayer(data.last.rival)) data.last.rival = 'coral'; data.tournament = null; if (data.cup && data.cup.v !== 3) data.cup = null; if (data.corona && data.corona.run && data.corona.run.offer) data.corona.run.offer = null;
 // Lo ganado antes de la versión 11 cuenta para los totales
 if (!data.v11) { data.v11 = true; data.tot.win = Math.max(data.tot.win, data.career.won || 0); data.tot.play = Math.max(data.tot.play, data.career.played || 0); for (const k in data.career.byPlayer) if (data.career.byPlayer[k].w && isPlayer(k)) data.tot.by[k] = 1; data.tot.supers = data.career.supers || 0; data.tot.fins = data.career.fins || 0; data.tot.saves = data.career.saves || 0; }
 export const store = {

@@ -7,15 +7,14 @@ export const ROUNDS = ['Octavos de final', 'Cuartos de final', 'Semifinal', 'Fin
 export const ROUND_SHORT = ['Octavos', 'Cuartos', 'Semis', 'Final'];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const FROUNDS = ['Grupo · Jornada 1', 'Grupo · Jornada 2', 'Grupo · Jornada 3', 'Semifinal', 'Final'];
-export const roundName = (t, r = t.round) => (t.finals ? FROUNDS : ROUNDS)[r];
+export const roundName = (t, r = t.round) => ROUNDS[r];
 export const strength = (p, surface) => p.ovr * .55 + p.aff[surface] * .33 + p.style.clutch * .12;
 
 /** Sorteo: 8 cabezas de serie repartidos por secciones; el resto, al azar. rounds[r] = lista de ids en orden de cuadro */
 export function createTournament(slamId, me, opts) {
   const surf = SLAMS[slamId].surface;
   // Entran los de casa y los más fuertes, con algo de azar para que cada cuadro sea distinto
-  const all = [playerById(me), ...PLAYERS.filter((p) => p.id !== me).map((p) => [p, strength(p, surf) + Math.random() * 9 + (p.el === surf ? 3 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 15).map((q) => q[0])];
+  const all = [playerById(me), ...PLAYERS.filter((p) => p.id !== me && !(opts.fuera || []).includes(p.id)).map((p) => [p, strength(p, surf) + Math.random() * 14 + (p.el === surf ? 5 : 0)]).sort((a, b) => b[1] - a[1]).slice(0, 15).map((q) => q[0])];
   const seeds = [...all].sort((a, b) => strength(b, surf) - strength(a, surf)).slice(0, 4), rest = shuffle(all.filter((p) => !seeds.includes(p))), slots = new Array(16).fill(null);
   slots[0] = seeds[0]; slots[15] = seeds[1]; const q = shuffle([seeds[2], seeds[3]]); slots[4] = q[0]; slots[11] = q[1]; for (let i = 0; i < 16; i++) if (!slots[i]) slots[i] = rest.pop();
   return {
@@ -23,23 +22,7 @@ export function createTournament(slamId, me, opts) {
     bestOf: opts.bestOf, format: opts.format, difficulty: opts.difficulty, done: false, champion: null, night: !!opts.night, stats: { sets: [0, 0], aces: 0, winners: 0, ue: 0, pts: 0, time: 0, matches: [] },
   };
 }
-/** Finals: ocho jugadores en dos grupos de cuatro; pasan los dos primeros de cada uno */
-export function createFinals(me, opts) {
-  const top = [playerById(me), ...PLAYERS.filter((p) => p.id !== me).map((p) => [p, strength(p, 'cosmos') + Math.random() * 10]).sort((a, b) => b[1] - a[1]).slice(0, 7).map((q) => q[0])].sort((a, b) => strength(b, 'cosmos') - strength(a, 'cosmos')).map((p) => p.id); const G = [[top[0]], [top[1]]]; for (let i = 2; i < 8; i += 2) { const pr = shuffle([top[i], top[i + 1]]); G[0].push(pr[0]); G[1].push(pr[1]); }
-  return { slam: 'cosmos', finals: true, me, round: 0, groups: G, games: [], semis: null, final: null, results: [], bestOf: opts.bestOf, format: opts.format, difficulty: opts.difficulty, done: false, champion: null, night: true, stats: { sets: [0, 0], aces: 0, winners: 0, ue: 0, pts: 0, time: 0, matches: [] } };
-}
-const PAIR = [[[0, 3], [1, 2]], [[0, 2], [1, 3]], [[0, 1], [2, 3]]];
-export function standings(t, g) { return t.groups[g].map((id) => { const M = t.games.filter((m) => m.g === g && (m.w === id || m.l === id)); return { id, p: M.length, w: M.filter((m) => m.w === id).length, s: M.reduce((a, m) => a + (m.w === id ? m.sd : -m.sd), 0), gd: M.reduce((a, m) => a + (m.w === id ? m.gd : -m.gd), 0) }; }).sort((a, b) => b.w - a.w || b.s - a.s || b.gd - a.gd); }
-const diffs = (score) => { let sd = 0, gd = 0; for (const s of score.trim().split(/\s+/)) { const [a, b] = s.split('-').map((x) => parseInt(x, 10)); sd += a > b ? 1 : -1; gd += a - b; } return { sd, gd }; };
-function currentF(t) { const g = t.groups[0].includes(t.me) ? 0 : 1; if (t.round < 3) { const G = t.groups[g], q = PAIR[t.round].find((p) => G[p[0]] === t.me || G[p[1]] === t.me); return { k: g, me: t.me, rival: G[q[0]] === t.me ? G[q[1]] : G[q[0]] }; } const list = t.round === 3 ? t.semis : [t.final]; const k = list.findIndex((m) => m.includes(t.me)); return k < 0 ? null : { k, me: t.me, rival: list[k][0] === t.me ? list[k][1] : list[k][0] }; }
-function advanceF(t, won, score) {
-  const cm = currentF(t), play = (a, b) => (a === t.me || b === t.me) && cm ? { w: won ? t.me : cm.rival, l: won ? cm.rival : t.me, score, user: true } : simulateMatch(a, b, 'cosmos', t.bestOf, t.format);
-  if (t.round < 3) { for (const g of [0, 1]) for (const [i, j] of PAIR[t.round]) { const m = play(t.groups[g][i], t.groups[g][j]); t.games.push({ ...m, g, r: t.round, ...diffs(m.score) }); } t.round++; if (t.round < 3) return 'next'; const A = standings(t, 0), B = standings(t, 1); t.semis = [[A[0].id, B[1].id], [B[0].id, A[1].id]]; if (t.semis.flat().includes(t.me)) return 'next'; won = false; }
-  if (t.round === 3) { t.semiR = t.semis.map(([a, b]) => play(a, b)); t.final = t.semiR.map((m) => m.w); t.round = 4; if (t.final.includes(t.me)) return 'next'; }
-  t.finalR = play(...t.final); t.champion = t.finalR.w; t.done = true; return t.champion === t.me ? 'champion' : 'out';
-}
 export function currentMatch(t) {
-  if (t.finals) return currentF(t);
   const r = t.rounds[t.round], i = r.indexOf(t.me); if (i < 0) return null;
   const k = Math.floor(i / 2); return { k, me: t.me, rival: r[i % 2 ? i - 1 : i + 1] };
 }
@@ -66,7 +49,6 @@ export function simulateMatch(idA, idB, surface, bestOf, format) {
 }
 /** Registra el resultado del usuario, simula el resto de la ronda y avanza. Devuelve 'next' | 'out' | 'champion' */
 export function advance(t, userWon, scoreText) {
-  if (t.finals) return advanceF(t, userWon, scoreText);
   const surf = SLAMS[t.slam].surface, r = t.rounds[t.round], res = [], next = [];
   for (let k = 0; k < r.length / 2; k++) {
     const a = r[k * 2], b = r[k * 2 + 1]; let m;

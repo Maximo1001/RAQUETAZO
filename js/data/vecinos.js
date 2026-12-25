@@ -54,7 +54,7 @@ export const ENCARGOS = [
   { id: 'sib3', w: 'sibila', n: 'Los elementos', t: 'Usa 10 técnicas. El universo toma nota.', f: tot('techs'), g: 10, s: 120 },
   { id: 'olg1', w: 'olga', n: 'Pies fríos', t: 'Gana un partido en la Escarcha. Si resbalas, disimula.', f: ven('hielo'), g: 1, s: 60 },
   { id: 'olg2', w: 'olga', n: 'Al agua', t: 'Gana en el Arrecife y saluda a la ballena de mi parte.', f: ven('arrecife'), g: 1, s: 80 },
-  { id: 'olg3', w: 'olga', n: 'Los tres de la cuerda', t: 'Gana la Travesía del Cuerno y dile a Tundra que baje a cenar.', f: (d) => d.titles.filter((t) => t.slam === 'hielo').length, g: 1, s: 250, abs: 1 },
+  { id: 'olg3', w: 'olga', n: 'Atados a la misma cuerda', t: 'Gana la Travesía del Cuerno y dile a Tundra que baje a cenar.', f: (d) => d.titles.filter((t) => t.slam === 'hielo').length, g: 1, s: 250, abs: 1 },
   { id: 'cos1', w: 'cosme', n: 'Foto de portada', t: 'Consigue 3 saques directos. El titular ya lo tengo: «¿Pero la ha visto alguien?».', f: (d) => d.career.aces, g: 3, s: 80 },
   { id: 'cos2', w: 'cosme', n: 'Prensa del corazón', t: 'Recoge 15 soles en una Caza de soles. La gente adora ver correr a los famosos.', f: (d) => d.arc.soles.best, g: 15, s: 90, abs: 1 },
   { id: 'cos3', w: 'cosme', n: 'Vuelta al mundo', t: 'Gana en 8 estadios distintos. Reportaje especial, doble página.', f: (d) => Object.keys(d.tot.ven || {}).length, g: 8, s: 200, abs: 1 },

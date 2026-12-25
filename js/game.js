@@ -2,6 +2,7 @@
 import { avisosM } from './ui4.js';
 import { zonaDe } from './zonas.js';
 import { Match } from './match.js';
+import { Grada } from './grada.js';
 import { playerById, PLAYERS, SUPERS, ELEMENTS } from './data/players.js';
 import { SURFACES, SLAMS } from './data/venues.js';
 import { look } from './data/rewards.js';
@@ -46,6 +47,8 @@ export class Game {
     try { if (!await this.view.load(venue, me, rv, look(me.id), () => token === this.token, { noche: cfg.hora ? cfg.hora === 'noche' : S.clima === 'noche' || (S.clima !== 'dia' && (/^final$/i.test(cfg.round || '') || Math.random() < .3)), pareja: cfg.doble ? [playerById(cfg.pareja), playerById(cfg.rival2)] : null, quieto: S.clima === 'dia' || S.clima === 'noche' })) return; } catch (e) { console.error(e); this.ui.loading(false); this.ui.menu(); this.ui.alert('No se ha podido cargar el partido', 'Falló la descarga de la arena o de los personajes. Comprueba la conexión y vuelve a intentarlo.'); return; }
     await new Promise((r) => setTimeout(r, Math.max(0, 900 - performance.now() + t1))); if (token !== this.token) return; if (slam) this.view.stadium.ads([me.short, rv.short], slam.name);
     const m = this.match = new (cfg.arc ? Arcade : Match)({ a: me, b: rv, doble: cfg.doble, coop: cfg.coop, c: cfg.doble && playerById(cfg.pareja), d: cfg.doble && playerById(cfg.rival2), surface: el, perks: cfg.perks, rperks: cfg.rperks, arc: cfg.arc, lv: cfg.lv, level: cfg.difficulty, bestOf: cfg.bestOf, format: cfg.format, finalTB: slam && !slam.finals ? 10 : 7, input: this.input, input2: cfg.two ? this.input2 : null, jefe: cfg.jefe, mod: cfg.mod, vivo: cfg.vivo ?? S.vivo, aros: cfg.aros ?? S.aros, settings: S, scale: PACE[S.pace] || .8 });
+    this.view.primera(cfg.fp ? me : null, look(me.id)); document.body.classList.toggle('fp', !!cfg.fp);
+    this.grada = this.view.stadium ? new Grada(this.view, this.audio, m, () => this.crowdK) : null;
     this.t0 = performance.now(); this.played = 0; m.on((t, d) => this.event(t, d)); this.input.flush(); this.running = true; this.ui.loading(false); this.audio.music(false); this.audio.ambient(.62); this.crowdK = 1; { const V = this.view, A = this.audio; V.onFoco = (i) => { A.play('switch', .5) || A.hit && A.foco && A.foco(i); }; V.onRayo = () => A.play('thunder', .42, .8 + Math.random() * .4, .25); if (V.clima) V.clima.aviso = (e) => this.ui.hud.tiempo(e.k, e.n); }
     try { await this.intro(m, venue, slam); this.nextPoint(true); } catch (e) { if (!(e instanceof Stopped)) throw e; }
   }
@@ -101,14 +104,15 @@ export class Game {
         V.burst(d.x, d.y, d.z, r.sup ? SUPERS[r.sup].col : ELEMENTS[d.p.data.el].lite, r.sup ? 1.2 : (.7 + d.power * .45) * (me ? 1 : .75)); ui.hud.rally(m.rally, m.heat); if (!d.serve) A.rallyNote(m.rally, me); const lv = m.rally < 4 ? 0 : m.rally < 8 ? 1 : m.rally < 13 ? 2 : m.rally < 19 ? 3 : 4; if (lv !== this.dlv) { this.dlv = lv; A.drums(lv, { agua: 0, aire: 2, fuego: -2, tierra: -4, cosmos: 1, hielo: 3, neon: 0, desierto: -3, piramides: -3, coloso: -5, setas: 2, arrecife: 1 }[V.surface]); }
         const mile = { 8: 'CALIENTE', 13: 'EN LLAMAS', 19: 'LOCURA', 27: 'LEYENDA' }[m.rally]; if (mile) { ui.hud.mile(mile); V.punch(.5, .6); A.crowd('cheer', (.3 + lv * .15) * this.crowdK); V.stadium.excite = Math.max(V.stadium.excite, .2 + lv * .12); }
         if (r.chg >= 1 && !r.sup && !r.fin) { V.shock(d.x, d.z, SPIN_COL[r.type] || '#fff', .7, d.y); if (me) V.punch(.35, .22); }
-        if (r.tech) this.fxText('¡' + TECHS[r.tech].name.toUpperCase() + '!', 'tech ' + r.tech, d.x, d.y + .5, d.z); else if (r.fin) this.fxText('¡REMATE!', 'perfect', d.x, d.y, d.z); else if (r.counter || r.weak || r.dive) ; else if (r.sup) this.fxText('¡RAKETAZO!', 'perfect', d.x, d.y + 2.1, d.z); if (V.stadium && m.rally > 7) V.stadium.excite = Math.max(V.stadium.excite, .12); if (m.rally === 12) A.crowd('cheer', .35 * this.crowdK); break;
+        if (r.tech) this.fxText('¡' + TECHS[r.tech].name.toUpperCase() + '!', 'tech ' + r.tech, d.x, d.y + .5, d.z); else if (r.fin) this.fxText('¡REMATE!', 'perfect', d.x, d.y, d.z); else if (r.counter || r.weak || r.dive) ; else if (r.sup) this.fxText('¡' + d.p.data.sup.name.toUpperCase() + '!', 'perfect', d.x, d.y + 2.1, d.z); if (V.stadium && m.rally > 7) V.stadium.excite = Math.max(V.stadium.excite, .12); if (m.rally === 12) A.crowd('cheer', .35 * this.crowdK); break;
       }
       case 'bounce': A.bounce(m.surf.like, d.v, d.z * m.P[0].side < 0); if (m.phase !== 'toss') V.mark(d.x, d.z, d.sx, d.sz); break;
       case 'net': A.net(d.cord); V.stadium.hitNet(d.x, clamp(d.v / 18, .2, 1)); break;
       case 'wall': A.bounce('hard', 4, true); break;
-      case 'super': A.superFx(d.kind); A.crowd('cheer', this.crowdK); V.stadium.excite = 1; if (d.p.idx === 0) store.d.career.supers++; break;
+      case 'super': A.superFx(d.kind); V.firma(d.p, SUPERS[d.kind].col); A.crowd('cheer', this.crowdK); V.stadium.excite = 1; if (d.p.idx === 0) store.d.career.supers++; break;
       case 'clash': { const me = d.p.idx === 0; V.impacto('#ffffff', .07); A.finisher(); A.crowd('cheer', this.crowdK); V.shake(.2); V.punch(1.5, 1, '#ffffff'); V.shock(d.x, d.z, '#ffffff', 2.2); V.spray(d.x, d.y, d.z, 40, '#ffe27a', '#ffffff', 16, 0, .3, 0, 5, 2, .6); V.blast(d.p.data.el, d.x, d.y, d.z, 2); V.stadium.excite = 1; ui.hud.banner('¡CONTRA-SÚPER!', me ? 'gold sm' : 'bad sm', 1.1); if (me) this.tally.clash++; break; }
-      case 'tech': { if (d.p.idx === 0) this.tally.techs++; const T = TECHS[d.el]; V.punch(.6, .55); V.shake(.05); V.shock(d.p.x, d.p.z, T.col, 1.1); V.blast(d.el, d.p.x, .2, d.p.z, 1.1); A.superFx({ agua: 'curva', aire: 'seda', fuego: 'rayo', tierra: 'tornado', cosmos: 'seda', hielo: 'curva', desierto: 'seda' }[d.el]); V.stadium.excite = Math.max(V.stadium.excite, .3); if (d.p.idx === 0) store.d.career.techs = (store.d.career.techs || 0) + 1; break; }
+      case 'tech': { if (d.p.idx === 0) this.tally.techs++; const T = TECHS[d.el]; V.punch(.6, .55); V.shake(.05); V.shock(d.p.x, d.p.z, T.col, 1.1); V.blast(d.el, d.p.x, .2, d.p.z, 1.1); A.superFx({ agua: 'curva', aire: 'seda', fuego: 'rayo', tierra: 'tornado', cosmos: 'seda', hielo: 'patin', desierto: 'miel', glam: 'clones' }[d.el]); V.stadium.excite = Math.max(V.stadium.excite, .3); if (d.p.idx === 0) store.d.career.techs = (store.d.career.techs || 0) + 1; break; }
+      case 'superBounce': { const c = SUPERS[d.kind].col, G = { gigante: 1, meteoro: 1, petardo: .7, onda: .6 }[d.kind] || 0; V.shock(d.x, d.z, c, 1.3 + G * .7); if (V.set().effects) V.F.superBote(d.kind, d.x, d.z, V.hdr(c)); V.lightUp(c, d.x, .8, d.z, 26); if (G) V.shake(.07 + G * .09); A.superBote(d.kind); break; }
       case 'techBounce': { const c = TECHS[d.el].col; V.shock(d.x, d.z, c, d.el === 'tierra' ? 1.8 : 1.1); V.blast(d.el, d.x, .12, d.z, 1.5); if (d.el === 'tierra') V.shake(.12); break; }
       case 'dash': { const a = V.av[d.p.slot]; if (a.goma) a.goma(-2.4); if (V.set().effects) V.F.put(10, d.p.x, .5, d.p.z, 0, 0, 0, .28, .3, V.hdr('#ffffff'), 2.6, 0, 1); } if (d.p.idx === 0) this.tally.dash++; A.slide(V.surface); V.puff(d.p.x, d.p.z, 12, 1.1); if (d.p.idx === 0) V.lines = Math.max(V.lines, .35); break;
       case 'charged': A.charged(); if (V.set().effects) { V.F.put(12, d.p.x, 1.4, d.p.z, 0, 0, 0, .5, .18, [1, 1, .9], .5, 0, 1); V.F.put(10, d.p.x, 1.2, d.p.z, 0, 0, 0, .3, .32, [1, .95, .7], 2.4, 0, 1); } V.av[d.p.slot].goma && V.av[d.p.slot].goma(1.6); V.shock(d.p.x, d.p.z, '#fff', .55); break;
@@ -200,6 +204,7 @@ export class Game {
     if (!this.running || !this.match) return; if (this.paused) { this.view.frame(0, this.match); return; }
     this.time += dt; if (!this.demo) this.played += dt; const m = this.match; this.input.update(dt); if (!this.view.replay) m.update(dt);
     for (let i = this.waits.length - 1; i >= 0; i--) { const w = this.waits[i]; if (w.t <= this.time) { this.waits.splice(i, 1); w.res(); } }
+    if (this.grada && this.match && this.grada.m === this.match && this.view.stadium === this.grada.s && !this.paused) this.grada.update(dt || 0);
     if (!this.match) return; this.audio.lluvia(this.view.clima && !this.paused ? this.view.clima.s.pre : 0, this.view.clima ? this.view.clima.tipo : ''); if (this.rise) { const G = this.view.av[1], R = this.rise; if (G && G.gig) { G.sube += Math.sign(R.to - G.sube) * Math.min(Math.abs(R.to - G.sube), dt * R.k * .7); if (Math.abs(R.to - G.sube) > .02) { this.view.shake(.10); this.view.puff((Math.random() - .5) * 12, -15.5, 3, 2.2); } } } if (!this.demo) this.ui.hud.live(m, this.view, this.input); if (this.cheer > this.time && this.view.stadium) this.view.stadium.excite = 1; this.view.frame(dt, m);
   }
 }

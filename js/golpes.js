@@ -32,6 +32,7 @@ const LBB = mir(LB, 1), DRB = [BC[0], BC[1], ...mir(DR, 1).slice(2)];
 const spinOut = (K, l, s0) => K.map((q) => ({ ...q, s: q.t <= A ? (q.t < A ? 0 : s0) : q.t < -.01 ? s0 * .45 : q.t === 0 ? 0 : q.t < .1 ? 1.1 : q.t < .2 ? 3.4 : q.t < .3 ? 5.6 : 6.2832, l: q.l + (q.t < A ? 0 : q.t <= 0 ? l * (1 + q.t / LEAD * .5) : Math.max(0, l * (1 - (q.t / .34) ** 2))) }));
 const air = (K, l) => K.map((q) => ({ ...q, l: q.l + (q.t < A ? 0 : q.t <= 0 ? l * (1 + q.t / LEAD * .6) : Math.max(0, l * (1 - (q.t / .30) ** 2))), ...(q.t > -.1 && q.t < .2 ? { L: [-.22, -.04, .30, .4], R: [.30, .50, .52, 1.3] } : {}) }));
 const SUP = { reloj: [spinOut(FH.lazo, .55, -4.2), air(BC, .4)], rayo: [air(FH.vuelo, .42), air(BH1, .55)], tornado: [spinOut(FH.lazo, .55, -4.2), spinOut(BH2, .5, 4.2).map((q) => ({ ...q, s: q.t > 0 ? -q.s : q.s }))], curva: [air(FF.latigo, .30), air(BC, .3)], seda: [spinOut(DR, .3, -3), spinOut(DRB, .3, 3).map((q) => ({ ...q, s: q.t > 0 ? -q.s : q.s }))] };
+Object.assign(SUP, { sombra: SUP.seda, gigante: SUP.tornado, meteoro: [air(FH.vuelo, .60), air(BH1, .66)], zigzag: SUP.curva, canguro: [air(FH.vuelo, .70), air(BC, .7)], miel: SUP.seda, bumeran: SUP.reloj, petardo: SUP.rayo, patin: SUP.curva, clones: SUP.tornado, onda: SUP.rayo });
 const SMA = [SM(.34), SM(.80)], SRV = SM(.26);
 // ---------- Variantes ----------
 const mod = (K, f) => K.map((q) => ({ ...q, ...f(q) })), at = (t, a, b, c, d) => Math.max(0, Math.min(1, Math.min((t - a) / (b - a), (d - t) / (d - c)))), tras = (q) => q.t > .09 && q.t < .6;
