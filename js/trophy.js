@@ -1,4 +1,5 @@
 // Trofeos elementales y recompensas. Una copa distinta por torneo; el metal depende de la dificultad.
+import { BAZAR_G } from './data/rackets2.js';
 import * as THREE from 'three';
 import { Sculpt } from './sculpt.js';
 import { charMat, shadowMat } from './px.js';
@@ -15,6 +16,7 @@ export const GEAR = {
   maestra: { id: 'maestra', st: 3, name: 'Raqueta Maestra', cols: ['#17131c', '#dfff2e', '#ff2e63'], text: 'Estela de neón', how: 'Supera los 15 retos' }, corona: { id: 'corona', st: 1, name: 'Raqueta Corona', cols: ['#ffcf3a', '#ffffff', '#b81f3a'], text: 'Oro macizo y estela blanca', how: 'Gana la Corona' },
   viajera: { id: 'viajera', st: 7, name: 'Raqueta Viajera', cols: ['#ff8a4a', '#fff0cf', '#3d3a72'], text: 'Estela de atardecer', how: 'Termina el Viaje' }, astral: { id: 'astral', st: 6, name: 'Raqueta Astral', cols: ['#ffe07c', '#ff5aa8', '#1c1a48'], text: 'Estela de constelación', how: 'Consigue 60 estrellas en el Viaje' },
 };
+Object.assign(GEAR, BAZAR_G);
 const PI = Math.PI;
 /** Copa esculpida con la materia de su elemento encima */
 export function trophy(id, tier = 'normal') {

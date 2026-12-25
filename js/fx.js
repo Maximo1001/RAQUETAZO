@@ -1,7 +1,7 @@
 // Efectos elementales en píxeles: partículas opacas con colores planos por edad y tramado, estela y marcas de suelo.
 import * as THREE from 'three';
 import { BAY, NOISE } from './px.js';
-export const K = { humo: 0, fuego: 1, agua: 2, viento: 3, roca: 4, chispa: 5, destello: 6, astro: 7, gota: 8, hoja: 9, anillo: 10, rayo: 11, estallido: 12, corte: 13, burbuja: 14 };
+export const K = { humo: 0, fuego: 1, agua: 2, viento: 3, roca: 4, chispa: 5, destello: 6, astro: 7, gota: 8, hoja: 9, anillo: 10, rayo: 11, estallido: 12, corte: 13, burbuja: 14, corazon: 15, nota: 16, cuadro: 17, estrella: 18, copo: 19 };
 const H = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 /** Colores de cada elemento: c materia, d polvo, f hoja, r fragmento, l luz */
 export const EL = {
@@ -37,6 +37,11 @@ export class Fx {
       else if(T==12.){float g=atan(q.y,q.x)/6.2832*(9.+floor(z.y*4.))+z.y,k=abs(fract(g)-.5)*2.,h=.46+.50*k*k*(.7+.3*hs(vec2(floor(g),z.y)));h*=a<.25?.7+a*1.2:1.;if(r>h||r<(a-.35)*1.5*h)discard;C=r<h*.52?W:r<h*.80?mix(C,W,.45):C;}
       else if(T==13.){float d=length(q-vec2(-.42,0.));if(r>.98||d<.86+.10*a)discard;C=r>.86?W:C;al=1.5-a*1.3;}
       else if(T==14.){if(r<.74&&!(q.x<-.2&&q.x>-.45&&q.y>.2&&q.y<.5))discard;C=q.y>.1?W:C;}
+      else if(T==15.){vec2 p=q*1.15;p.y=-p.y+.15;p.x=abs(p.x);float d=p.y<-.0?length(p-vec2(.40,-.10))-.42:p.x*.78+p.y*.72-.62;if(d>0.)discard;C=length(q-vec2(-.34,.34))<.17?W:q.x+q.y*-.6>.45?C*.72:C;al=1.7-a*1.5;}
+      else if(T==16.){float d=length((q-vec2(-.30,-.52))*vec2(.85,1.15))-.30;d=min(d,max(abs(q.x+.02)-.08,abs(q.y-.10)-.70));d=min(d,max(abs(q.x-.20)-.26,abs(q.y-.66+q.x*.45)-.17));if(d>0.)discard;C=q.y>.45?W:C;al=1.7-a*1.5;}
+      else if(T==17.){vec2 e=abs(q);if(max(e.x,e.y)>.66*(1.-a*.7))discard;C=q.x<-.3||q.y>.3?mix(C,W,.55):q.x>.4||q.y<-.4?C*.65:C;}
+      else if(T==18.){float g=abs(fract(atan(q.x,q.y)/1.2566+z.z*.4)-.5)*2.,d=.42+.52*g*g;if(r>d*(1.-a*.4))discard;C=r<d*.5?W:C;al=1.7-a*1.5;}
+      else if(T==19.){float g=atan(q.y,q.x)+z.z,k=abs(fract(g/1.0472+.5)-.5)*1.0472*r;float d=min(k-.07,max(abs(r-.55)-.07,k-.24));if(d>0.||r>.95)discard;C=r<.3?W:C;al=1.7-a*1.5;}
       else{float w=abs(q.x)-.46*(1.-q.y*q.y);if(w>0.)discard;C=q.x>0.?C:C*.78;al=1.6-a*1.4;}
       if(al<B)discard;gl_FragColor=vec4(C,4./255.);}` });
     this.o = new THREE.Mesh(g, m); this.o.frustumCulled = false; this.o.renderOrder = 8; this.o.visible = false; scene.add(this.o);
@@ -56,6 +61,10 @@ export class Fx {
     const n = Math.round(5 + k * 9); for (let i = 0; i < n; i++) { const a = R() * TAU, s = .25 + R() * .5, v = (7 + R() * 9) * (.6 + k * .4); this.put(K.chispa, x, y, z, (dx * 1.1 + Math.cos(a) * s) * v, (dy + Math.sin(a) * s) * v, (dz * 1.1 + Math.sin(a * 1.7) * s) * v, .030 + .014 * k * R(), .20 + R() * .22, R() < .4 ? [1, 1, 1] : c, 0, 3, 3.4, .16); }
     if (k > .7) for (let i = 0; i < 4; i++) { const a = i * 1.57 + R(); this.put(K.humo, x, y, z, Math.cos(a) * 1.5 + dx * 2, Math.sin(a) * 1.2, dz * 2, .10 * k, .42, el ? EL[el].d : [1, .97, .9], 2, 0, 3, 0, .05); }
   }
+  /** Golpe con efecto comprado: cambia las esquirlas por la forma elegida */
+  capricho(e, x, y, z, k = 1, dx = 0, dy = .1, dz = 0) { const n = Math.round(6 + k * 9); this.each(n, (a, b, d, i) => { const v = (2.6 + R() * 4) * (.6 + k * .5), c = e.c[i % e.c.length]; this.put(K[e.k], x, y, z, (a * .8 + dx * .9) * v, (Math.abs(b) * .9 + .25 + dy) * v * .8, (d * .8 + dz * .9) * v, (e.s || .13) * (.7 + R() * .6) * (.8 + k * .3), .55 + R() * .5, c, .2, e.g ?? 5, 2.2, 0, R() * .05); }); this.put(K.anillo, x, y, z, 0, 0, 0, .3 * k, .34, e.c[0], 2.6, 0, 1); }
+  /** Partículas que va soltando la raqueta con aura */
+  halito(e, x, y, z) { const c = e.c[Math.floor(R() * e.c.length)]; this.put(K[e.k], x + (R() - .5) * .22, y + (R() - .5) * .22, z + (R() - .5) * .22, (R() - .5) * .5, (e.v ?? .6) * (.6 + R() * .6), (R() - .5) * .5, (e.s || .07) * (.7 + R() * .6), .5 + R() * .4, c, .2, 0, 1.4); }
   /** Rayo de a hasta b por tramos */
   bolt(x0, y0, z0, x1, y1, z1, c, w = .3, life = .16) { const L = Math.hypot(x1 - x0, y1 - y0, z1 - z0) || 1, n = Math.max(1, Math.round(L / 1.6)), v = 6; for (let i = 0; i < n; i++) { const f = (i + .5) / n; this.put(K.rayo, x0 + (x1 - x0) * f, y0 + (y1 - y0) * f, z0 + (z1 - z0) * f, (x1 - x0) / L * .5, (y1 - y0) / L * .5, (z1 - z0) / L * .5, L / n * .52, life * (.7 + R() * .6), c, 0, 0, .1, .001, i * .008); } void v; }
   /** Onda que corre por el suelo levantando polvo */
