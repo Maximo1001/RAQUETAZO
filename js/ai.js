@@ -50,7 +50,7 @@ export function intercept(p, tr, now, o, out) {
 export const landsOut = (tr, side, serveBox) => {
   if (tr.b1 < 0) return 0;
   const x = tr.p[tr.b1 * 3], z = tr.p[tr.b1 * 3 + 2] * side;
-  if (serveBox) return Math.max(z - COURT.S, Math.abs(x) - COURT.W, -x * serveBox);
+  if (serveBox) return Math.max(z - COURT.S, Math.abs(x) - COURT.SW, -x * serveBox);
   return Math.max(z - COURT.L, Math.abs(x) - COURT.W);
 };
 
@@ -109,7 +109,7 @@ export class AIBrain {
   update(dt) {
     const p = this.p, m = this.m, now = m.now, tr = m.traj;
     if (m.phase !== 'rally') return;
-    const incoming = m.lastHitter === 1 - p.idx;
+    const mia = m.P[p.idx] === p, incoming = m.lastHitter === 1 - p.idx && mia; if (m.doble && !(incoming && now >= this.reactAt) && !(p.swing && !p.swing.hit)) { [this.ru, this.rv] = m.puesto(p); this.atNet = p.red; }
     if (!incoming || now < this.reactAt) {
       if (incoming && now > this.reactAt - .12) { p.move(0, 0, false, dt, m.surf); return; } // split step
       p.goTo(this.ru, this.rv, dt, m.surf, this.atNet ? 1 : .82, this.atNet);
@@ -150,9 +150,9 @@ export class AIBrain {
   choose(c, st) {
     const p = this.p, m = this.m, o = m.P[1 - p.idx], S = p.data.style, L = this.L, s = p.st;
     const fh = c.du * p.hand > 0, W = fh ? s.fhP * .5 + s.fhA * .5 : s.bhP * .5 + s.bhA * .5;
-    const oppU = -o.u, oppVu = -(o.vx * o.side), oppV = o.v, y = c.y, inside = clamp((12.2 - p.v) / 5, -.4, 1);
+    let oppU = -o.u, oppVu = -(o.vx * o.side), oppV = o.v; const y = c.y, inside = clamp((12.2 - p.v) / 5, -.4, 1);
     const rush = m.lastShot ? clamp((m.lastShot.speed - 24) / 20, 0, 1) : 0;
-    const oNet = oppV < 6.5, oWeakBh = (o.st.fhP + o.st.fhA - o.st.bhP - o.st.bhA) / 100;
+    let oNet = oppV < 6.5; const oWeakBh = (o.st.fhP + o.st.fhA - o.st.bhP - o.st.bhA) / 100;
     const big = m.score.pressure() ? 1 : 0;
     const agg = Math.min(1.4, S.agg + (this.C.agg || 0) + m.rally * .022), X = { oppU, oppVu, tx: 0, last: m.lastShot && m.lastShot.type, st, air: c.air, hand: o.hand }; // la impaciencia crece con el peloteo
     let best = null, bs = -1e9;
@@ -163,9 +163,9 @@ export class AIBrain {
           if ((type === 'lob' || type === 'slice' || type === 'def') && td < .5) continue;
           if (type === 'drop' && td > .5) continue;
           let sc = 0;
-          const tx = tu * 3.7, tz = type === 'drop' ? 2.8 : td < .5 ? 7.6 : 10.3;
+          const tx = tu * 3.7 * COURT.W / COURT.SW, tz = type === 'drop' ? 2.8 : td < .5 ? 7.6 : 10.3;
           const fl = type === 'top' ? .95 : type === 'flat' ? .78 : type === 'slice' ? 1.25 : type === 'drop' ? 1.1 : type === 'lob' ? 2 : c.y > 1.9 ? .45 : .8;
-          const ox = oppU + oppVu * .25;
+          if (m.doble) { const q = m.cerca(1 - p.idx, tx * p.side, -tz * p.side); oppU = -q.u; oppV = q.v; oppVu = -(q.vx * q.side); oNet = oppV < 6.5; } const ox = oppU + oppVu * .25;
           const run = Math.hypot(tx - ox, (type === 'drop' ? tz + 1.2 : 12.3) - oppV) / (fl + .45);
           sc += run * (.42 + agg * .45);
           // Riesgo: ángulo, tipo, estirada y presión

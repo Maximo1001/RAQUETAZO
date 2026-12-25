@@ -1,8 +1,8 @@
 // Reglas de puntuación: juego, ventaja, tie-break, sets y cambios de lado.
 export const FORMATS = {
   full: { id: 'full', name: 'Completo', games: 6, desc: 'Sets a 6 juegos, tie-break a 6-6' },
-  short: { id: 'short', name: 'Corto', games: 4, golden: true, desc: 'Sets a 4 juegos y punto de oro en iguales' },
-  flash: { id: 'flash', name: 'Rápido', games: 3, golden: true, desc: 'Sets a 3 juegos y punto de oro en iguales' },
+  short: { id: 'short', name: 'Corto', games: 4, desc: 'Sets a 4 juegos, con ventajas' },
+  flash: { id: 'flash', name: 'Rápido', games: 3, desc: 'Sets a 3 juegos, con ventajas' },
   duel: { id: 'duel', name: 'Duelo', games: 1, pts: 5, winBy: 1, golden: true, desc: 'El primero que llega a 5 puntos' },
   siete: { id: 'siete', name: 'A 7 puntos', games: 1, pts: 7, winBy: 1, golden: true, desc: 'El primero que llega a 7 puntos' },
   once: { id: 'once', name: 'A 11 puntos', games: 1, pts: 11, winBy: 1, golden: true, desc: 'El primero que llega a 11 puntos' },
@@ -60,11 +60,11 @@ export class Score {
   label(i) {
     const a = this.pts[i], b = this.pts[1 - i];
     if (this.tb || this.king) return String(a);
-    if (a >= 3 && b >= 3) return a > b ? 'AD' : a === b ? '40' : '40';
+    if (a >= 3 && b >= 3) return a > b ? 'V' : a === b ? '40' : '';
     return ['0', '15', '30', '40'][a];
   }
   get goldenPoint() { return !this.jefe && this.golden && !this.tb && this.pts[0] === this.need1 - 1 && this.pts[1] === this.need1 - 1; }
-  get deuce() { return !this.tb && this.pts[0] >= 3 && this.pts[0] === this.pts[1]; }
+  get deuce() { return !this.tb && !this.king && this.pts[0] >= 3 && this.pts[0] === this.pts[1]; }
   /** Situación especial del punto: {kind:'MATCH POINT'|'SET POINT'|'BREAK POINT', i} */
   pressure() {
     for (const k of ['match', 'set']) for (const i of [0, 1]) if (this.would(i) === k) return { kind: k === 'match' ? 'MATCH POINT' : 'SET POINT', i };

@@ -2,7 +2,7 @@
 // Unidades SI. Red en z=0; la pista va de z=-11.885 a z=+11.885.
 import { SURFACES } from './data/venues.js';
 
-export const COURT = { L: 11.885, W: 4.115, DW: 5.485, S: 6.40, NC: .914, NP: 1.07, POST: 6.4, BACK: 25.4, SIDE: 15.4 };
+export const COURT = { L: 11.885, W: 4.115, SW: 4.115, DW: 5.485, S: 6.40, NC: .914, NP: 1.07, POST: 6.4, BACK: 25.4, SIDE: 15.4 };
 export const R = .033;
 export let G = 9.81;
 export const setGravity = (k = 1) => { G = 9.81 * k; };
@@ -199,5 +199,5 @@ export function applyShot(ball, sol, top, side) { launch(ball, sol.speed, sol.el
 
 export const inSingles = (x, z, sideSign) => Math.abs(x) <= COURT.W + R && z * sideSign >= -.001 && Math.abs(z) <= COURT.L + R;
 /** Cuadro de saque: sideSign = mitad del restador, xs = signo de x del cuadro */
-export const inBox = (x, z, sideSign, xs) => Math.abs(x) <= COURT.W + R && x * xs >= -R && z * sideSign >= -.001 && Math.abs(z) <= COURT.S + R;
+export const inBox = (x, z, sideSign, xs) => Math.abs(x) <= COURT.SW + R && x * xs >= -R && z * sideSign >= -.001 && Math.abs(z) <= COURT.S + R;
 export { SURFACES };

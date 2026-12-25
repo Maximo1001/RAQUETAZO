@@ -91,8 +91,8 @@ export function strike(p, ball, req) {
   speed *= (1 - .16 * req.stretch * req.stretch) * (req.k || 1) * (1 + .13 * (req.chg || 0)); if (req.tech) speed *= req.tech === 'fuego' ? 1.1 : req.tech === 'tierra' ? .97 : 1.04;
   // Tiro con rosca: cargado del todo y abierto, la bola sale por fuera y vuelve a entrar
   const rosca = p.arcade && (req.chg || 0) >= .99 && !req.fin && !req.weak && Math.abs(req.tu) > .55 && (type === 'top' || type === 'flat' || type === 'slice'); if (rosca) side = Math.sign(req.tu) * 430;
-  const wide = type === 'drop' ? 3.4 : type === 'def' ? 2.6 : type === 'lob' ? 3 : 3.72;
-  let tu = clamp(req.tu, -1, 1) * wide;
+  const wide = type === 'drop' ? 3.4 : type === 'def' ? 2.6 : type === 'lob' ? 3 : 3.72, an = COURT.W / COURT.SW;
+  let tu = clamp(req.tu, -1, 1) * wide * an;
   if (tq !== 'perfect' && !p.arcade) tu += dn * hs * .9;
   let depth = S.depth[0] + (S.depth[1] - S.depth[0]) * clamp(req.td, 0, 1);
   if (type === 'volley' && p.v > 7) depth = Math.max(depth, 7);
@@ -113,7 +113,7 @@ export function strike(p, ball, req) {
 
 /** Súper golpe: siempre limpio, con física propia según el tipo */
 function strikeSuper(p, ball, req) {
-  const k = req.sup, s = p.st, fh = req.kind === 'fh', P = fh ? s.fhP : s.bhP; let speed, top, side = 0, angle, tu = clamp(req.tu, -1, 1) * 3.55, depth = 9.9, type = 'flat';
+  const k = req.sup, s = p.st, fh = req.kind === 'fh', P = fh ? s.fhP : s.bhP; let speed, top, side = 0, angle, tu = clamp(req.tu, -1, 1) * 3.55 * COURT.W / COURT.SW, depth = 9.9, type = 'flat';
   if (k === 'rayo') { speed = 43 + P * .07; top = 150; }
   else if (k === 'tornado') { speed = 30 + P * .03; top = 620; type = 'top'; depth = 9; }
   else if (k === 'curva') { speed = 30 + P * .03; top = 190; const d = Math.sign(tu || .5); side = d * 760; type = 'top'; tu = d * Math.max(2.9, Math.abs(tu)); }

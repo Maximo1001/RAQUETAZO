@@ -7,7 +7,7 @@ export const DEFAULTS = {
     effects: true, clima: 'cambia', reticle: true, aros: true, vivo: true, replays: true, shake: true,
     keys: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', top: 'KeyJ', flat: 'KeyK', slice: 'KeyL', drop: 'KeyI', lob: 'KeyO', dash: 'ShiftLeft', tech: 'KeyE', super: 'Space', pause: 'Escape' },
   },
-  last: { me: 'pluma', rival: 'coral', venue: 'agua', difficulty: 'normal', bestOf: 1, format: 'flash' },
+  last: { me: 'pluma', rival: 'coral', venue: 'agua', difficulty: 'normal', bestOf: 1, format: 'flash', doble: false, pareja: '', rival2: '', coop: false },
   tournament: null, history: [], titles: [], gear: { owned: [], equip: null },
   career: { played: 0, won: 0, pointsWon: 0, pointsPlayed: 0, aces: 0, df: 0, winners: 0, ue: 0, perfect: 0, topServe: 0, longest: 0, supers: 0, byPlayer: {} },
   tutorial6: false, king: { best: 0, bestBy: null }, retos: {}, corona: { run: null, won: [] }, viaje: { s: {} },

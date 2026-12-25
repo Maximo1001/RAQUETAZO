@@ -13,7 +13,7 @@ const M = [
 const nope = () => {};
 export class Arcade extends Match {
   constructor(cfg) {
-    super({ ...cfg, bestOf: 1, format: 'king', vivo: false, aros: false }); this.arc = cfg.arc; this.score.server = 1; this.brain[1] = { in: null, L: null, newPoint: nope, onIncoming: nope, onOwnHit: nope, update: nope, noteUserError: nope }; this.pt = 0; this.combo = 0; this.best = 0; this.lv = cfg.lv || 1; this.lives = 3; this.time = 75; this.broke = 0; this.blocks = []; this.over = false;
+    super({ ...cfg, bestOf: 1, format: 'king', vivo: false, aros: false }); this.arc = cfg.arc; this.score.server = 1; this.brain[1] = { in: null, L: null, newPoint: nope, onIncoming: nope, onOwnHit: nope, update: nope, noteUserError: nope }; this.all[1].br = this.brain[1]; this.pt = 0; this.combo = 0; this.best = 0; this.lv = cfg.lv || 1; this.lives = 3; this.time = 75; this.broke = 0; this.blocks = []; this.over = false;
     if (this.arc === 'bloques') this.build(); else { this.tg = []; this.tn = 0; for (let i = 0; i < 3; i++) this.newTarget(); }
   }
   // ---- Contenido ----

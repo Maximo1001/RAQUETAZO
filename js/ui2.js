@@ -43,6 +43,7 @@ export const extra = {
     this.menuBg(); const c = store.d.cup, t = store.d.tournament, K = store.d.corona;
     this.paint(`<section class="scr solid"><div class="top"><h1>Torneos</h1>${c && !c.done ? `<button class="btn main" id="cont">Seguir en ${SLAMS[c.slam].name}</button>` : ''}${t && !t.done && !(c && !c.done) ? '<button class="btn" id="old">Cuadro antiguo</button>' : ''}<button class="btn" data-go="menu">Volver</button></div><div class="modes m6">${SLAM_ORDER.map((k) => { const s = SLAMS[k], b = bestTier(k), q = CUPS[k]; return `<button class="mode" style="--c1:${s.css[0]};background-image:${vz(k)}" data-s="${k}"><i class="gem" style="--g:${b ? TIERS[b].c[0] : 'transparent'}">${flag(k)}</i><i class="em ${b ? '' : 'no'}">${copa(k, b || 'hard')}</i><em>${q.n}</em><b>${s.name}</b><span>${q.h}.</span><span class="pz">${b ? `Tu copa: ${TIERS[b].n}` : `Premio: ${s.prize}`}</span></button>`; }).join('')}<button class="mode cor" style="--c1:#b81f3a;background-image:${vz('cosmos')}" id="cor"><i class="em ${K.won.length ? '' : 'no'}">${ico('corona')}</i><em>Cinco guardianes</em><b>La Corona</b><span>Cinco arenas, cinco reglas y tres vidas.</span><span class="pz">${K.run ? `Vas por el guardián ${K.run.i + 1}` : K.won.length ? 'Conquistada' : 'Premio: Raqueta Corona'}</span></button></div></section>`);
     $$('[data-s]', this.el).forEach((b) => { b.onclick = () => this.slam(b.dataset.s); }); $('#cor').onclick = () => this.corona(); const e = $('#cont'); if (e) e.onclick = () => this.cup(); const o = $('#old'); if (o) o.onclick = () => this.bracket(); (e || $('.mode')).focus();
+    this.ponDobles(() => this.torneos());
   },
   slams() { this.torneos(); },
   slam(k) {
@@ -79,6 +80,7 @@ export const extra = {
     }
     if (m && t.k !== 'ascenso' && t.k !== 'cordada' && t.k !== 'arena') go = `<button class="btn main" id="pl">Jugar</button>`; const reg = m && m.mod && m.mod !== 'normal' ? ` ${MODS[m.mod].name}: ${MODS[m.mod].desc}` : '';
     this.paint(`<section class="scr arena cup" style="--im:${vz(t.slam)}"><div class="top"><div style="flex:1"><h1>${CUPS[t.slam].n}</h1><span>${t.done ? (ch ? `Campeón: ${ch.name}` : 'Terminada') : t.k === 'ascenso' ? `${m.label}. Elige puerta.` : t.k === 'cordada' ? `${m.label}: ${t.rv[t.i].n}. Rival ${t.rk + 1} de 3, ${LEVELS[m.lv].name.toLowerCase()}.` : `${m.label}: contra ${rv.name}, ${rv.tag}. ${LEVELS[m.lv].name}.${reg}`}</span></div>${t.k === 'ascenso' ? hearts(t.lives, 3) : ''}${go}${t.done ? '<button class="btn main" data-go="torneos">Otra copa</button>' : ''}<button class="btn" data-go="menu">Menú</button></div>${body}${chips(t.perks, 'Tus bendiciones')}</section>`); void s; void me;
+    if (!t.done) this.ponDobles(() => this.cup());
     const e = $('#pl'); if (e) { e.onclick = () => this.playCupMatch(0); e.focus({ preventScroll: true }); } $$('[data-d]:not([disabled])', this.el).forEach((b, i) => { b.onclick = () => this.playCupMatch(+b.dataset.d); if (!i) b.focus({ preventScroll: true }); });
   },
   playCupMatch(door) {
@@ -125,7 +127,7 @@ export const extra = {
   // ---- Supervivencia ----
   king() {
     this.menuBg(); const K = store.d.king, p = playerById(store.d.last.me); this.paint(`<section class="scr arena" style="--im:${vz('tierra')}"><div class="top"><h1></h1><button class="btn" data-go="arcade">Volver</button></div><div class="slamhero"><div><h1>Super&shy;vivencia</h1><ol class="rul"><li>Duelos a 3 puntos, uno detrás de otro y cada uno en otra arena.</li><li>Cada dos rivales eliges una bendición.</li><li>El nivel sube sin parar. A la primera derrota se acaba.</li></ol>${K.best ? `<h2>Récord: ${K.best} con ${playerById(K.bestBy).name}</h2>` : ''}</div><div class="opts"><div class="row"><div style="width:120px;flex:none;--c:${vivid(p)}" class="pl">${this.face(p.id)}</div><div style="flex:1"><h2>${p.name}</h2><span>${p.tag}</span></div><button class="btn" id="chg">Cambiar</button></div><button class="btn main big" id="go">Empezar</button></div></div></section>`);
-    $('#chg').onclick = () => this.pick({ title: 'Tu personaje', cur: p.id, done: (id) => { store.d.last.me = id; store.save(); this.king(); }, back: () => this.king(), random: true }); $('#go').onclick = () => this.kingStart(); $('#go').focus({ preventScroll: true });
+    $('#chg').onclick = () => this.pick({ title: 'Tu personaje', cur: p.id, done: (id) => { store.d.last.me = id; store.save(); this.king(); }, back: () => this.king(), random: true }); $('#go').onclick = () => this.kingStart(); $('#go').focus({ preventScroll: true }); this.ponDobles(() => this.king());
   },
   kingStart() { this.kq = PLAYERS.filter((q) => q.id !== store.d.last.me).map((q) => q.id).sort(() => Math.random() - .5); this.kn = 0; this.kr = { perks: [], offer: null }; this.kt = {}; this.kingNext(); },
   kingNext() {
