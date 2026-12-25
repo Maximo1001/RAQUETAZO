@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Build, THEME } from './court.js';
 import { PAL } from './data/pal.js';
+import { FONDO } from './data/fondos.js';
 import { VIDA } from './arenas.js';
 import { fachadas } from './ciudad.js';
 import { K as KF } from './fx.js';
@@ -20,11 +21,12 @@ Object.assign(THEME, {
   zplaya: { ...THEME.agua, sun: [-.42, .78, .46], cool: '#3a5a9a', warm: '#fff0b8', haze: '#a8d0d8' }, zciudad: { ...THEME.neon, sun: [-.32, .8, .5], cool: '#2a3454' }, zpiramides: { ...THEME.piramides, sun: [-.5, .62, .5], haze: '#c88a88' }, zvolcan: { ...THEME.fuego, sun: [.42, .7, .5] }, zbosque: { ...THEME.setas, sun: [-.38, .8, .46] }
 });
 Object.assign(PAL, {
-  zferia: ext('piramides', [...COM, ...['#3a2448', '#7a3ba0', '#742c78', '#662874', '#ddd0ae', '#572470', '#4c2264', '#4a2470', '#48206c', '#412372', '#c04e76', '#3e2a72', '#3a1c68', '#352469', '#33184e', '#321a60', '#2a1758', '#291c56', '#a53b6e', '#241038', '#221450', '#9f3469', '#1c1030', '#1b153e', '#1a1248', '#161040', '#130e37', '#100c2e', '#0c0a26', '#8a3a7c'], '#ff7ab0', '#ff8ad0', '#c88af0', '#8af0e8', '#e86aa0', '#2f9ac0', '#8a4ac0', '#5a3a6a', '#7a5060']),
-  zmarina: ext('arrecife', [...COM, ...['#12436f', '#0e3a66', '#5fced7', '#5d729e', '#d7f5d8', '#4abdcc', '#c8a878', '#40b1c2', '#0e4a5a', '#3794b1', '#2f7093', '#2ca8c0', '#2b98b5', '#245188', '#2392b2', '#0e3e6c', '#1e87ab', '#1a7ca4', '#18749d', '#166b96', '#14628f', '#125a88', '#115381', '#104c7a', '#0f4573', '#0e5a5c', '#0d3761', '#12706a', '#0f4474'], '#d89a4a', '#a8f0f0', '#e8607a', '#9a5cc8', '#38b0a8', '#f4dcc0', '#ffe0c0', '#9ad8d0', '#c8503a', '#e8c890']),
-  zplaneta: { ...PAL.setas, ext: [...COM, ...['#7a1a5c', '#38a090', '#f5955a', '#f17958', '#6a205b', '#e86a60', '#e56654', '#340f49', '#dc5954', '#5b1556', '#b4325c', '#4d1354', '#c83a5c', '#441650', '#3c1050', '#38b0a8', '#b4c89b', '#2f1142', '#2c0d42', '#d24b5a', '#280f3b', '#240c3b', '#23747c', '#a22c5f', '#1c0a34', '#952660', '#8a2c5c', '#b8405c', '#2fa0a0', '#6a1859'], '#48c8a0', '#2a8a80', '#7af0f0', '#3aa0d0', '#ff8ad0', '#c85ab8', '#ffd86a', '#a88aff', '#a83a60', '#d8606a', '#c8ccdc', '#5af0c0'] },
-  zcastillo: { ...PAL.setas, ext: [...COM, ...['#0c1428', '#53847d', '#4a7a78', '#121e36', '#0c1226', '#3e6058', '#3c6e6f', '#34606c', '#315d67', '#acc2a4', '#2b4956', '#2a4a5c', '#29505b', '#264a5d', '#243e4f', '#232f48', '#224157', '#203647', '#1d3951', '#1c3c4a', '#181c34', '#172a41', '#14233c', '#12283a', '#111c2c', '#101830', '#0f1a2f', '#0c1528', '#0a1022', '#2c5462'], '#4a5470', '#6a748c', '#8a94a4', '#aab4c8', '#5a2a58', '#73386e', '#ffd86a', '#c8384a', '#8affd0', '#e8fff4', '#e8782a', '#3a2c40', '#c8d0c8'] }
+  zferia: ext('piramides', [...COM, ...FONDO.feria, '#ff7ab0', '#ff8ad0', '#c88af0', '#8af0e8', '#e86aa0', '#2f9ac0', '#8a4ac0', '#5a3a6a', '#7a5060']),
+  zmarina: ext('arrecife', [...COM, ...FONDO.marina, '#d89a4a', '#a8f0f0', '#e8607a', '#9a5cc8', '#38b0a8', '#f4dcc0', '#ffe0c0', '#9ad8d0', '#c8503a', '#e8c890']),
+  zplaneta: { ...PAL.setas, ext: [...COM, ...FONDO.planeta, '#48c8a0', '#2a8a80', '#7af0f0', '#3aa0d0', '#ff8ad0', '#c85ab8', '#ffd86a', '#a88aff', '#a83a60', '#d8606a', '#c8ccdc', '#5af0c0'] },
+  zcastillo: { ...PAL.setas, ext: [...COM, ...FONDO.castillo, '#4a5470', '#6a748c', '#8a94a4', '#aab4c8', '#5a2a58', '#73386e', '#ffd86a', '#c8384a', '#8affd0', '#e8fff4', '#e8782a', '#3a2c40', '#c8d0c8'] }
 });
+for (const [z, f] of [['zplaya', 'playa'], ['zciudad', 'neon'], ['zpiramides', 'piramides'], ['zvolcan', 'fuego'], ['zbosque', 'setas']]) PAL[z] = { ...PAL[z], ext: [...new Set([...(PAL[z].ext || []), ...FONDO[f]])] };
 Object.assign(THEME, {
   zferia: { ...THEME.piramides, sun: [-.36, .80, .48], cool: '#3a2a78', warm: '#ffd8b0', haze: '#8a3a7c' }, zmarina: { ...THEME.agua, sun: [-.30, .88, .36], cool: '#1c4a80', warm: '#d8fff0', haze: '#1a6a98' },
   zplaneta: { ...THEME.fuego, sun: [.40, .74, .50], cool: '#4a1a68', warm: '#ffe0a8', haze: '#d8606a' }, zcastillo: { ...THEME.setas, sun: [.34, .80, .50], cool: '#24305a', warm: '#e8f4c8', haze: '#4a7a78' }
