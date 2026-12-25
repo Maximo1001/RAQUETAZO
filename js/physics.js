@@ -28,6 +28,7 @@ export function integrate(b, dt) {
     else if (b.tech === 'aire') gk = t < TECH.aire.t ? TECH.aire.up : TECH.aire.down;
     else if (b.tech === 'cosmos' && t > TECH.cosmos.a && t < TECH.cosmos.b) dt *= TECH.cosmos.k;
   }
+  if (b.sup === 'reloj') { b.tt += dt; if (b.tt > .20) dt *= b.tt < 1.05 ? .10 : 2.1; }
   const v = Math.hypot(b.vx, b.vy, b.vz), w = Math.hypot(b.wx, b.wy, b.wz);
   let ax = 0, ay = -G * gk, az = 0; if (lat) { const h = Math.hypot(b.vx, b.vz) || 1; ax += lat * b.vz / h; az -= lat * b.vx / h; }
   if (v > .1) {

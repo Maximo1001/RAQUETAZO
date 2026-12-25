@@ -1,10 +1,12 @@
-// Los 40 personajes, todos inventados para este juego. Para añadir uno: entrada aquí y su aspecto en data/cast.js.
+// Los 46 personajes, todos inventados para este juego. Para añadir uno: entrada aquí y su aspecto en data/cast.js.
+import { FICHAS } from './fichas.js';
 export const STATS = [['fhP', 'Potencia de derecha'], ['fhA', 'Precisión de derecha'], ['bhP', 'Potencia de revés'], ['bhA', 'Precisión de revés'], ['srv', 'Saque'], ['spd', 'Velocidad'], ['acc', 'Aceleración'], ['sta', 'Resistencia'], ['vol', 'Volea'], ['ctl', 'Control'], ['spin', 'Efecto'], ['slc', 'Cortado'], ['def', 'Defensa'], ['net', 'Red']];
 /** Resumen para las fichas */
 export const BARS = [['Fuerza', (s) => (s.fhP + s.bhP) / 2], ['Velocidad', (s) => (s.spd + s.acc) / 2], ['Control', (s) => (s.ctl + s.fhA + s.bhA) / 3], ['Saque', (s) => s.srv], ['Red', (s) => (s.vol + s.net) / 2], ['Defensa', (s) => (s.def + s.sta) / 2]];
 export const SUPERS = {
   rayo: { name: 'Rayo', col: '#ffd45a', desc: 'Pelotazo recto a toda velocidad' }, tornado: { name: 'Tornado', col: '#ff8a4a', desc: 'Bota y salta por encima del rival' },
   curva: { name: 'Curva', col: '#5adcf0', desc: 'Se sale de la pista y vuelve a entrar' }, seda: { name: 'Seda', col: '#f0a8c8', desc: 'Dejada que muere junto a la red' },
+  reloj: { name: 'Cámara lenta', col: '#4fd8c8', desc: 'La bola se para en el aire, el rival va a cámara lenta y luego sale disparada' },
 };
 export const ELEMENTS = {
   agua: { name: 'Agua', nation: 'Tribus de la Marea', col: '#3d7f9b', col2: '#1c2b57', lite: '#9ad6c4' }, aire: { name: 'Aire', nation: 'Monasterios del Viento', col: '#dc9334', col2: '#5e3024', lite: '#ffe6ba' }, fuego: { name: 'Fuego', nation: 'Imperio de la Brasa', col: '#c0283a', col2: '#43264f', lite: '#ffa132' },
@@ -68,6 +70,8 @@ export const PLAYERS = [
   // La isla
   P('agua', 'nalani', 'Nalani', 'red', 'R', 1, 184, 'Reina de las Olas', 'Coge la ola antes de que exista. A la red llega bailando y se va con el punto.', ['curva', 'Ola Larga'], 'baile', ['#e0344c', '#8cc85a', '#ffd23a'], 5, { spd: 3, acc: 3 }),
   P('tierra', 'moku', 'Moku', 'fuerza', 'R', 1, 214, 'Guardián de Piedra', 'Miró al mar ochocientos años. Un día le cayó una pelota en la nariz y se levantó.', ['tornado', 'Mirada al Mar'], 'musculo', ['#8f8a94', '#d8283a', '#ffc62e'], 3, { srv: 3, spd: -4, acc: -4 }),
+  // La cuadrilla
+  ...FICHAS.map((f) => P(...f)),
 ];
 export const GROUPS = Object.fromEntries(Object.entries(ELEMENTS).map(([k, v]) => [k, v.name]));
 /** Jefes gigantes: no se pueden elegir. Asoman por el fondo de la pista y golpean con zarpas, alas o puños */

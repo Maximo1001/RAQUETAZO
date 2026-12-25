@@ -1,3 +1,4 @@
+import { RASGO } from './data/fichas.js';
 // Sala de jefes y carácter de los rivales.
 import { store } from './store.js';
 import { playerById, ELEMENTS } from './data/players.js';
@@ -13,7 +14,7 @@ export const sabido = (id) => !!(store.d.weak || {})[id];
 export const debiles = () => Object.keys(CARACTER).filter((id) => sabido(id) && !JEFES[id]).length;
 export const jefes = {
   /** Línea con el estilo del rival y su punto débil, si ya lo has descubierto */
-  estilo(id, corto) { const c = caracter(id), s = sabido(id); return corto ? `<section class="carac"><h3>${c.n}</h3><p>${c.q}</p><p class="${s ? 'ok' : 'no'}">Punto débil: ${s ? DEBIL[c.d].t.toLowerCase() : 'por descubrir'}</p></section>` : `<div class="supc te" style="--c:#ffd978"><b>${c.n}</b><span>Como rival · ${c.q}</span></div><div class="supc te" style="--c:${s ? '#ff5a7a' : '#5a5478'}"><b>${s ? DEBIL[c.d].t : 'Punto débil sin descubrir'}</b><span>${s ? `Punto débil · ${c.w}` : `Pista · ${DEBIL[c.d].h}`}</span></div>`; },
+  estilo(id, corto) { const c = caracter(id), s = sabido(id); const rg = RASGO[id], r1 = rg ? `<div class="supc te" style="--c:#7fe0b0"><b>${rg[0]}</b><span>Rasgo propio · ${rg[1]}</span></div>` : ''; return corto ? `<section class="carac"><h3>${c.n}</h3><p>${c.q}</p><p class="${s ? 'ok' : 'no'}">Punto débil: ${s ? DEBIL[c.d].t.toLowerCase() : 'por descubrir'}</p></section>` : `${r1}<div class="supc te" style="--c:#ffd978"><b>${c.n}</b><span>Como rival · ${c.q}</span></div><div class="supc te" style="--c:${s ? '#ff5a7a' : '#5a5478'}"><b>${s ? DEBIL[c.d].t : 'Punto débil sin descubrir'}</b><span>${s ? `Punto débil · ${c.w}` : `Pista · ${DEBIL[c.d].h}`}</span></div>`; },
   /** Tras perder contra alguien cuyo punto débil no conoces */
   pista(r) { if (r.won || r.two || !r.rival || sabido(r.rival)) return ''; const c = caracter(r.rival); return c.d ? `<div class="pista">${ico('charla')}<p><b>Sobre ${playerById(r.rival).name}:</b> ${DEBIL[c.d].h}</p></div>` : ''; },
   jefes(sel) {

@@ -1,4 +1,4 @@
-// Las cinco zonas del mundo: playa, ciudad, pirámides, volcán y bosque. Cada una con su suelo, su gente y sus cosas que hacer.
+// Zonas del mundo: playa, ciudad, pirámides, volcán y bosque; feria, mar, planeta y castillo están en zonas2.js. Cada una con su suelo, su gente y sus cosas que hacer.
 import * as THREE from 'three';
 import { Build, THEME } from './court.js';
 import { PAL } from './data/pal.js';
@@ -7,6 +7,7 @@ import { fachadas } from './ciudad.js';
 import { K as KF } from './fx.js';
 import { rng } from './sculpt.js';
 import { desierto } from './desierto.js';
+import { zonas2 } from './zonas2.js';
 const PI = Math.PI, p = 'pelvis', two = (f) => { f(1); f(-1); }, R = Math.random, W = '#fff6e4', G = '#ffc83a', RD = '#d8433c', TE = '#28a0a0';
 const ext = (b, e) => ({ ...PAL[b], ext: [...(PAL[b].ext || []), ...e] });
 const COM = ['#fff6e4', '#ffc83a', '#ffd23a', '#d8433c', '#28a0a0', '#e0344c', '#4f9448', '#8cc85a', '#7a4a2c', '#b87a44', '#5a3a2a', '#e8a05a', '#5c44a0', '#3a2440', '#ff7a2a', '#ffb8c8', '#24304c', '#8a8296', '#b8b0b8'];
@@ -17,6 +18,16 @@ Object.assign(PAL, {
 });
 Object.assign(THEME, {
   zplaya: { ...THEME.agua, sun: [-.42, .78, .46], cool: '#3a5a9a', warm: '#fff0b8', haze: '#a8d0d8' }, zciudad: { ...THEME.neon, sun: [-.32, .8, .5], cool: '#2a3454' }, zpiramides: { ...THEME.piramides, sun: [-.5, .62, .5], haze: '#c88a88' }, zvolcan: { ...THEME.fuego, sun: [.42, .7, .5] }, zbosque: { ...THEME.setas, sun: [-.38, .8, .46] }
+});
+Object.assign(PAL, {
+  zferia: ext('piramides', [...COM, ...['#3a2448', '#7a3ba0', '#742c78', '#662874', '#ddd0ae', '#572470', '#4c2264', '#4a2470', '#48206c', '#412372', '#c04e76', '#3e2a72', '#3a1c68', '#352469', '#33184e', '#321a60', '#2a1758', '#291c56', '#a53b6e', '#241038', '#221450', '#9f3469', '#1c1030', '#1b153e', '#1a1248', '#161040', '#130e37', '#100c2e', '#0c0a26', '#8a3a7c'], '#ff7ab0', '#ff8ad0', '#c88af0', '#8af0e8', '#e86aa0', '#2f9ac0', '#8a4ac0', '#5a3a6a', '#7a5060']),
+  zmarina: ext('arrecife', [...COM, ...['#12436f', '#0e3a66', '#5fced7', '#5d729e', '#d7f5d8', '#4abdcc', '#c8a878', '#40b1c2', '#0e4a5a', '#3794b1', '#2f7093', '#2ca8c0', '#2b98b5', '#245188', '#2392b2', '#0e3e6c', '#1e87ab', '#1a7ca4', '#18749d', '#166b96', '#14628f', '#125a88', '#115381', '#104c7a', '#0f4573', '#0e5a5c', '#0d3761', '#12706a', '#0f4474'], '#d89a4a', '#a8f0f0', '#e8607a', '#9a5cc8', '#38b0a8', '#f4dcc0', '#ffe0c0', '#9ad8d0', '#c8503a', '#e8c890']),
+  zplaneta: { ...PAL.setas, ext: [...COM, ...['#7a1a5c', '#38a090', '#f5955a', '#f17958', '#6a205b', '#e86a60', '#e56654', '#340f49', '#dc5954', '#5b1556', '#b4325c', '#4d1354', '#c83a5c', '#441650', '#3c1050', '#38b0a8', '#b4c89b', '#2f1142', '#2c0d42', '#d24b5a', '#280f3b', '#240c3b', '#23747c', '#a22c5f', '#1c0a34', '#952660', '#8a2c5c', '#b8405c', '#2fa0a0', '#6a1859'], '#48c8a0', '#2a8a80', '#7af0f0', '#3aa0d0', '#ff8ad0', '#c85ab8', '#ffd86a', '#a88aff', '#a83a60', '#d8606a', '#c8ccdc', '#5af0c0'] },
+  zcastillo: { ...PAL.setas, ext: [...COM, ...['#0c1428', '#53847d', '#4a7a78', '#121e36', '#0c1226', '#3e6058', '#3c6e6f', '#34606c', '#315d67', '#acc2a4', '#2b4956', '#2a4a5c', '#29505b', '#264a5d', '#243e4f', '#232f48', '#224157', '#203647', '#1d3951', '#1c3c4a', '#181c34', '#172a41', '#14233c', '#12283a', '#111c2c', '#101830', '#0f1a2f', '#0c1528', '#0a1022', '#2c5462'], '#4a5470', '#6a748c', '#8a94a4', '#aab4c8', '#5a2a58', '#73386e', '#ffd86a', '#c8384a', '#8affd0', '#e8fff4', '#e8782a', '#3a2c40', '#c8d0c8'] }
+});
+Object.assign(THEME, {
+  zferia: { ...THEME.piramides, sun: [-.36, .80, .48], cool: '#3a2a78', warm: '#ffd8b0', haze: '#8a3a7c' }, zmarina: { ...THEME.agua, sun: [-.30, .88, .36], cool: '#1c4a80', warm: '#d8fff0', haze: '#1a6a98' },
+  zplaneta: { ...THEME.fuego, sun: [.40, .74, .50], cool: '#4a1a68', warm: '#ffe0a8', haze: '#d8606a' }, zcastillo: { ...THEME.setas, sun: [.34, .80, .50], cool: '#24305a', warm: '#e8f4c8', haze: '#4a7a78' }
 });
 /** Palmera que se inclina con el viento */
 const palma = (S, b, x, z, h, r = S.rn, coco = 1) => { const l = (r() - .5) * 2.0, X = x + l, k0 = b.d.p.length / 3; b.tube(p, [[x, -.1, z], [x + l * .3, h * .5, z], [X, h, z]], [.26, .18, .14], (a, t) => (Math.floor(t * 13) % 2 ? '#8a5a48' : '#b87a44'), { sides: 7, n: 12 }); for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI + x, L = 2.5 + r() * .5, A = [Math.sin(a), Math.cos(a)]; b.tube(p, [[X, h, z], [X + A[0] * L * .5, h + .7, z + A[1] * L * .5], [X + A[0] * L, h - .85, z + A[1] * L]], [.10, .36, .02], i % 3 === 0 ? '#8cc85a' : i % 3 === 1 ? '#4f9448' : '#3a8a50', { sides: 5, n: 8, flat: .2, side: [A[1], 0, -A[0]] }); } if (coco) for (let i = 0; i < 3; i++) b.ell(p, [X + Math.sin(i * 2.1) * .24, h - .22, z + Math.cos(i * 2.1) * .24], [.17, .19, .17], '#7a4a2c', { sides: 7, n: 5 }); for (let k = k0; k < b.d.p.length / 3; k++) b.d.w[k] = Math.max(0, b.d.p[k * 3 + 1] - 1.6) * .07; S.circ(x, z, .42, 0); S.shd.push([x + l * .4, z, .2, .2, h, 0]); S.shd.push([X, z, 1.7, 1.7, h + .3, h - .5]); };
@@ -203,6 +214,6 @@ const bosque = {
   paso: { T: 17, n: 'Noche de luciérnagas', s: 'Quédate quieto y mira', tick(S, e, dt, u) { const P = S.pos; for (let i = 0; i < 6; i++) if (R() < dt * 26) S.F.put(KF.astro, P.x + (R() - .5) * 24, .4 + R() * 6, P.z - 2 + (R() - .5) * 18, (R() - .5) * .8, .5, (R() - .5) * .8, .15 + R() * .12, 1.7, R() < .6 ? [.65, 1, .8] : [1, .92, .5], 0, 0, .3); if (!e.dado && u > .5) { e.dado = 1; S.sueltaSoles(7, P.x, P.z, 6); } } },
   tick(S, dt) { if (R() < dt * 9) S.F.put(KF.astro, S.pos.x + (R() - .5) * 26, .5 + R() * 3, S.pos.z + (R() - .5) * 20, (R() - .5) * .5, .3, (R() - .5) * .5, .12, 2.2, R() < .7 ? [.65, 1, .82] : [1, .93, .58], 0, 0, .3); }
 };
-export const ZONAS = [playa, ciudad, piramides, volcan, bosque];
+export const ZONAS = [playa, ciudad, piramides, volcan, bosque, ...zonas2({ banco, farol, roca, salida, anilla, volver })];
 export const zonaDe = (id) => ZONAS.find((z) => z.id === id);
 void rng;

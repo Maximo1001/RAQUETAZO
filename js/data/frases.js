@@ -1,5 +1,7 @@
 // Lo que dice cada personaje cuando te lo cruzas en la plaza.
+import { FRASES_C } from './fichas.js';
 export const FRASE = {
+  ...FRASES_C,
   nalani: 'El mar te lo dice todo, si te callas. Venga, saca.', moku: 'Ochocientos años de pie. Tú, tres sets. No se queje.',
   zahra: 'No te gires. Es broma. O no. Juega y lo averiguas.', rahim: 'Traigo un mensaje para ti: hoy pierdes. Yo solo reparto.', anku: 'Pon tu saque en la balanza. Mmm. Sobra ego.', kefer: 'Mira qué bola más bonita. Es redonda por todos los lados.',
   boreas: 'El barco zarpa mañana. Llevo diciéndolo un siglo.', pipa: '¡Cuidado, cuidado, cuidado! Uf. Casi. ¿Jugamos?', nix: 'Esa sombra de ahí no es tuya. Tranquilo, solo mira.', tundra: '¿Subes conmigo? El que se cae, invita.',

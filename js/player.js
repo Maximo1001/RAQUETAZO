@@ -2,6 +2,7 @@
 // Coordenadas locales: u = lateral (derecha del jugador mirando a la red), v = distancia a la red (>0 en su mitad).
 import { clamp } from './util.js';
 import { TECH_COST } from './shots.js';
+import { RASGO } from './data/fichas.js';
 
 export class Player {
   constructor(data, idx, side) {
@@ -11,6 +12,8 @@ export class Player {
     this.speedMul = 1; this.sup = 0; this.supOn = false; this.techOn = false; this.arcade = false; this.dashN = 2; this.dashT = 0; this.dx = 0; this.dz = 0; this.slowT = 0; this.chg = 0; this.downT = 0; this.dive = null;
     // Lo que cambian las bendiciones
     this.cg = 1; this.domK = 1; this.keep = 0; this.rx = 0; this.tc = TECH_COST; this.dashM = 2; this.dashK = 1; this.shield = 0; this.ringK = 1; this.zoneK = 1; this.edge = 0;
+    // Lo que tiene de especial cada uno (RASGO en data/fichas.js)
+    const q = (RASGO[data.id] || [])[2] || {}; this.alc = q.alc || 0; this.palo = q.palo || 0; this.alza = q.alza || 1; this.cansa = q.cansa || 1; this.hervor = q.hervor || 0; if (q.dash) this.dashM = this.dashN = 2 + q.dash; if (q.carga) this.cg = q.carga;
   }
   get u() { return this.x * this.side; } set u(a) { this.x = a * this.side; }
   get v() { return this.z * this.side; } set v(a) { this.z = a * this.side; }
@@ -45,7 +48,7 @@ export class Player {
     this.u = clamp(this.u, -9.8, 9.8); this.v = clamp(this.v, .7, 19);
     this.running = canRun && sp > 3; this.dist += sp * dt;
     const sta = this.st.sta / 100, cap = clamp(1.06 - this.dist / (5200 + 9000 * sta), .55, 1);
-    const drain = (sp / 6) ** 2 * (this.arcade ? .035 : run ? .085 : .04) * (1.65 - sta);
+    const drain = (sp / 6) ** 2 * (this.arcade ? .035 : run ? .085 : .04) * (1.65 - sta) * this.cansa;
     this.energy = clamp(this.energy + (sp < 1.5 ? .05 * (.5 + sta) : -drain) * dt, 0, cap);
   }
   charge(k) { k *= this.gain || 1; const f = this.sup >= 1; this.sup = clamp(this.sup + k, 0, 1); return !f && this.sup >= 1; }

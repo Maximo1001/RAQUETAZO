@@ -1,6 +1,7 @@
 // Acelerón propio de cada personaje: en qué se convierte el cuerpo, cómo se mueve y qué va soltando.
 // t: tono del cuerpo (GLSL), m: movimiento, c: color principal, c2: segundo color, p: partícula, n: cuántas, g: gravedad, r: tamaño
 import { K } from './fx.js';
+import { DASH_C } from './data/fichas.js';
 const D = (t, m, c, c2, p, o = {}) => ({ t, m, c, c2, p, n: 70, g: 2, r: .09, ...o });
 export const TONO = { nada: 0, polvo: 1, sombra: 2, rayo: 3, agua: 4, hielo: 5, fuego: 6, glitch: 7, metal: 8 };
 export const DASH = {
@@ -18,6 +19,7 @@ export const DASH = {
   nalani: D('agua', '', '#8ff0f0', '#ffffff', 'agua', { r: .19, n: 60, g: 5 }), moku: D('nada', 'embiste', '#c8c0c8', '#8f8a94', 'roca', { r: .10, n: 70, g: 12, suelo: 1 }),
   zahra: D('polvo', 'giro', '#ffb06a', '#c8303a', 'chispa', { r: .024, n: 170, g: 3 }), rahim: D('polvo', '', '#ffe49a', '#f0a03a', 'hoja', { r: .14, n: 70, g: .5 }), anku: D('sombra', '', '#ffd23a', '#14102c', 'chispa', { r: .035, n: 90, g: 1 }), kefer: D('polvo', '', '#ffdf98', '#d89a4a', 'chispa', { r: .021, n: 260, g: 5 }),
 };
+for (const k in DASH_C) DASH[k] = D(...DASH_C[k]);
 const BASE = D('polvo', '', '#ffffff', '#c8c0e0', 'viento', { r: .3 });
 export const dashDe = (id) => DASH[id] || BASE;
 /** Cuánto baja, gira o rueda el cuerpo. u: avance de 0 a 1 */

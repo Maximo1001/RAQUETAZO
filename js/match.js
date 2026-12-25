@@ -117,7 +117,7 @@ export class Match {
 
   // ---------- Peloteo ----------
   /** Estirada: el cuerpo entero hacia la bola. Salva el punto, pero deja en el suelo un instante */
-  startDive(p, c) { p.dive = { t: this.now, s: Math.sign(c.du) || 1, d: Math.max(0, Math.abs(c.du) - 1.15), k: 0 }; p.downT = .62; this.emit('dive', { p }); }
+  startDive(p, c) { p.dive = { t: this.now, s: Math.sign(c.du) || 1, d: Math.max(0, Math.abs(c.du) - 1.15), f: c.f || 0, k: 0 }; p.downT = .62 * p.alza; this.emit('dive', { p }); }
   /** Dominio del punto, de -1 (rival) a 1 (jugador 0). Al llenarse, el otro queda roto y entrega la bola */
   pushDom(p, r, req, q) {
     const o = this.doble ? this.cerca(1 - p.idx, r.target.x, r.target.z) : this.P[1 - p.idx], sg = p.idx ? -1 : 1, lv = this.brain[p.idx].L; let g = 0;
@@ -140,7 +140,7 @@ export class Match {
   }
   /** Últimos pasos de ajuste mientras se golpea */
   settle(p, dt) {
-    if (p.dive) { const D = p.dive, v = D.d / LEAD; p.vx = D.s * p.side * v; p.vz = 0; p.x += p.vx * dt; return; }
+    if (p.dive) { const D = p.dive, v = D.d / LEAD; p.vx = D.s * p.side * v; p.vz = D.f / LEAD * p.side; p.x += p.vx * dt; p.z += p.vz * dt; p.v = Math.max(.7, p.v); return; }
     const c = p.swing.c, du = c.x * p.side - p.u, h = Math.sign(du) || 1, want = c.x * p.side - h * .78, e = want - p.u;
     p.vx = damp(p.vx, clamp(e * 7, -2.6, 2.6) * p.side, 9, dt); p.vz = damp(p.vz, clamp((c.z * p.side + .42 - p.v) * 5, -1.8, 1.8) * p.side, 7, dt);
     p.x += p.vx * dt; p.z += p.vz * dt; p.v = Math.max(.7, p.v);
@@ -149,16 +149,16 @@ export class Match {
     const b = this.ball, sw = p.swing, req = sw.req; sw.hit = true;
     if (this.phase !== 'rally' || this.lastHitter === p.idx) return;
     const du = b.x * p.side - p.u, dv = b.z * p.side - p.v, a = Math.abs(du);
-    const dive = !!p.dive, reach = p.rx + (dive ? 2.6 : p.arcade ? 2.45 : 1.98 + (p.data.height - 185) * .003);
-    if (a > reach || Math.abs(dv) > 1.35 || b.y > 3.05 || b.z * p.side < -.05) { this.emit('whiff', { p }); return; }
+    const dive = !!p.dive, reach = p.rx + p.alc + (dive ? 2.6 + p.palo : p.arcade ? 2.45 : 1.98 + (p.data.height - 185) * .003);
+    if (a > reach || Math.abs(dv) > 1.35 || b.y > 3.05 || b.z * p.side < -.05) { this.emit('whiff', { p }); if (p.br && p.br.falla) p.br.falla(req); return; }
     const jam = a < .32 ? (.32 - a) * 1.6 : 0;
-    if (this.mod === 'luna') req.errMul = (req.errMul || 1) * .55; const stretch = clamp((a - 1.05) / .9 + jam * .6 + Math.max(0, .35 - b.y) * .6, 0, 1);
+    if (this.mod === 'luna') req.errMul = (req.errMul || 1) * .55; const stretch = clamp((a - 1.05 - p.alc) / .9 + jam * .6 + Math.max(0, .35 - b.y) * .6, 0, 1);
     const kind = du * p.hand >= 0 ? 'fh' : 'bh', air = this.bounces === 0;
     const hs = this.lastShot && this.lastShot.sup; if (hs) req.errMul = (req.errMul || 1) * (this.P[1 - p.idx].arcade ? 1.7 : 1.35);
     if (req.sup) { p.sup = p.keep; p.supOn = false; } if (p.edge && Math.abs(req.tu) > .5) { req.errMul = (req.errMul || 1) * .45; req.k = (req.k || 1) * 1.06; }
     if (req.tech && p.sup < p.tc) req.tech = null; if (hs === undefined && this.lastShot && this.lastShot.tech && !p.arcade) req.errMul = (req.errMul || 1) * 1.25;
     const L0 = this.lastShot, weak = this.broken === p.idx && !req.sup, fin = this.chance === p.idx && !weak && !dive && (req.sup || (req.type !== 'drop' && req.type !== 'lob')); if (weak) { req.tech = null; req.errMul = .1; }
-    let type = req.sup ? 'flat' : resolveType(req.type, { air, y: b.y, stretch }); if (dive && !req.sup) type = b.y < 1.9 ? 'def' : type; if (weak) type = 'lob'; else if (fin && !req.sup) { type = 'smash'; req.errMul = (req.errMul || 1) * .45; }
+    let type = req.sup ? 'flat' : resolveType(req.type, { air, y: b.y, stretch }); if (dive && !req.sup) type = b.y < 1.9 ? (req.type === 'lob' || req.type === 'drop' ? req.type : 'def') : type; if (weak) type = 'lob'; else if (fin && !req.sup) { type = 'smash'; req.errMul = (req.errMul || 1) * .45; }
     const counter = !air && !weak && !dive && L0 && BEATS[type] === L0.type;
     const pace = speedOf(b);
     sw.c.x = b.x; sw.c.y = b.y; sw.c.z = b.z;
@@ -166,7 +166,7 @@ export class Match {
     r.tech = req.tech && !req.sup ? req.tech : undefined; if (r.tech) { p.sup = Math.max(0, p.sup - p.tc); this.emit('tech', { p, el: r.tech, x: b.x, y: b.y, z: b.z }); } p.techOn = false; this.stop = req.sup ? .11 : r.tech ? .075 : type === 'smash' ? .06 : p.arcade && r.speed > 27 ? .028 : 0;
     r.weak = weak; r.fin = fin; r.counter = counter; r.dive = dive; r.chg = req.chg || 0; const saved = L0 && L0.fin; if (fin) { this.stop = Math.max(this.stop, .1); this.slow = Math.max(this.slow, .34); } else if (r.chg >= 1 && p.arcade) this.stop = Math.max(this.stop, .035);
     r.stretch = stretch; r.pressure = clamp((pace - 17) / 22, 0, 1) * .5 + stretch * .8;
-    if (req.sup) { this.slow = .55; this.emit('super', { p, kind: req.sup }); } else if (!r.tech && this.supers && p.charge(p.arcade ? .095 : .08)) this.emit('superReady', { p });
+    if (req.sup) { this.slow = .55; if (req.sup === 'reloj') this.all.forEach((q) => { if (q.idx !== p.idx) q.slowT = Math.max(q.slowT, 1.4); }); this.emit('super', { p, kind: req.sup }); } else if (!r.tech && this.supers && p.charge((p.arcade ? .095 : .08) * (p.hervor ? Math.min(2.2, .8 + this.rally * .12) : 1))) this.emit('superReady', { p });
     const st = this.stats[p.idx]; st.shots++; if (req.sup) st.sup = (st.sup || 0) + 1; 
     if (p.v < 6.5 && !p.netCount) { p.netCount = true; st.net++; }
     if (air && this.serveFlight) this.serveFlight = false;

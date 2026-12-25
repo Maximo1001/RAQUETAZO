@@ -22,12 +22,13 @@ const k = (t, h, rd, yaw, cr = .06, off = null, lean = 0) => ({ t, h, rd, yaw, c
 const READY = k(0, [.14, 1.05, -.42], [-.18, .72, -.5], 0, .16, 2);
 const SERVE_READY = k(0, [.2, 1.02, -.36], [-.1, .45, -.85], -.75, .05, [.02, 1.06, -.42]);
 
+const _dm = new THREE.Matrix4();
 export class Avatar {
   constructor(data, opts = {}) {
     this.opts = opts; this.d = data; this.hand = data.hand === 'L' ? -1 : 1; this.group = new THREE.Group(); this.S = data.height / 188 * 1.22;
     this.P = new Float32Array(POSE_N); this.phase = 0; this.head = 0; this.yawV = 0; this.legYaw = 0; this.dd = dashDe(data.id); this.dq = { t: 9, k: 0, on: 0, u: 0 }; this.sp = { x: 0, z: 0, q: 1, vx: 0, vz: 0, vq: 0, h: 9, hk: 0, ox: 0, oz: 0, lift: 0 }; this.crouch = 0; 
     this.bh = data.bh; this.cur = { h: V(.1, 1.05, -.4), rd: V(0, .7, -.6), yaw: 0, cr: .08, off: V(-.1, 1.05, -.4), lean: 0, two: 1 }; this.look = V(0, 1, -5); this.stepPhase = 0; this.t = Math.random() * 9;
-    this.fr = new Float32Array(FR); this.f0 = new Float32Array(FR); this.fs = new Float32Array(FR); this.tp = new Float32Array(POSE_N); this.wL = 0; this.wU = 0; this.cy = 0; this.ck = ''; this.cb = 1; this.sty = STYLE[data.id] || STYLE.brasa; if (opts.cele) { this.sty = [...this.sty]; this.sty[3] = opts.cele; } this.mats = []; this.K = newPose(); this.K2 = newPose(); this.build(); this._v = Array.from({ length: 14 }, () => V()); this._q = new THREE.Quaternion(); this._m = new THREE.Matrix4();
+    this.fr = new Float32Array(FR); this.f0 = new Float32Array(FR); this.fs = new Float32Array(FR); this.tp = new Float32Array(POSE_N); this.wL = 0; this.wU = 0; this.cy = 0; this.ck = ''; this.cb = 1; this.sty = STYLE[data.id] || STYLE.brasa; if (opts.cele) { this.sty = [...this.sty]; this.sty[3] = opts.cele; } this.mats = []; this.K = newPose(); this.K2 = newPose(); this.build(); if (data.id === 'gemelos') { this.par = new Avatar({ ...data, id: 'direte' }, { ...opts, racket: { ...(opts.racket || {}), id: opts.racket && opts.racket.id !== 'gemelos' ? opts.racket.id : 'gemelos' } }); this.tu = 0; this.kA = 0; this.lado = -1; } this._v = Array.from({ length: 14 }, () => V()); this._q = new THREE.Quaternion(); this._m = new THREE.Matrix4();
   }
   build() {
 const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket; this.O = c.O; this.group.add(c.group); this.mats = c.mats; const R = this.racket = new THREE.Group(), g = racketGeo(sk ? sk.id : this.d.id, sk ? sk.coat : null), rm = racketMat(); this.mats.push(rm); c.tint.push(rm.uniforms);
@@ -60,7 +61,22 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
   }
   // ---- Pose -----------------------------------------------------------------
   /** s: {x,z,face (yaw base), vx,vz, now, swing, prep, prepSide, pose, ball, mood, sliding, energy} */
+  /** Dime y Direte: dos cuerpos para un jugador. Pega uno, el otro espera detrás, y al terminar el golpe se cambian */
   update(dt, s) {
+    if (!this.par) { if (this.d.id === 'rastrojo') this.suelto(dt, s); return this.mueve(dt, s); } const B = this.par, sc = this.group.parent; if (B.group.parent !== sc) { if (sc) sc.add(B.group); else B.group.removeFromParent(); } B.group.visible = this.group.visible;
+    const w = s.swing; if (w && w !== this.uw) { this.uw = w; this.ut = w.tc + .30; } if (this.ut !== undefined && (!w || s.now > this.ut || s.now < this.ut - 3)) { this.ut = undefined; this.tu ^= 1; this.lado = s.x > .4 ? -1 : s.x < -.4 ? 1 : this.lado; }
+    const k0 = this.kA; this.kA = damp(this.kA, this.tu, 7.5, dt); const v = dt > 1e-4 ? (this.kA - k0) / dt : 0, cf = Math.cos(s.face), sf = Math.sin(s.face), junto = s.par, lx = (junto ? .92 : 1.15) * (this.ld = damp(this.ld ?? this.lado, junto ? -1 : this.lado, 5, dt)), lz = junto ? 0 : .95, X = lx * cf + lz * sf, Z = -lx * sf + lz * cf, c0 = junto ? .5 : 0;
+    [this, B].forEach((a, i) => { const k = (i ? 1 - this.kA : this.kA) - c0, on = this.tu === i, q = a._st || (a._st = {}); Object.assign(q, s); q.x = s.x + X * k; q.z = s.z + Z * k; q.vx = s.vx + X * v * (i ? -1 : 1); q.vz = s.vz + Z * v * (i ? -1 : 1); if (!on) { q.swing = null; q.prep = 0; q.chg = 0; q.stun = 0; q.tilt = q.tiltY = 0; if (q.pose !== 'ready') q.pose = 'ready'; } a.mueve(dt, q); });
+  }
+  /** Quién lleva la raqueta ahora */
+  get activo() { return this.par && this.tu ? this.par : this; }
+  /** Rastrojo se desmonta cuando no llega, cuando se tira y en el acelerón */
+  suelto(dt, s) { const w = s.swing, lejos = w && w.c && Math.abs(s.now - w.tc) < .26 ? clamp((Math.hypot(w.c.x - s.x, w.c.z - s.z) - .95) / .55, 0, 1) : 0, on = Math.max(lejos, s.tilt ? 1 : 0, s.dash ? 1 : 0, s.mood && s.mood.k === 'win' ? .5 + .5 * Math.sin(this.t * 5) : 0); this.dm = damp(this.dm || 0, on, on > (this.dm || 0) ? 26 : 9, dt); }
+  desmonta(B, P) {
+    const k = this.dm, t = this.t, m = _dm; const up = (n, y, x = 0, z = 0) => { const e = B[n].matrix.elements; e[12] += x; e[13] += y; e[14] += z; }; up('head', .34 * k + .05 * k * Math.sin(t * 19), .05 * k * Math.sin(t * 13)); m.makeRotationY(k * Math.sin(t * 9) * 1.1); { const e = B.head.matrix.elements, x = e[12], y = e[13], z = e[14]; B.head.matrix.premultiply(m).setPosition(x, y, z); }
+    up('chest', .13 * k); const o = this.hand > 0 ? 'L' : 'R', q = o === 'R' ? 1 : -1; for (const s of ['R', 'L']) { up('ua' + s, .10 * k, (s === 'R' ? .07 : -.07) * k); up('sh' + s, -.03 * k); } up('fa' + o, .10 * k + .06 * k * Math.sin(t * 15), q * .16 * k); up('ha' + o, .26 * k + .08 * k * Math.cos(t * 12), q * .24 * k); void P;
+  }
+  mueve(dt, s) {
     const c = this.cur, hd = this.hand, v = this._v, S = this.S, O = this.O; this.sdt = dt; this.t += dt;
     const sp = Math.hypot(s.vx, s.vz);
     // Orientación: mira a la red y se gira hacia la carrera cuando corre
@@ -216,13 +232,16 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
       const H = g(J['j' + s], _1), K = g(J['k' + s], _2), A = g(J['a' + s], _3), Fy = P[J['f' + s] * 3], pt = P[J['f' + s] * 3 + 1]; const sx = _9.set(-Math.cos(Fy), 0, Math.sin(Fy)); _4.subVectors(K, H); _5.subVectors(A, K); const lt = _4.length(), ls = _5.length(); frame(H, _4, sx, B['th' + s].matrix); B['th' + s].matrix.scale(_6.set(1, lt / O.th, 1)); frame(K, _5, sx, B['sh' + s].matrix); B['sh' + s].matrix.scale(_6.set(1, ls / O.sh, 1));
       _e.set(-pt, Fy - q * .16, 0, 'YXZ'); B['ft' + s].matrix.makeRotationFromEuler(_e).setPosition(A);
     }
+    if (this.dm > .02) this.desmonta(B, P);
     const hm = B['ha' + ms].matrix, gp = _1.set(0, 0, this.gripZ).applyMatrix4(hm), pn = _2.setFromMatrixColumn(hm, 0), ax = _3.setFromMatrixColumn(hm, 1); this._m.makeBasis(_4.crossVectors(ax, pn), ax, pn); this.racket.quaternion.setFromRotationMatrix(this._m); this.racket.position.copy(gp);
     for (const n in B) B[n].matrixWorldNeedsUpdate = true;
     { this.group.updateMatrix(); const G = this.group.matrix; this._gi.copy(G).invert(); this.racket.updateMatrix(); const q = this.cord, on = this.racket.visible; q.m.visible = q.k.visible = this.charm.visible = on; if (on) { q.update(this.racket.matrix, G, this._gi, this.sdt); const a = _1.copy(q.pts[2]).applyMatrix4(this._gi), b = _2.copy(q.pts[3]).applyMatrix4(this._gi), up = _3.subVectors(a, b).normalize(), z = _4.setFromMatrixColumn(this.racket.matrix, 2); z.addScaledVector(up, -z.dot(up)); if (z.lengthSq() < .01) z.set(0, 0, 1); z.normalize(); this.charm.matrix.makeBasis(_5.crossVectors(up, z), up, z).scale(_6.setScalar(1.35)).setPosition(b); this.charm.matrixWorldNeedsUpdate = true; } for (const q of this.c.strands) q.s.update(B[q.bone].matrix, G, this._gi, this.sdt); }
   }
   /** Cuello y punta de la raqueta en el mundo */
-  edge(a, b) { this.group.updateMatrixWorld(false); const m = this.racket.matrix; a.set(0, .33, 0).applyMatrix4(m).applyMatrix4(this.group.matrix); b.set(0, .655, 0).applyMatrix4(m).applyMatrix4(this.group.matrix); }
-  dispose() { this.cord.dispose(); this.c.strands.forEach((q) => q.s.dispose()); this.c.sk.dispose(); this.mats.forEach((m) => m.dispose()); this.group.removeFromParent(); }
+  edge(a, b) { if (this.par && this.tu) return this.par.edge(a, b); this.group.updateMatrixWorld(false); const m = this.racket.matrix; a.set(0, .33, 0).applyMatrix4(m).applyMatrix4(this.group.matrix); b.set(0, .655, 0).applyMatrix4(m).applyMatrix4(this.group.matrix); }
+  /** En la repetición, el segundo gemelo copia al primero a su lado */
+  sigue(P) { const B = this.par, Q = this._pq || (this._pq = new Float32Array(POSE_N)); Q.set(P); const dx = 1.2 * (this.ld || 1), n = (POSE_N - 9) / 3; for (let i = 0; i < 1; i++) Q[0] += dx; void n; Q[J.fR * 3 + 2] += .5; B.apply(Q); }
+  dispose() { if (this.par) this.par.dispose(); this.cord.dispose(); this.c.strands.forEach((q) => q.s.dispose()); this.c.sk.dispose(); this.mats.forEach((m) => m.dispose()); this.group.removeFromParent(); }
 }
 const REL = new THREE.Matrix4().makeBasis(V(-1, 0, 0), V(0, 0, 1), V(0, 1, 0));
 const _r1 = V(), _r2 = V(), _r3 = V(), _1 = V(), _2 = V(), _3 = V(), _4 = V(), _5 = V(), _6 = V(), _7 = V(), _8 = V(), _9 = V(), _c = V(), _e = new THREE.Euler(), _q1 = new THREE.Quaternion(), _q2 = new THREE.Quaternion();

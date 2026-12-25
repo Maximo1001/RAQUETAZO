@@ -9,7 +9,7 @@ export const PERKS = {
   cano: { n: 'Cañón', d: 'Tu saque sale mucho más rápido y más preciso.', i: 'cano', c: '#ff8a7a', f: (p) => { p.st = { ...p.st, srv: p.st.srv + 26 }; } },
   brazo: { n: 'Brazo largo', d: 'Llegas a bolas medio metro más lejos y te tiras más lejos.', i: 'brazo', c: '#7fd06a', f: (p) => { p.rx = .5; } },
   sabio: { n: 'Sabio del chi', d: 'Tu técnica elemental cuesta la mitad.', i: 'sabio', c: '#4fe6f0', f: (p) => { p.tc *= .5; } },
-  tercera: { n: 'Tercera zancada', d: 'Un acelerón más y se recuperan antes.', i: 'tercera', c: '#e8f7ff', f: (p) => { p.dashM = 3; p.dashN = 3; p.dashK = 1.5; } },
+  tercera: { n: 'Tercera zancada', d: 'Un acelerón más y se recuperan antes.', i: 'tercera', c: '#e8f7ff', f: (p) => { p.dashM += 1; p.dashN = p.dashM; p.dashK = 1.5; } },
   escudo: { n: 'Escudo', d: 'El primer punto que pierdas en cada partido no cuenta.', i: 'escudo', c: '#6ab0ff', f: (p) => { p.shield = 1; } },
   salida: { n: 'Pole', d: 'Empiezas cada partido con un punto a favor.', i: 'salida', c: '#ffd978', f: (p, m) => { m.score.pts[p.idx]++; } },
   aros: { n: 'Lluvia de aros', d: 'Sale un aro en cada bola y llena el doble.', i: 'aros', c: '#ff8ad0', f: (p) => { p.ringK = 2; } },

@@ -4,6 +4,7 @@ import { BI } from '../sculpt.js';
 import { both, cape, spaulder, roll, line, on, ring, sash, chain, star, stud, cuff } from './moda.js';
 const PI = Math.PI;
 /** Rampas de cinco tonos, de oscuro a claro */
+import { SKINS_C } from './fichas.js';
 export const RAMPA = {
   tinta: ['#0f0d20', '#1f1c3a', '#3a3660', '#6a6490', '#b8b0d8'], hueso: ['#4a3a40', '#8a7468', '#c8b496', '#ecdcbc', '#fff8e6'], sangre: ['#2a0c18', '#6a1424', '#b81f34', '#e8503c', '#ffdccc'], lava: ['#2a1018', '#7a1f1c', '#d8481c', '#ff9a2a', '#ffe88a'], oro: ['#4a2814', '#96601e', '#dca02c', '#ffd45a', '#fff4c0'], plata: ['#2c3048', '#5a6284', '#98a4c4', '#d0daec', '#ffffff'],
   mar: ['#0c2038', '#14486a', '#1c80a0', '#48c0cc', '#b8f4ec'], hielo: ['#1c3458', '#3c6c98', '#74b0d8', '#b4e0f4', '#f4feff'], menta: ['#0f3434', '#1c6e62', '#38b492', '#8ce8bc', '#e6fff0'], bosque: ['#14281c', '#28522c', '#4c8a3c', '#90c458', '#e0f49a'], lima: ['#1c2c0c', '#4a7412', '#8cc41c', '#ccf03c', '#f8ffb0'], rosa: ['#481838', '#96305e', '#e0588e', '#ff9ac0', '#ffe6f0'],
@@ -60,6 +61,7 @@ const PRENDA = {
 const S = (n, d, r, x) => ({ n, d, r: r.split(' '), x: x ? x.split(' ') : [] });
 /** Cómo se gana la segunda skin: [tipo, cantidad] */
 export const SKINS = {
+  ...SKINS_C,
   marlo: [S('Buzo de Gala', 'Traje de boda con presión para tres mil metros', 'tinta perla oro', 'copa gola'), S('Abisal', 'Lo que brilla abajo del todo', 'petroleo cian toxico', 'cristales antenas'), 'copa'],
   coral: [S('Sirena de Neón', 'Canta en la planta 88', 'neon cian lima', 'estrellas'), S('Perla Negra', 'La ostra la guardó cien años', 'tinta perla uva', 'corona capa'), 'amigo'],
   bram: [S('Capitán Pirata', 'El impermeable ya era sospechoso', 'sangre choco oro', 'pirata medallon'), S('Faro Fantasma', 'Avisa de rocas que ya no están', 'hielo plata cian', 'aureola capita'), 'gana'],

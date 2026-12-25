@@ -1,5 +1,6 @@
 // Animaciones de Mesh2Motion (CC0): direcciones de hueso por fotograma, válidas para cualquier cuerpo.
 import { getJSON } from './stat.js';
+import { MOCAP_C } from './data/fichas.js';
 let M = null, W = 52, load = null;
 const dec = (s) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new Int16Array(u.buffer); };
 export function loadMoves() { return load || (load = getJSON('assets/mo.json').then((j) => { M = {}; W = j.w; for (const k in j.c) { const c = j.c[k]; M[k] = { n: c.n, d: c.d, loop: !!c.l, s: c.s || 0, q: dec(c.q) }; } }).catch((e) => { load = null; throw e; })); }
@@ -9,6 +10,7 @@ export const move = (k) => M && M[k];
 export function sample(c, t, w, out, ph = false) { let f = ph ? t * c.n : c.loop ? (t / c.d) * c.n : Math.min(c.n - 1.001, t / c.d * (c.n - 1)); if (c.loop || ph) f = ((f % c.n) + c.n) % c.n; else f = Math.max(0, f); const i = Math.floor(f), g = f - i, a = i * W, b = (c.loop || ph ? (i + 1) % c.n : Math.min(c.n - 1, i + 1)) * W, k = w * 2 / 32767; for (let j = 0; j < W; j++) out[j] += (c.q[a + j] * (1 - g) + c.q[b + j] * g) * k; }
 /** Personalidad: carrera, reposo, punto ganado, victoria y derrota */
 export const STYLE = {
+  ...MOCAP_C,
   nalani: ['run-female', 'idle-subtle', 'dance-body-roll', 'dance-reach-hip', 'idle-hurt'], moku: ['jog', 'idle-foldarms', 'chest-open', 'attack-ground-pound', 'tired-kneeling'],
   zahra: ['run-female', 'idle-subtle', 'kick-spin', 'dance-reach-hip', 'reject'], rahim: ['sprint', 'idle-foldarms', 'salute', 'victory', 'angry'], anku: ['jog', 'idle-sword', 'bow', 'levitate-idle', 'reject'], kefer: ['jog', 'idle-a', 'yes', 'dance-charleston', 'confused'],
   boreas: ['jog', 'idle-a', 'head-nod', 'victory-fist-pump', 'tired-hunched'], pipa: ['run-anime', 'idle-shakeoff', 'cheer-two-arms', 'dance-simple', 'sit-ground-crying'], nix: ['run-stealth', 'idle-foldarms', 'bow', 'dance-body-roll', 'reject'], tundra: ['sprint', 'idle-a', 'chest-open', 'attack-ground-pound', 'tired-kneeling'],

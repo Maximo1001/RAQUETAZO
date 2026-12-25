@@ -1,4 +1,5 @@
 // Carácter de cada rival: cómo juega (costumbres que se pueden leer) y su punto débil.
+import { CARAC } from './fichas.js';
 import { COURT } from '../physics.js';
 /** Puntos débiles. ok(m, r, p, o, H): r es tu golpe, p tú, o el rival, H tus tiros del punto. h: pista si aún no lo conoces */
 export const DEBIL = {
@@ -27,6 +28,7 @@ export const DEBIL = {
 // n: nombre del estilo, q: cómo juega, d: punto débil, w: por qué, b: costumbres para la IA
 const C = (n, q, d, w, b) => ({ n, q, d, w, b });
 export const CARACTER = {
+  ...Object.fromEntries(Object.entries(CARAC).map(([k, v]) => [k, C(...v)])),
   marlo: C('Apisonadora', 'Todo plano y todo al cuerpo. No tiene plan B.', 'contrapie', 'Con ese traje, frenar cuesta.', { ty: { flat: 1.2, slice: -1 }, aim: 'cuerpo', calma: .72, agg: .2 }),
   coral: C('Vaivén', 'Una a cada lado, siempre con efecto. Te pasea.', 'cuerpo', 'Se le enreda la bola en las astas.', { ty: { top: 1 }, aim: 'lado' }),
   bram: C('El Faro', 'No se mueve del centro y levanta globos cuando le aprietas.', 'angulo', 'Lo que pasa lejos del faro no lo alumbra.', { ty: { lob: 1.5 }, aim: 'centro', deep: .4, calma: .7 }),

@@ -219,6 +219,8 @@ export class HumanBrain {
   newPoint() { this.pend = null; this.early = null; this.has = false; this.swung = false; this.plan = null; this.p.chg = 0; this.in.flush(); this.in.resetAim(); }
   onIncoming(shot) { this.p.chg = 0; this.swung = false; this.next = 0; this.serve = shot.type === 'serve'; this.has = true; this.plan = null; this.pend = this.early && this.m.now - this.early.t < .5 ? this.early : null; this.early = null; this.in.resetAim(); }
   onOwnHit() { this.p.chg = 0; this.has = false; this.pend = null; this.early = null; }
+  /** Golpe al aire: si la bola sigue viva, se puede volver a intentar con el mismo tiro */
+  falla(req) { if (!this.has || this.m.bounces > 1) return; this.swung = false; this.next = 0; this.pend = { type: req.type, t: this.m.now, t0: this.m.now }; }
   update(dt) {
     const p = this.p, m = this.m, now = m.now, I = this.in, A = this.set.assist; if (m.phase !== 'rally') return;
     const incoming = this.has && m.lastHitter !== p.idx; let e; while ((e = I.take())) { if (e.k !== 'down') continue; if (e.shot === 'super') { this.fireSuper(); if (!p.supOn) continue; } if (e.shot === 'tech') { this.armTech(); continue; } if (e.shot === 'dash') { const pl = this.plan; let x = I.du, y = I.dv; if (!x && !y && incoming && pl) { x = pl.u - p.u; y = pl.v - p.v; } if (!p.swing && p.dash(x, y)) m.emit('dash', { p }); else m.emit('noDash', { p }); continue; } const q = { type: e.shot === 'super' ? 'top' : e.shot, t: now }; if (incoming && !this.swung) { if (!this.pend) q.t0 = now; else q.t0 = this.pend.t0 || this.pend.t; this.pend = q; } else this.early = q; }
@@ -226,20 +228,25 @@ export class HumanBrain {
     const c = incoming ? findContact(p, m.traj, now, this.fc) : null; let du = I.du, dv = I.dv; const lat = Math.abs(du) > .1, dep = Math.abs(dv) > .1;
     if (incoming && !this.swung && now >= this.next) { this.next = now + .08; this.plan = intercept(p, m.traj, now, { bh: wingBias(p) * .3, prefV: Math.min(12.6, p.v + .4), hurry: .3, air: p.v < 7 ? 0 : 3.6, hi: m.chance === p.idx }, this.ic); }
     if (this.pend && incoming && !this.swung && p.chargeShot(dt)) m.emit('charged', { p });
-    const pl = incoming && !this.swung ? this.plan : null;
+    const pl = incoming && !this.swung ? this.plan : null, T = m.traj;
+    // Bola corta que se escapa: sprint hacia delante y, si está a punto de botar dos veces, estirada con el tiro que hayas pedido
+    const corta = !!pl && !this.serve && pl.v < p.v - .9; p.speedMul = corta ? 1.42 : 1.22;
+    if (this.pend && pl && !this.serve && p.downT <= 0) { const i = Math.round((now + LEAD - T.t0) / TRAJ_DT); if (i > 0 && i < T.n && i >= T.b2 - 4 && i <= T.b2) { const x = T.p[i * 3], y = T.p[i * 3 + 1], z = T.p[i * 3 + 2], du2 = x * p.side - p.u, dv2 = z * p.side - p.v; if (z * p.side > .1 && Math.abs(du2) < 3.6 + p.rx && Math.abs(dv2) > 1.0 && Math.abs(dv2) < 3.6) { const q = this.pend, k = { t: now + LEAD, x, y, z, du: du2, dv: dv2, air: i < T.b1, f: dv2 + .42 }; this.swung = true; this.pend = null; m.startDive(p, k); m.swingAt(p, k, { type: q.type, tu: I.ax, td: I.ay, power: .4 + .6 * p.chg, chg: p.chg, dev: 0, sup: null, tech: null, errMul: m.two ? .6 : .2 }, now + LEAD); return; } } }
     // Con el tiro pedido y la bola al alcance, los pies se plantan y las flechas pasan a apuntar
-    this.planted = !!(this.pend && c && c.t - now < .5 && Math.abs(c.du) < 1.9 && c.cost < 1.4); if (this.planted) I.aimKeys(dt);
+    this.planted = !!(this.pend && c && !corta && c.t - now < .5 && Math.abs(c.du) < 1.9 && c.cost < 1.4); if (this.planted) I.aimKeys(dt);
     if (p.dashT > 0) p.move(0, 0, true, dt, m.surf); else if (this.planted) { const h = Math.sign(c.du) || p.hand, gu = c.du - h * .8, gv = pl ? pl.v - p.v : 0; p.move(clamp(gu * 2.4, -1, 1), clamp(gv * 2, -.8, .8), true, dt, m.surf); }
-    else if (lat || dep) { if (A !== 'off' && pl && !dep) dv = clamp((pl.v - p.v) * 1.2, -.85, .85); if (A !== 'off' && c && c.t - now < .4 && Math.abs(c.du) < .5) du -= (Math.sign(c.du) || p.hand) * .4; p.move(du, dv, true, dt, m.surf); }
+    else if (lat || dep) { if (A !== 'off' && !incoming && !dep) dv = this.vuelta(); if (A !== 'off' && pl && !dep) { dv = clamp((pl.v - p.v) * 1.2, corta ? -1 : -.85, .85); if (corta) du *= clamp(Math.abs(pl.u - p.u) / Math.max(.5, p.v - pl.v), .25, 1); } if (A !== 'off' && c && c.t - now < .4 && Math.abs(c.du) < .5) du -= (Math.sign(c.du) || p.hand) * .4; p.move(du, dv, true, dt, m.surf); }
     else if (pl && (A === 'full' || (A !== 'off' && m.chance === p.idx)) && !(landsOut(m.traj, p.side, 0) > .5 && !this.serve)) p.goTo(pl.u, pl.v, dt, m.surf, 1, true);
-    else if (pl && A !== 'off') { const near = Math.abs(pl.u - p.u) < 1.5; p.move(near ? clamp((pl.u - p.u) * 2.2, -.9, .9) : 0, clamp((pl.v - p.v) * 1.2, -.85, .85), true, dt, m.surf); }
-    else if (!incoming && A === 'full') p.goTo(0, p.v < 6 ? 3 : 12.6, dt, m.surf, .8); else p.move(0, 0, false, dt, m.surf);
+    else if (pl && A !== 'off') { const near = Math.abs(pl.u - p.u) < 1.5; p.move(near || corta && this.pend ? clamp((pl.u - p.u) * 2.2, -.9, .9) : 0, clamp((pl.v - p.v) * 1.2, corta ? -1 : -.85, .85), true, dt, m.surf); }
+    else if (!incoming && A === 'full') p.goTo(0, p.v < 6 ? 3 : 12.6, dt, m.surf, .8); else p.move(0, A !== 'off' && !incoming ? this.vuelta() : 0, false, dt, m.surf);
     if (!incoming || this.swung) return;
     if (this.pend || (c && c.t - now < .5)) { p.prep = clamp(p.prep + dt * (this.pend ? 6 : 2.5), 0, this.pend ? 1 : .5); if (c) p.prepSide = Math.sign(c.du * p.hand) || 1; }
     if (!c || !this.pend) return; if (now < c.t - LEAD - .004) return; if (this.serve && m.traj.b1 > 0 && m.traj.t0 + m.traj.b1 * TRAJ_DT > now + LEAD) return;
-    const far = Math.abs(c.du); if (far > (m.lastShot && m.lastShot.fin ? 3.8 : 3.7) + p.rx || c.t < now - .05) return; const q = this.pend; this.swung = true; this.pend = null; if (far > 2.3 + p.rx * .5 && c.y < 2) m.startDive(p, c);
+    const far = Math.abs(c.du); if (far > (m.lastShot && m.lastShot.fin ? 3.8 : 3.7) + p.rx || c.t < now - .05) return; if (Math.abs(c.dv + p.vz * p.side * -LEAD) > 1.25) return; const q = this.pend; this.swung = true; this.pend = null; if (far > 2.3 + p.rx * .5 && c.y < 2) m.startDive(p, c);
     m.swingAt(p, c, { type: q.type, tu: I.ax, td: I.ay, power: .4 + .6 * p.chg, chg: p.chg, dev: 0, sup: p.supOn ? p.data.sup.kind : null, tech: p.techOn ? p.data.el : null, errMul: m.two ? .6 : .2 }, Math.max(c.t, now + .06));
   }
+  /** Mientras golpea el rival, los pies vuelven solos a buena distancia de la red: más cerca si acabas de tirar una dejada */
+  vuelta() { const p = this.p, L = this.m.lastShot, a = L && L.type === 'drop' ? 9.6 : 12.4; return p.v < 6.8 || (p.v < 12.4 && a > 10) ? 0 : clamp((a - p.v) * .9, -.9, .9); }
   /** Con la barra llena, el siguiente golpe es el súper */
   fireSuper() { const p = this.p; if (p.supOn) return; if (p.sup < 1 || !this.m.supers) { this.m.emit('superNo', { p }); return; } p.supOn = true; this.m.emit('superArmed', { p }); }
   /** Técnica de tu nación en el próximo golpe; volver a pulsar la cancela */

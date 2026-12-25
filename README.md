@@ -1,6 +1,6 @@
 # RAKETAZO
 
-Tenis arcade en pixel art 3D para navegador: 40 personajes, 12 estadios, copas, jefes y un mundo con cinco zonas que se recorre andando. Hecho con JavaScript y Three.js, sin compilar nada.
+Tenis arcade en pixel art 3D para navegador: 46 personajes, 12 estadios, copas, jefes y un mundo con nueve zonas que se recorre andando. Hecho con JavaScript y Three.js, sin compilar nada.
 
 ## Jugar en local
 
@@ -30,7 +30,7 @@ En móvil se juega tocando la pantalla.
 - `js/game.js`, `js/match.js`, `js/physics.js`: partido, reglas y pelota
 - `js/arenas*.js`, `js/court.js`: estadios
 - `js/hub.js`: la plaza
-- `js/mundo.js`, `js/zonas.js`, `js/desierto.js`: el mundo, sus minijuegos y sus zonas
+- `js/mundo.js`, `js/zonas.js`, `js/zonas2.js`, `js/desierto.js`: el mundo, sus minijuegos y sus zonas
 - `js/ui*.js`, `css/style.css`: menús y marcador
 - `js/data/`: personajes, diálogos, encargos, raquetas, premios
 - `assets/`: retratos, fondos, sonidos y animaciones

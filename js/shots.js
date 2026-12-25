@@ -116,10 +116,11 @@ function strikeSuper(p, ball, req) {
   const k = req.sup, s = p.st, fh = req.kind === 'fh', P = fh ? s.fhP : s.bhP; let speed, top, side = 0, angle, tu = clamp(req.tu, -1, 1) * 3.55 * COURT.W / COURT.SW, depth = 9.9, type = 'flat';
   if (k === 'rayo') { speed = 43 + P * .07; top = 150; }
   else if (k === 'tornado') { speed = 30 + P * .03; top = 620; type = 'top'; depth = 9; }
+  else if (k === 'reloj') { speed = 31 + P * .05; top = 210; type = 'top'; depth = 9.6; }
   else if (k === 'curva') { speed = 30 + P * .03; top = 190; const d = Math.sign(tu || .5); side = d * 760; type = 'top'; tu = d * Math.max(2.9, Math.abs(tu)); }
   else { angle = clamp(.42 + (p.v - 6) * .012, .34, .64); top = -430; depth = 1.7; type = 'drop'; }
-  ball.sup = k; const to = { x: tu * p.side, z: -depth * p.side }, sol = solveShot(ball, to, { speed, angle, top, side, minClear: .14 }); applyShot(ball, sol, top, side);
-  return { type, kind: req.kind, timing: 'perfect', speed: sol.speed, top, target: to, sigma: 0, clear: sol.clear, flight: sol.t, sup: k };
+  ball.sup = k; ball.tt = 0; const to = { x: tu * p.side, z: -depth * p.side }, sol = solveShot(ball, to, { speed, angle, top, side, minClear: .14 }); applyShot(ball, sol, top, side);
+  return { type, kind: req.kind, timing: 'perfect', speed: sol.speed, top, target: to, sigma: 0, clear: sol.clear, flight: sol.t + (k === 'reloj' ? .6 : 0), sup: k };
 }
 /** Saque. req: {serve, power, tu -1..1 dentro del cuadro, td, dev, deuce, errMul, second} */
 export function strikeServe(p, ball, req) {
