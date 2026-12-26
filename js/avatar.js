@@ -16,6 +16,9 @@ import { GUARDIA } from './firma.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // Índices de la pose (3 floats por punto)
+const _cu = new THREE.Matrix4(), _cv = new THREE.Matrix4(), _cw = new THREE.Matrix4();
+/** Tope blando: libre hasta el 65 % y luego frena sin pasar nunca de `l` */
+const tope = (x, l) => { const a = Math.abs(x), k = l * .65; return a <= k ? x : Math.sign(x) * (k + (l - k) * (1 - Math.exp(-(a - k) / (l - k)))); };
 const J = { root: 0, pel: 1, che: 2, tR: 3, hR: 4, head: 5, hdir: 6, sR: 7, sL: 8, eR: 9, eL: 10, wR: 11, wL: 12, jR: 13, jL: 14, kR: 15, kL: 16, aR: 17, aL: 18, fR: 19, fL: 20, rd: 21, rn: 22 };
 export const POSE_N = 25 * 3; // 23: inclinación x, z y estirón; 24: altura
 const XT = 69;
@@ -233,12 +236,21 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
   /** Lleva la pose almacenada a los huesos */
   /** De lejos lleva la malla ligera: con el personaje a pocos píxeles no se nota y pesa la mitad */
   malla() { const c = this.c, p = this.group.position, n = nitidez(p.x, 1, p.z), m = c.meshes[0], k = m.geometry === c.g ? 1 : 1.12, q = n * k < 26 ? 2 : n * k < 52 ? 1 : 0; if (q !== this.nm) { this.nm = q; m.geometry = q ? ligera(c.g, q > 1 ? .036 : .018) : c.g; } }
+  /** El cuello manda: la cabeza nunca se sale de donde llega un cuello de verdad, venga la pose de donde venga. Mide cabeza contra pecho y suaviza lo que se pasa */
+  cuello(B) {
+    const O = this.O, C = B.chest.matrix.elements, H = B.head.matrix.elements, y0 = O.up, z0 = .008, dx = H[12] - C[12], dy = H[13] - C[13], dz = H[14] - C[14], vx = C[0] * dx + C[1] * dy + C[2] * dz, vy = C[4] * dx + C[5] * dy + C[6] * dz - y0, vz = C[8] * dx + C[9] * dy + C[10] * dz - z0, l0 = Math.hypot(O.head - y0, O.hz - z0);
+    const a = tope(Math.atan2(vx, Math.max(.01, vy)), .17), b0 = Math.atan2(z0 - O.hz, O.head - y0), b = b0 + tope(Math.atan2(-vz, Math.max(.01, vy)) - b0, .30), l = clamp(Math.hypot(vx, vy, vz), l0 * .95, l0 * 1.07), cb = Math.cos(b), x = Math.sin(a) * cb * l, y = y0 + Math.cos(a) * cb * l, z = z0 - Math.sin(b) * l;
+    const hx = C[12] + C[0] * x + C[4] * y + C[8] * z, hy = C[13] + C[1] * x + C[5] * y + C[9] * z, hz = C[14] + C[2] * x + C[6] * y + C[10] * z;
+    _cu.extractRotation(B.chest.matrix); _cv.copy(_cu).transpose().multiply(_cw.extractRotation(B.head.matrix)); _e.setFromRotationMatrix(_cv, 'YXZ'); const q = this.cue || (this.cue = { y: _e.y, p: _e.x, r: _e.z, g: _e.y }), v = Math.max(this.sdt || 0, .001); let g = _e.y + Math.round((q.g - _e.y) / 6.28319) * 6.28319; if (Math.abs(g) > 4) g = _e.y; q.g = g;
+    const paso = (o, w, k) => o + clamp(w - o, -k * v, k * v); q.y = paso(q.y, tope(g, 1.08), 12); q.p = paso(q.p, tope(_e.x, _e.x > 0 ? .48 : .60), 10); q.r = paso(q.r, tope(_e.z, .24), 7);
+    B.head.matrix.makeRotationFromEuler(_e.set(q.p, q.y, q.r, 'YXZ')).premultiply(_cu).setPosition(hx, hy, hz);
+  }
   apply(P) {
     this.malla();
     const B = this.c.bones, X = this._x, O = this.O, g = (i, o) => o.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), F = this._f; this.group.position.set(P[0], P[XT + 3], P[J.fR * 3 + 2]); this.group.rotation.set(P[XT], P[1], P[XT + 1], 'YXZ'); { const q = P[XT + 2] || 1, w = 1 / Math.sqrt(q); this.group.scale.set(this.S * w, this.S * q, this.S * w); } this.forma(P);
     const pel = g(J.pel, X[0]), che = g(J.che, X[1]), up = X[2].subVectors(che, pel).normalize(), tR = g(J.tR, X[3]), hR = g(J.hR, X[4]);
     frame(pel, X[5].set(0, 1, 0).addScaledVector(up, .6), hR, B.pelvis.matrix); frame(che, up, tR, B.chest.matrix); const hd = g(J.head, X[5]);
-    const d = g(J.hdir, X[7]); _e.set(Math.asin(clamp(d.y, -1, 1)), Math.atan2(-d.x, -d.z), up.x * -.35 + (this.roll || 0), 'YXZ'); B.head.matrix.makeRotationFromEuler(_e).setPosition(hd);
+    const d = g(J.hdir, X[7]); _e.set(Math.asin(clamp(d.y, -1, 1)), Math.atan2(-d.x, -d.z), up.x * -.35 + (this.roll || 0), 'YXZ'); B.head.matrix.makeRotationFromEuler(_e).setPosition(hd); this.cuello(B);
     const rd = g(J.rd, X[9]), rn = g(J.rn, X[10]), two = P[2]; const ms = this.hand > 0 ? 'R' : 'L';
     for (const s of ['R', 'L']) {
       const q = s === 'R' ? 1 : -1, S = g(J['s' + s], _1), E = g(J['e' + s], _2), W = g(J['w' + s], _3), u = _4.subVectors(E, S), f = _5.subVectors(W, E), lu = u.length() || .1, lf = f.length() || .1;
