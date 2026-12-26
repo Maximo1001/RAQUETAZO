@@ -9,6 +9,7 @@ import { buildCharacter, frame } from './chars.js';
 import { racketGeo, stringMat, racketMat } from './racket.js';
 import { Strand } from './strand.js';
 import { FR, move, sample, STYLE } from './mocap.js';
+import { anima } from './anima.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // Índices de la pose (3 floats por punto)
@@ -159,7 +160,7 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
     }
     P[1] = face; P[J.fR * 3 + 2] = s.z;
     { const k = s.mood ? s.mood.k : '', e = this.c.expr, hit = s.swing && Math.abs(s.now - s.swing.tc) < .16; this.bl = (this.bl ?? 2) - dt; if (this.bl < -.13) this.bl = 1.6 + Math.random() * 3.4; e.value = k === 'happy' || k === 'win' || k === 'trophy' ? (k === 'win' ? 3 : 2) : hit ? 3 : this.bl < 0 || (k === 'sad' && this.t % 3 < 1.6) ? 1 : k === 'sad' || (sp > 5.5 && s.pose === 'ready') ? 4 : 0; }
-    this.animate(dt, s, sp, dl, lun, lift, slide); this.inercia(dt, s, sp, lx, lz, lift); this.acel(dt, s); this.apply(P);
+    this.animate(dt, s, sp, dl, lun, lift, slide); this.inercia(dt, s, sp, lx, lz, lift); this.gesto(dt, s, sp); this.acel(dt, s); this.apply(P);
   }
   /** Mezcla la animación capturada: piernas al moverse, cuerpo entero al correr libre, descansar o celebrar */
   animate(dt, s, sp, dl, lun, lift, slide) {
@@ -252,3 +253,4 @@ function ik(a, t, l1, l2, pole, out) {
   _a.normalize(); const full = d >= l1 + l2 - .002, x = full ? d * l1 / (l1 + l2) : clamp((d * d + l1 * l1 - l2 * l2) / (2 * d), -l1, l1), h = full ? 0 : Math.sqrt(Math.max(0, l1 * l1 - x * x));
   _b.copy(pole).addScaledVector(_a, -pole.dot(_a)); if (_b.lengthSq() < 1e-5) _b.set(0, 0, -1); _b.normalize(); out.copy(a).addScaledVector(_a, x).addScaledVector(_b, h);
 }
+Object.assign(Avatar.prototype, anima);
