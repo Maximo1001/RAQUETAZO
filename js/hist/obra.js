@@ -1,5 +1,6 @@
 // Taller de los lugares de la historia: piezas de caras planas, materiales pintados a píxeles (sillería, teja, madera, yeso…), sombras del suelo en un mapa y cámara al hombro.
 import * as THREE from 'three';
+import { parte } from '../lod.js';
 import { Build } from '../court.js';
 import { LIT, NOISE, BAY, worldMat } from '../px.js';
 const PI = Math.PI, C = new THREE.Color(), V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), clamp = (v, a, b) => Math.max(a, Math.min(b, v)), giro = (d) => Math.atan2(Math.sin(d), Math.cos(d));
@@ -46,8 +47,7 @@ export class Obra extends Build {
   get n() { return this.d.p.length / 3; }
   /** Reparte la malla en casillas para que solo se dibuje lo que se ve */
   trozos(S, lado = 14) {
-    const m = this.mesh(S.wm), g = m.geometry, I = this.d.i, P = this.d.p, G = new Map(); for (let i = 0; i < I.length; i += 3) { const a = I[i] * 3, b = I[i + 1] * 3, c = I[i + 2] * 3, k = Math.floor((P[a] + P[b] + P[c]) / 3 / lado) + ',' + Math.floor((P[a + 2] + P[b + 2] + P[c + 2]) / 3 / lado); let L = G.get(k); if (!L) G.set(k, L = []); L.push(I[i], I[i + 1], I[i + 2]); }
-    S.own_(g); S.trz = []; for (const L of G.values()) { const q = new THREE.BufferGeometry(); for (const k of ['position', 'normal', 'aC', 'aQ']) q.setAttribute(k, g.attributes[k]); q.setIndex(L); let x0 = 1e9, x1 = -1e9, y0 = 1e9, y1 = -1e9, z0 = 1e9, z1 = -1e9; for (const i of L) { const x = P[i * 3], y = P[i * 3 + 1], z = P[i * 3 + 2]; if (x < x0) x0 = x; if (x > x1) x1 = x; if (y < y0) y0 = y; if (y > y1) y1 = y; if (z < z0) z0 = z; if (z > z1) z1 = z; } const c = V((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2); q.boundingSphere = new THREE.Sphere(c, Math.hypot(x1 - x0, y1 - y0, z1 - z0) / 2 + .4); const o = new THREE.Mesh(q, S.wm); S.own_(q); S.g.add(o); S.trz.push(o); }
+    S.trz = []; parte(S, this.mesh(S.wm).geometry, S.wm, S.g, lado);
   }
 }
 
@@ -87,7 +87,7 @@ export function sacaG(c, X, Z, r) { const dx = X - c[0], dz = Z - c[1], u = dx *
 // ---------- Suelo con sombras en un mapa ----------
 /** Dibuja en un lienzo la sombra que echa cada muro y una mancha suave al pie */
 function mapaSombras(S, L) {
-  const N = 1024, k = N / (2 * L), cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, N, N); const s = LIT.uSun.value.clone().set(...S.T.sun).normalize(), dx = -s.x / s.y, dz = -s.z / s.y, P = (a, b) => [(a + L) * k, (b + L) * k];
+  const N = L > 75 ? 1536 : 1024, k = N / (2 * L), cv = document.createElement('canvas'); cv.width = cv.height = N; const x = cv.getContext('2d'); x.fillStyle = '#000'; x.fillRect(0, 0, N, N); const s = LIT.uSun.value.clone().set(...S.T.sun).normalize(), dx = -s.x / s.y, dz = -s.z / s.y, P = (a, b) => [(a + L) * k, (b + L) * k];
   const casco = (Q) => { Q.sort((a, b) => a[0] - b[0] || a[1] - b[1]); const cr = (o, a, b) => (a[0] - o[0]) * (b[1] - o[1]) - (a[1] - o[1]) * (b[0] - o[0]), H = []; for (const p of Q) { while (H.length > 1 && cr(H[H.length - 2], H[H.length - 1], p) <= 0) H.pop(); H.push(p); } const n = H.length + 1; for (let i = Q.length - 2; i >= 0; i--) { const p = Q[i]; while (H.length >= n && cr(H[H.length - 2], H[H.length - 1], p) <= 0) H.pop(); H.push(p); } H.pop(); return H; };
   const esq = (b, m = 0) => [[1, 1], [1, -1], [-1, -1], [-1, 1]].map(([i, j]) => { const u = i * (b[2] + m), v = j * (b[3] + m); return [b[0] + u * b[4] + v * b[5], b[1] - u * b[5] + v * b[4]]; });
   x.filter = 'blur(5px)'; x.fillStyle = 'rgb(0,130,0)'; for (const b of S.som) { x.beginPath(); if (b.length === 4) x.arc(...P(b[0], b[1]), (b[2] + .35) * k, 0, 7); else esq(b, .4).forEach((q, i) => (i ? x.lineTo(...P(...q)) : x.moveTo(...P(...q)))); x.fill(); } x.filter = 'none'; x.globalCompositeOperation = 'lighter'; const cs = document.createElement('canvas'); cs.width = cs.height = N; const y = cs.getContext('2d'); y.fillStyle = 'rgb(255,0,0)';
@@ -110,7 +110,7 @@ export function pisoObra(S, Z) {
     if(uHi.w>.01){float d=length(w.xz-uHi.xy);float k=abs(d-uHi.z*(1.+.05*sin(uTime*4.)));if(k<.06){c=vec3(1.,.88,.5);glow=1.;}}
     if(uTap.z<.5){float d=abs(length(w.xz-uTap.xy)-.2-uTap.z*.7);if(d<.05){c=vec3(1.);glow=1.;}}
     vec3 dk=mix(c*.42,uCool,.42),md=mix(c*.72,uCool,.20),lt=mix(c,uWarm,.20)*1.08;vec3 o=q<.45?mix(dk,md,smoothstep(.22,.45,q)):q<.66?mix(md,c,smoothstep(.42,.60,q)):mix(c,lt,smoothstep(.68,.95,q));o*=1.-sh.g*.75*sm;if(sh.r*sm>.5)o=o*vec3(.70,.63,.80)+uCool*.05;if(glow>.5)o=c;o=mix(o,uHaze,1.-exp(-max(0.,dst-26.)*${(Z.hz ?? .0022).toFixed(4)}));gl_FragColor=vec4(min(o,vec3(1.)),0.);}` }));
-  const g = S.add(new THREE.PlaneGeometry(L * 2, L * 2).rotateX(-PI / 2), m); g.position.y = Z.py || 0; g.renderOrder = -5; g.frustumCulled = false;
+  const g = S.add(new THREE.PlaneGeometry(L * 2, L * 2).rotateX(-PI / 2), m); g.position.y = Z.py || 0; g.renderOrder = 1.1; g.material.depthFunc = THREE.LessDepth; g.frustumCulled = false;
 }
 
 // ---------- Cámara al hombro ----------

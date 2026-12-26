@@ -90,7 +90,10 @@ const i0 = (a) => (a < 0 ? '#c23a34' : '#3a62a0');
 // Los dieciséis fichajes de la gira
 import * as Gi from './girafichas.js';
 import * as Fo from './forasteros.js';
+import * as Ra from './razas.js';
 FICHAS.push(...Gi.FICHAS_G); DUOS_C.push(...Gi.DUOS_G);
 for (const [a, b] of [[RASGO, Gi.RASGO_G], [CARAC, Gi.CARAC_G], [FRASES_C, Gi.FRASES_G], [LINEAS_C, Gi.LINEAS_G], [SUELTAS_C, Gi.SUELTAS_G], [MOCAP_C, Gi.MOCAP_G], [DASH_C, Gi.DASH_G], [SKINS_C, Gi.SKINS_G], [EMB_C, Gi.EMB_G]]) Object.assign(a, b);
 FICHAS.push(...Fo.FICHAS_F); DUOS_C.push(...Fo.DUOS_F);
 for (const [a, b] of [[RASGO, Fo.RASGO_F], [CARAC, Fo.CARAC_F], [FRASES_C, Fo.FRASES_F], [LINEAS_C, Fo.LINEAS_F], [SUELTAS_C, Fo.SUELTAS_F], [MOCAP_C, Fo.MOCAP_F], [DASH_C, Fo.DASH_F], [SKINS_C, Fo.SKINS_F], [EMB_C, Fo.EMB_F]]) Object.assign(a, b);
+FICHAS.push(...Ra.FICHAS_Z); DUOS_C.push(...Ra.DUOS_Z);
+for (const [a, b] of [[RASGO, Ra.RASGO_Z], [CARAC, Ra.CARAC_Z], [FRASES_C, Ra.FRASES_Z], [LINEAS_C, Ra.LINEAS_Z], [SUELTAS_C, Ra.SUELTAS_Z], [MOCAP_C, Ra.MOCAP_Z], [DASH_C, Ra.DASH_Z], [SKINS_C, Ra.SKINS_Z], [EMB_C, Ra.EMB_Z]]) Object.assign(a, b);

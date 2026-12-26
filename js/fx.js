@@ -1,5 +1,6 @@
 // Efectos elementales en píxeles: partículas opacas con colores planos por edad y tramado, estela y marcas de suelo.
 import * as THREE from 'three';
+import { OJO } from './lod.js';
 import { BAY, NOISE } from './px.js';
 export const K = { humo: 0, fuego: 1, agua: 2, viento: 3, roca: 4, chispa: 5, destello: 6, astro: 7, gota: 8, hoja: 9, anillo: 10, rayo: 11, estallido: 12, corte: 13, burbuja: 14, corazon: 15, nota: 16, cuadro: 17, estrella: 18, copo: 19, naipe: 20, moneda: 21, engranaje: 22, pluma: 23, cristal: 24, calavera: 25, luna: 26, herradura: 27 };
 const H = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
@@ -7,7 +8,7 @@ const H = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) /
 export const EL = {
   agua: { c: H('#4ab8d8'), d: H('#dff4f0'), f: H('#ee8a38'), r: H('#8a7a96'), l: '#7fe4ee' }, aire: { c: H('#fff0c8'), d: H('#f6e2c0'), f: H('#f39a9a'), r: H('#d9a47c'), l: '#fff0b8' }, fuego: { c: H('#ff8a30'), d: H('#5a4048'), f: H('#ffa132'), r: H('#3c2a3c'), l: '#ffa132' },
   tierra: { c: H('#b4d066'), d: H('#e8b888'), f: H('#94b850'), r: H('#a85a44'), l: '#d8ee72' }, cosmos: { c: H('#b8a0ff'), d: H('#5a56b4'), f: H('#dca0d8'), r: H('#625e92'), l: '#b8c8ff' }, hielo: { c: H('#aeeaff'), d: H('#f4faff'), f: H('#ffffff'), r: H('#80b0d0'), l: '#c8f4ff' },
-  neon: { c: H('#ff64a8'), d: H('#8a7ad0'), f: H('#4ce0e8'), r: H('#4ce0e8'), l: '#ff8ac0' }, glam: { c: H('#ff8ad0'), d: H('#c87ad8'), f: H('#ffd23a'), r: H('#8af0ff'), l: '#ffb0dc' }, desierto: { c: H('#f8dca0'), d: H('#f0c888'), f: H('#fff0c8'), r: H('#c87848'), l: '#ffe49c' },
+  neon: { c: H('#ff64a8'), d: H('#8a7ad0'), f: H('#4ce0e8'), r: H('#4ce0e8'), l: '#ff8ac0' }, glam: { c: H('#ff8ad0'), d: H('#c87ad8'), f: H('#ffd23a'), r: H('#8af0ff'), l: '#ffb0dc' }, runa: { c: H('#b4e84a'), d: H('#8a7ab8'), f: H('#7cc060'), r: H('#5c4878'), l: '#c8ff6a' }, desierto: { c: H('#f8dca0'), d: H('#f0c888'), f: H('#fff0c8'), r: H('#c87848'), l: '#ffe49c' },
   corona: { c: H('#ffc83a'), d: H('#e0b098'), f: H('#ff8a5a'), r: H('#a07c84'), l: '#ffe0a0' },
   piramides: { c: H('#ffc868'), d: H('#ecbca0'), f: H('#ff9c5c'), r: H('#b46c68'), l: '#ffdc98' }, coloso: { c: H('#f8b480'), d: H('#ffdc9c'), f: H('#fff0c8'), r: H('#b84c40'), l: '#ffc868' }, setas: { c: H('#a0ffd0'), d: H('#8cb4b8'), f: H('#f470a4'), r: H('#4c6884'), l: '#a0ffd0' }, arrecife: { c: H('#78d0d8'), d: H('#d0ece4'), f: H('#ff8c84'), r: H('#5088ac'), l: '#a0f0f0' },
 };
@@ -57,6 +58,7 @@ export class Fx {
   }
   /** Nace una partícula: tipo, sitio, velocidad, tamaño, vida, color y comportamiento */
   put(k, x, y, z, vx, vy, vz, s, life, c, grow = 0, g = 0, drag = 1.5, st = 0, wait = 0) {
+    if (OJO.n > 1 && Math.random() < .18 * OJO.n) return;
     if (this.ojos) { const q = this.ojos, d = Math.hypot(x - q.x, y - q.y, z - q.z); if (d < 3.6) { s *= Math.max(.10, (d / 3.6) ** 1.5 * .8); grow *= .6; } } // En primera persona, lo que estalla delante de la cara no puede tapar la pista
     const i = this.i++ % this.n, B = this.b; B.aP.array.set([x, y, z, this.t + wait], i * 4); B.aV.array.set([vx, vy, vz, life], i * 4); B.aC.array.set([c[0], c[1], c[2], k], i * 4); B.aS.array.set([s, grow, g, drag], i * 4); B.aR.array.set([R(), st], i * 2); this.until = Math.max(this.until, this.t + life + wait); this.dirty = true;
   }
@@ -91,6 +93,7 @@ export class Fx {
     else if (el === 'hielo') { this.each(n(14), (a, b, d) => this.put(K.roca, x + a * .12, Math.max(.06, y), z + d * .12, (a + dx) * 3.4 * k, (Math.abs(b) + .5) * 3.4 * k, (d + dz) * 3.4 * k, .03 + R() * .06 * k, .6 + R() * .4, R() < .5 ? E.c : E.r, 0, 11, .6)); this.each(n(9), (a, b, d) => this.put(K.astro, x + a * .3, y + Math.abs(b) * .4, z + d * .3, a * 1.6 * k, .6 + b * .6, d * 1.6 * k, .08 + R() * .08, .6 + R() * .4, E.f, .2, .6, 2.4)); this.dust(x, z, n(9), E.d, 1.3 * k); }
     else if (el === 'desierto') { this.dust(x, z, n(14), E.d, 1.7 * k); this.each(n(12), (a, b, d) => this.put(K.gota, x, y, z, (a + dx) * 3.4 * k, (Math.abs(b) + .5) * 2.8 * k, (d + dz) * 3.4 * k, .02 + R() * .03, .6 + R() * .4, E.c, 0, 10, .8)); }
     else if (el === 'neon') { this.sparks(x, y, z, n(20), E.f, 7 * k, dx, .5, dz, 4, .016, .55); this.sparks(x, y, z, n(12), E.c, 6 * k, dx, .5, dz, 4, .016, .6); this.each(n(6), (a, b, d) => this.put(K.destello, x + a * .5 * k, y + Math.abs(b) * .5, z + d * .5 * k, 0, 0, 0, .14 * k, .3 + R() * .2, R() < .5 ? E.c : E.f, 0, 0, 1)); }
+    else if (el === 'runa') { this.each(n(12), (a, b, d, i) => this.put([K.hoja, K.luna, K.hoja][i % 3], x + a * .15, y + .1, z + d * .15, (a + dx) * 3.4 * k, (Math.abs(b) + .5) * 3 * k, (d + dz) * 3.4 * k, .07 + R() * .08, .7 + R() * .6, [E.c, [.54, 1, .82], E.f][i % 3], .1, 4, 1.8)); this.each(n(6), (a, b, d) => this.put(K.roca, x + a * .1, Math.max(.05, y), z + d * .1, a * 2.6 * k, (Math.abs(b) + .6) * 3 * k, d * 2.6 * k, .03 + R() * .05 * k, .6 + R() * .3, E.r, 0, 11, .6)); this.dust(x, z, n(7), E.d, 1.1 * k); }
     else if (el === 'glam') { this.each(n(12), (a, b, d, i) => this.put([K.estrella, K.corazon, K.astro][i % 3], x + a * .15, y + .1, z + d * .15, (a + dx) * 3.2 * k, (Math.abs(b) + .5) * 2.8 * k, (d + dz) * 3.2 * k, .12 + R() * .12, .6 + R() * .5, [E.c, E.f, E.r][i % 3], .2, 5, 2)); this.each(n(7), (a, b, d) => this.put(K.destello, x + a * .9 * k, y + Math.abs(b) * 1.1 * k, z + d * .9 * k, 0, 0, 0, .22 * k, .14 + R() * .12, [1, 1, 1], .4, 0, 1, 0, R() * .22)); }
     else { this.each(n(13), (a, b, d) => this.put(K.astro, x + a * .3 * k, y + b * .3 * k, z + d * .3 * k, a * 2.2 * k, b * 1.6 * k + .6, d * 2.2 * k, .09 + R() * .13, .5 + R() * .5, E.c, .4, 0, 3)); this.each(n(6), (a, b, d) => this.put(K.humo, x, y + .1, z, a * 1.6 * k, .5, d * 1.6 * k, .28 * k, .6 + R() * .3, E.d, 1.6, -.4, 3)); this.sparks(x, y, z, n(7), [.94, .98, 1], 6 * k, dx, .3, dz, 0, .013, .45); }
   }

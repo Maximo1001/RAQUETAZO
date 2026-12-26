@@ -20,6 +20,7 @@ export const SERVES = {
 };
 /** Técnicas de cada nación: se gastan con la barra de chi y se suman a cualquier golpe */
 export const TECHS = {
+  runa: { name: 'Enredadera', col: '#b4e84a', desc: 'La bola echa raíces al botar y se queda corta: hay que correr hacia la red a por ella' },
   glam: { name: 'Purpurina', col: '#ff9ad0', desc: 'La bola sale despacio, posando para la foto, y a mitad de camino pega un tirón' },
   desierto: { name: 'Espejismo', col: '#ffe49c', desc: 'La bola se desvanece en el aire y reaparece al botar, corta y pesada' },
   hielo: { name: 'Ventisca', col: '#aeeaff', desc: 'La bola apenas bota, sale patinando y te deja los pies fríos' },

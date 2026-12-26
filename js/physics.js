@@ -99,7 +99,7 @@ export function bounce(b, surf) {
   if (b.tech) {
     const t = b.tech; b.tech = null;
     if (t === 'agua') { b.vy *= .74; b.vx *= 1.06; b.vz *= 1.06; } else if (t === 'aire') b.vy = Math.max(b.vy, 6.4); else if (t === 'fuego') { b.vx *= 1.34; b.vz *= 1.34; b.vy *= .94; }
-    else if (t === 'tierra') { b.vy = Math.max(b.vy * 1.1, 8.1); b.vx *= .74; b.vz *= .74; } else if (t === 'cosmos' || t === 'glam') { b.vx *= 1.16; b.vz *= 1.16; } else if (t === 'desierto') { b.vx *= .72; b.vz *= .72; b.vy = Math.max(3.6, b.vy); } else if (t === 'hielo') { b.vy = Math.max(2.7, b.vy * .5); b.vx *= 1.1; b.vz *= 1.1; }
+    else if (t === 'tierra') { b.vy = Math.max(b.vy * 1.1, 8.1); b.vx *= .74; b.vz *= .74; } else if (t === 'cosmos' || t === 'glam') { b.vx *= 1.16; b.vz *= 1.16; } else if (t === 'runa') { b.vx *= .46; b.vz *= .46; b.vy = Math.min(5, Math.max(3.9, b.vy)); } else if (t === 'desierto') { b.vx *= .72; b.vz *= .72; b.vy = Math.max(3.6, b.vy); } else if (t === 'hielo') { b.vy = Math.max(2.7, b.vy * .5); b.vx *= 1.1; b.vz *= 1.1; }
   }
   if (vyIn > 1.4 && b.live !== 0) { const q = inZone(b.x, b.z); if (q) zone(b, q); }
   b.y = R + (R - b.y) * .5;

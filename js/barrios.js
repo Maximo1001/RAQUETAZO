@@ -21,7 +21,7 @@ function suelo(S, I, B, sand) {
     if(r>${(I.r - .5).toFixed(1)})q-=.18;vec3 s=normalize(uSun);float sh=0.;for(int i=0;i<${B.length};i++){vec4 b=uB[i];vec2 d=s.xz/s.y,o2=p-b.xy;vec2 t1=(-b.zw-o2)/d,t2=(b.zw-o2)/d;vec2 lo=min(t1,t2),hi=max(t1,t2);float t0=max(max(lo.x,lo.y),0.),tt=min(min(hi.x,hi.y),uH[i]);if(tt>t0)sh=1.;}
     if(uHi.w>.01){float d=length(p-uHi.xy);float k=abs(d-uHi.z*(1.+.05*sin(uTime*4.)));if(k<.09){c=vec3(1.,.70,.2);glow=1.;}else if(d<uHi.z&&fract(d*1.6-uTime*.8)<.16){c=mix(c,vec3(1.,.80,.4),.6);}}if(uTap.z<.5){float d=abs(length(p-uTap.xy)-.2-uTap.z*.7);if(d<.06){c=vec3(1.);glow=1.;}}
     vec3 dk=mix(c*.42,uCool,.42),md=mix(c*.72,uCool,.20),lt=mix(c,uWarm,.20)*1.08;vec3 O=q<.45?mix(dk,md,smoothstep(.22,.45,q)):q<.66?mix(md,c,smoothstep(.42,.60,q)):mix(c,lt,smoothstep(.68,.95,q));if(sh>.5)O=O*vec3(.62,.58,.76)+uCool*.05;if(glow>.5)O=c;gl_FragColor=vec4(min(O,vec3(1.)),0.);}` }));
-  const g = new THREE.Mesh(S.own_(new THREE.CircleGeometry(I.r, 56).rotateX(-PI / 2)), m); g.position.set(I.x, .001, I.z); g.renderOrder = -5; S.g.add(g);
+  const g = new THREE.Mesh(S.own_(new THREE.CircleGeometry(I.r, 56).rotateX(-PI / 2)), m); g.position.set(I.x, .001, I.z); g.renderOrder = 1.1; g.material.depthFunc = THREE.LessDepth; S.g.add(g);
 }
 /** Construye las islas; S es la plaza */
 export function barrios(S) {

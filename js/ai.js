@@ -2,11 +2,11 @@
 import { COURT, TRAJ_DT } from './physics.js';
 import { clamp, gauss, gaussT, rnd, lerp } from './util.js';
 import { LEAD, windows, COUNTER } from './shots.js';
-import { caracter, costumbre } from './data/caracter.js';
+import { caracter, costumbre, AJUSTE } from './data/caracter.js';
 
 export const LEVELS = {
-  easy: { name: 'Fácil', k: .8, react: .34, err: 1.75, sd: .1, temp: 1.5, noise: .6, power: .3, speed: .92, variety: .35, ant: 0, exploit: 0, dom: .6, ctr: .12, dive: .12, calm: .8, desc: 'Reacciona tarde, falla más y varía poco.' },
-  normal: { name: 'Normal', k: .9, react: .25, err: 1.12, sd: .066, temp: .7, noise: .28, power: .6, speed: 1, variety: .7, ant: .2, exploit: .15, dom: 1, ctr: .34, dive: .34, calm: .5, desc: 'Rival equilibrado con buena colocación.' },
+  easy: { name: 'Fácil', k: .85, react: .28, err: 1.3, sd: .085, temp: 1.2, noise: .42, power: .42, speed: .97, variety: .5, ant: .05, exploit: 0, dom: .8, ctr: .2, dive: .2, calm: .62, desc: 'Reacciona tarde, falla más y varía poco.' },
+  normal: { name: 'Normal', k: .925, react: .215, err: 1.0, sd: .056, temp: .5, noise: .21, power: .7, speed: 1.025, variety: .7, ant: .2, exploit: .15, dom: 1, ctr: .34, dive: .34, calm: .5, desc: 'Rival equilibrado con buena colocación.' },
   hard: { name: 'Difícil', k: .95, react: .18, err: .88, sd: .046, temp: .3, noise: .13, power: .82, speed: 1.05, variety: 1, ant: .5, exploit: .5, dom: .9, ctr: .4, dive: .42, calm: .52, desc: 'Anticipa, varía y castiga las bolas cortas.' },
   expert: { name: 'Experto', k: .98, react: .13, err: .74, sd: .034, temp: .12, noise: .06, power: .95, speed: 1.1, variety: 1, ant: .85, exploit: 1, dom: .82, ctr: .42, dive: .55, calm: .42, desc: 'Lee tus patrones y ataca tu punto débil.' },
 };
@@ -69,6 +69,9 @@ export class AIBrain {
     if (C.tilt && n >= C.tilt) { q.e *= 1.35; q.p = .4; q.k = '¡Se enciende!'; } if (C.racha && w >= C.racha) { q.e *= .72; q.p = .3; q.r = .85; q.k = '¡Está en racha!'; }
     if (C.frio) { if (L.length < C.frio) { q.e *= 1.35; q.r = 1.25; } else { q.e *= .72; q.r = .9; q.k = '¡Ya está despierto!'; } }
     if (C.balanza && m.stats) { const d = m.stats[1 - i].pts - m.stats[i].pts; q.e *= clamp(1 - d * .09, .68, 1.3); q.p = clamp(d * .07, -.2, .3); if (d >= 2) q.k = '¡Aprieta!'; }
+    // El rival se crece si le vas ganando de largo y afloja si te está pasando por encima: los partidos llegan vivos al final
+    if (m.stats && m.arcade && !m.two && i) { const d = clamp(m.stats[1 - i].pts - m.stats[i].pts, -6, 7), F = { easy: .055, normal: .05, hard: .035, expert: .02 }[this.level] || 0; q.e *= clamp(1 - d * F, .66, 1.3); q.r *= clamp(1 - d * F * .6, .78, 1.18); if (d > 2) q.p += (d - 2) * F; }
+    { const j = AJUSTE[this.p.data.id]; if (j) { q.e *= j; q.r *= 1 + (j - 1) * .45; } }
     if (!quiet && q.k && q.k !== (this.mo && this.mo.k)) m.emit('humor', { p: this.p, t: q.k }); return q;
   }
   /** Te han tocado el punto débil: el siguiente golpe sale peor */
@@ -141,7 +144,7 @@ export class AIBrain {
       if (Math.abs(dev) > .3) dev = Math.sign(dev) * .3;
       const ch = this.choose(c, st); ch.chg = p.chg; { const L0 = m.lastShot, k = L0 && COUNTER[L0.type]; if (k && !c.air && ch.type !== 'drop' && ch.type !== 'lob' && Math.random() < (this.C.lee ? (this.prevT === L0.type ? .95 : .1) : this.C.seq || this.C.copia ? this.L.ctr * .3 : this.L.ctr)) ch.type = k; if (L0) this.prevT = L0.type; } if (m.chance === p.idx && (ch.type === 'drop' || ch.type === 'lob')) ch.type = 'flat';
       // Domina: arriesga poco. Sufre: aparecen los fallos
-      const pr = Math.max(0, p.idx ? m.dom : -m.dom); ch.errMul *= this.L.calm + pr * .75 + st * .45; { const C = this.C, R = m.rally; ch.errMul *= this.mo.e * (C.prisa ? 1 + C.prisa * R : 1) * (C.tarde ? clamp(1.35 - R * .07, .62, 1.35) : 1) * (this.expo ? (p.v < 7 ? 4 : 1.9) : 1); const f = C.seq && C.seq[this.si % C.seq.length][0] === '!'; ch.power = clamp(ch.power + this.mo.p + (C.crece || 0) * R + (f ? .35 : 0) - (this.expo ? .3 : 0), .1, 1.15); if (C.crece) ch.k = (ch.k || 1) * (1 + Math.min(.16, R * .014)); this.expo = 0; }
+      const pr = Math.max(0, p.idx ? m.dom : -m.dom); ch.errMul *= this.L.calm + pr * .75 + st * .45; { const C = this.C, R = m.rally; ch.errMul *= this.mo.e * (C.prisa ? 1 + C.prisa * R : 1) * (1 + clamp((R - 15) * .09, 0, 1.6)) * (C.tarde ? clamp(1.35 - R * .07, .62, 1.35) : 1) * (this.expo ? (p.v < 7 ? 4 : 1.9) : 1); const f = C.seq && C.seq[this.si % C.seq.length][0] === '!'; ch.power = clamp(ch.power + this.mo.p + (C.crece || 0) * R + (f ? .35 : 0) - (this.expo ? .3 : 0), .1, 1.15); if (C.crece) ch.k = (ch.k || 1) * (1 + Math.min(.16, R * .014)); this.expo = 0; }
       if (p.sup >= 1 && m.supers && st < .55 && !this.serve && !c.air && Math.random() < (this.C.sup === 'guarda' ? (m.stats[p.idx].pts + m.stats[1 - p.idx].pts > 5 || m.score.pressure() ? 2.5 : 0) : 1) * { easy: .12, normal: .35, hard: .6, expert: .8 }[this.level]) ch.sup = p.data.sup.kind; else if (p.sup >= p.tc && m.supers && st < .6 && !this.serve && !c.air && ch.type !== 'drop' && ch.type !== 'lob' && Math.random() < { easy: .05, normal: .13, hard: .24, expert: .32 }[this.level]) ch.tech = p.data.el;
       m.swingAt(p, c, { ...ch, dev });
     }

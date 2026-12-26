@@ -1,5 +1,6 @@
 // Vista 3D: renderizador, cámaras, bola, efectos, repeticiones, sala de selección y retratos.
 import * as THREE from 'three';
+import { mide, afina, OJO } from './lod.js';
 import { Avatar, POSE_N } from './avatar.js';
 import { Stadium, loadArena, backdrop, image } from './court.js';
 import { VECINOS } from './data/vecinos.js';
@@ -67,7 +68,7 @@ export class View {
     this.blob = new THREE.Mesh(new THREE.CircleGeometry(.1, 16), new THREE.ShaderMaterial({ transparent: true, depthWrite: false, blending: THREE.CustomBlending, blendSrc: THREE.ZeroFactor, blendDst: THREE.SrcColorFactor, blendSrcAlpha: THREE.ZeroFactor, blendDstAlpha: THREE.OneFactor, uniforms: { k: { value: .4 } }, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: 'uniform float k;void main(){gl_FragColor=vec4(vec3(1.-k)*vec3(.86,.82,1.),1.);}' })); this.blob.rotation.x = -Math.PI / 2;
         this.flashK = 0; this.F = new Fx(this.scene, 1100); this.X = new Tecnicas(this); this.trail = new Trail(this.scene); this.dt2 = [0, 1, 2, 3, 4, 5, 6, 7].map(() => new Trail(this.scene, 14)); this.sw = [0, 1, 2, 3].map(() => new Swoosh(this.scene)); this._e1 = V(0, 0, 0); this._e2 = V(0, 0, 0); this.tcol = new THREE.Color();
     this.star = decal(2, '#ffcf5e', 1.5); this.scene.add(this.star);
-    this.markN = 40; this.marks = new THREE.InstancedMesh(new THREE.CircleGeometry(.06, 10), new THREE.ShaderMaterial({ depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, uniforms: { c: { value: new THREE.Color('#fff') } }, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,0.);}' }), this.markN); this.marks.frustumCulled = false; this.markI = 0;
+    this.markN = 40; this.marks = new THREE.InstancedMesh(new THREE.CircleGeometry(.06, 10), new THREE.ShaderMaterial({ depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, uniforms: { c: { value: new THREE.Color('#fff') } }, vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*instanceMatrix*vec4(position,1.);}', fragmentShader: 'uniform vec3 c;void main(){gl_FragColor=vec4(c,0.);}' }), this.markN); this.marks.renderOrder = 3; this.marks.frustumCulled = false; this.markI = 0;
     this.aim = decal(0, '#ffe6a0', 1.1); this.aim2 = decal(3, '#ffe6a0', .8); this.land = decal(0, '#dfeaff', .55); this.aim2.scale.setScalar(.16);
     this.scene.add(this.ball, this.blob, this.marks, this.aim, this.aim2, this.land); this._o = new THREE.Object3D(); this.clearFx();
     this.halo2 = decal(2, '#ffd978', 1); this.halo2.position.y = .014; this.scene.add(this.halo2); this.halo = decal(3, '#fff', 1); this.halo.rotation.set(0, 0, 0); this.scene.add(this.halo);
@@ -143,14 +144,14 @@ export class View {
   }
   /** Una zona del mundo: las últimas visitadas se quedan en memoria */
   async openZona(Z, me, gear, vigente = () => true) {
-    await preparaGente(Z.hist ? PUEBLO : Z.gente && Z.gente.length ? gentesZona(Z.id) : []);
+    await preparaGente(Z.hist ? Z.tipos || PUEBLO : Z.gente && Z.gente.length ? gentesZona(Z.id) : []);
     const ids = this.idsZona(Z, me.id), [A, G] = await Promise.all([loadArena(Z.pano), image('assets/gente.png'), loadChars([me.id, ...ids])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (this.pl === undefined) this.pl = this.pz || null; { const C = this.zc || (this.zc = new Map()); this.zn = C.get(Z.id) || null; if (this.zn) C.delete(Z.id); else this.zn = new Plaza(A, this.q, G, Z); C.set(Z.id, this.zn); const tope = 3; for (const [k, z] of C) { if (C.size <= tope) break; C.delete(k); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } } this.pz = this.zn; this.pz.enterZona(me, gear); this.pzOn = true; this.post.pal(Z.pal); this.resize(); return true;
   }
   async pzMe(d, gear, vigente) { await loadChars([d.id]); if (this.pzOn && vigente()) this.pz.setMe(d, gear); }
   closePlaza() { this.adK = (this.adK || 0) + 1; if (this.pl) this.pl.sleep(); if (this.zc) for (const z of this.zc.values()) z.sleep(); this.pzOn = false; this.post.otra = null; this.post.mezcla(null, 0); }
   framePlaza(dt, inp) {
     this.t += dt; tickRackets(this.t); const c = this.cam, d1 = Math.max(.001, dt); this.pz.step(d1, inp, this.w / this.h); let v = this.vecina(this.pz); if (v && v.d > 0) { this.pasa(v); v = this.vecina(this.pz); }
-    const Z = this.pz, P = this.post; c.position.copy(Z.cam.p); c.lookAt(Z.cam.l); if (Math.abs(c.fov - Z.cam.f) > .01) { c.fov = Z.cam.f; c.updateProjectionMatrix(); } setLight(Z.T);
+    const Z = this.pz, P = this.post; c.position.copy(Z.cam.p); c.lookAt(Z.cam.l); if (Math.abs(c.fov - Z.cam.f) > .01) { c.fov = Z.cam.f; c.updateProjectionMatrix(); } setLight(Z.T); mide(c, this.lh || this.h); afina(Z);
     if (v) {
       // Dos zonas en la misma imagen: cada una con su escena y la cámara puesta en sus coordenadas; la luz y la paleta se funden en el camino
       const N = v.N, k = this.cam2 || (this.cam2 = c.clone()), x = clamp((v.d + 9) / 18, 0, 1), m = x * x * (3 - 2 * x); N.pos.x = Z.pos.x - v.dx; N.pos.z = Z.pos.z - v.dz; N.pos.vx = N.pos.vz = 0; N.cam.l.set(Z.cam.l.x - v.dx, Z.cam.l.y, Z.cam.l.z - v.dz); N.step(d1, QUIETO, this.w / this.h); LIT.uTime.value = Z.t; mixLight(Z.T, N.T, m); k.copy(c, false); k.position.x -= v.dx; k.position.z -= v.dz; k.updateMatrixWorld(); N.sky.visible = false; Z.fo.value = N.fo.value = 1; P.otra = [N.scene, k]; P.mezcla(N.zo ? N.zo.pal : 'plaza', m);
@@ -159,7 +160,7 @@ export class View {
   }
   /** Punto del suelo bajo el dedo o el ratón */
   ground(px, py) { const v = this._pv || (this._pv = V()); v.set(px / this.w * 2 - 1, 1 - py / this.h * 2, .5).unproject(this.cam).sub(this.cam.position); if (v.y > -.02) return null; const k = -this.cam.position.y / v.y; return [this.cam.position.x + v.x * k, this.cam.position.z + v.z * k]; }
-  unload() { this.finPrimera(); if (this.clima) { this.clima.dispose(); this.clima = null; } if (this.esc) { this.esc.dispose(); this.esc = null; } if (this.jv) { this.jv.dispose(); this.jv = null; } this.ladeo = 0; this.fw = null; this.closePlaza(); this.takeTrophy(); this.arcClear(); if (this.stadium) this.stadium.dispose(); this.stadium = null; this.av.forEach((v) => v.dispose()); this.av = []; }
+  unload() { this.alivia(); this.finPrimera(); if (this.clima) { this.clima.dispose(); this.clima = null; } if (this.esc) { this.esc.dispose(); this.esc = null; } if (this.jv) { this.jv.dispose(); this.jv = null; } this.ladeo = 0; this.fw = null; this.closePlaza(); this.takeTrophy(); this.arcClear(); if (this.stadium) this.stadium.dispose(); this.stadium = null; this.av.forEach((v) => v.dispose()); this.av = []; }
 
   // ---------- Cámaras ----------
   /** Primera persona: el cuerpo propio pasa a una capa que la cámara no mira; la sombra se queda */
@@ -198,13 +199,15 @@ export class View {
   shake(k) { if (this.set().shake && this.set().effects) this.shakeK = Math.max(this.shakeK, k); }
 
   /** Si el equipo no llega a 45 fotogramas por segundo, baja la nitidez poco a poco; la recupera si sobra margen */
-/** Si el equipo no llega al ritmo pedido, baja a 30 imágenes por segundo. La nitidez no se toca nunca */
-  tune(ms, goal = 17) { if (ms > 250 || this.lento) return; this.ta = this.ta ? this.ta * .97 + ms * .03 : ms; this.tn = (this.tn || 0) + 1; if (this.tn < 180) return; this.tn = 0; if (this.ta > goal * 1.6) this.lento = true; this.ta = 0; }
+  /** Si el equipo no llega al ritmo pedido se quita trabajo por pasos: menos gente y detalle a lo lejos, menos partículas y, si no basta, 30 imágenes por segundo. La nitidez no se toca nunca */
+  tune(ms, goal = 17) { if (ms > 250 || this.lento) return; this.ta = this.ta ? this.ta * .96 + ms * .04 : ms; this.tn = (this.tn || 0) + 1; if (this.tn < 120) return; this.tn = 0; if (this.ta > goal * 1.22) { if (OJO.n < 3) OJO.n++; else if (this.ta > goal * 1.5) this.lento = true; } this.ta = 0; }
+  /** Al cambiar de sitio se vuelve a probar con más detalle */
+  alivia() { OJO.n = Math.max(0, OJO.n - 1); this.lento = false; this.tn = -60; this.ta = 0; }
   // ---------- Fotograma ----------
   frame(dt, m, ui) {
     this.t += dt; tickRackets(this.t); if (this.stadium) { this.stadium.update(dt, this.t); if (dt > 0 && this.set().effects) this.stadium.spawn(this.F, dt, KF); if (this.esc) this.esc.update(dt); if (this.clima) this.clima.update(dt, m); if (m && m.ball) this.stadium.bz = m.ball.z; }
     if (this.replay) this.playReplay(dt); else if (m) this.live(dt, m, ui);
-    this.camera(dt, m); if (this.fp) { const on = this.mode === 'play' && m && !this.replay; this.cam.layers[on ? 'disable' : 'enable'](1); this.F.ojos = on ? this.cam.position : null; if (on) { this.cam.updateMatrixWorld(); this.fp.paso_(dt, m); } else this.fp.hide(); } this.snap(this.cam); this.draw(this.scene, this.cam);
+    this.camera(dt, m); if (this.fp) { const on = this.mode === 'play' && m && !this.replay; this.cam.layers[on ? 'disable' : 'enable'](1); this.F.ojos = on ? this.cam.position : null; if (on) { this.cam.updateMatrixWorld(); this.fp.paso_(dt, m); } else this.fp.hide(); } mide(this.cam, this.lh || this.h); if (this.stadium) afina(this.stadium); this.draw(this.scene, this.cam);
   }
   /** La luz principal acompaña a la cámara: el sol queda detrás, pero las caras no se apagan */
   key(sun, dx, dz) { const v = LIT.uSun.value, l = Math.hypot(dx, dz) || 1, n = Math.hypot(sun[0], sun[2]) || 1, d = (sun[0] * dx + sun[2] * dz) / l / n, k = d < .2 ? .55 : 0; v.set(sun[0] / n * .62 + dx / l * k, sun[1] * 1.15, sun[2] / n * .62 + dz / l * k); const m = Math.hypot(v.x, v.z); if (m < .35) { v.x += -dz / l * .5; v.z += dx / l * .5; } v.normalize(); }
@@ -305,7 +308,7 @@ export class View {
     this.rcam = new THREE.PerspectiveCamera(30, 1, .1, 60); this.ra = null; this.rt = 0;
   }
   /** Fondo de la sala: el paisaje de la nación del personaje, desenfocado */
-  async setRoom(el) { if (el === 'glam') el = 'neon'; if (this.roomK === el) return; this.roomK = el; let b; try { b = await backdrop(el); } catch (e) { console.error(e); this.roomK = null; return; } if (this.roomK !== el) { b.dispose(); return; } if (this.bd) this.bd.dispose(); this.bd = b; this.room.add(b.sky); }
+  async setRoom(el) { if (el === 'glam') el = 'neon'; if (el === 'runa') el = 'setas'; if (this.roomK === el) return; this.roomK = el; let b; try { b = await backdrop(el); } catch (e) { console.error(e); this.roomK = null; return; } if (this.roomK !== el) { b.dispose(); return; } if (this.bd) this.bd.dispose(); this.bd = b; this.room.add(b.sky); }
   async showPlayer(d, gear) { const k = gear ? [gear.id, gear.coat, gear.skin, gear.cele && gear.cele.k].join() : ''; this.want = d; if (this.ra && this.ra.d === d && this.rk === k) return; try { await loadChars([d.id]); } catch (e) { console.error(e); return; } if (this.want !== d || (this.ra && this.ra.d === d && this.rk === k)) return; if (this.ra) this.ra.dispose(); this.hideTrophy(); this.hideRacket(); this.rk = k; this.ra = new Avatar(d, gear ? { racket: gear, skin: gear.skin || 0, cele: gear.cele ? gear.cele.k : null } : {}); this.room.add(this.ra.group); this.setRoom(d.el); this.rt = 0; this.rs = { x: 0, z: 0, vx: 0, vz: 0, face: Math.PI, now: 0, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, par: 1 }; }
   /** Trofeo en la peana; tier = metal según la dificultad */
   showTrophy(id, tier) { this.hidePlayer(); this.tro = trophy(id, tier); this.tro.scale.setScalar(1.55); this.room.add(this.tro); this.setRoom(id); }
@@ -319,7 +322,7 @@ export class View {
   limpiaFx() { this.pvFx = null; if (this.Fr) for (let i = 0; i < 60; i++) this.Fr.step(.1); }
   hidePlayer() { this.want = null; this.pvMood = null; this.pvFx = null;  this.limpiaFx(); this.hideTrophy(); this.hideRacket(); if (this.ra) { this.ra.dispose(); this.ra = null; } }
   /** rect: zona libre de la interfaz donde se encuadra al tenista */
-  frameRoom(dt, rect) {
+  frameRoom(dt, rect) { OJO.k = 1e9;
     this.t += dt; tickRackets(this.t); if (this.rk3) { this.rt += dt; const G = this.rk3; G.rotation.y = Math.sin(this.rt * .55) * 1.05; G.rotation.z = -.16 + Math.sin(this.rt * .8) * .03; G.userData.c.rotation.z = .16 + Math.sin(this.rt * 2.1) * .22; } const s = this.rs, a = this.ra; if (a) {
       this.rt += dt; s.now += dt; const cyc = this.rt % 8; s.relaxed = cyc >= 4.6 && !s.swing;
       if (!this.pvMood && cyc > 5 && cyc < 5.1 && !s.swing) { const seq = ['top', 'serve', 'bh', 'slice', 'volley']; const k = seq[Math.floor(this.rt / 8) % 5]; const h = k === 'bh' || k === 'slice' ? -1 : 1, X = k === 'serve' ? .2 : .82 * h; s.swing = { kind: k === 'serve' ? 'serve' : h > 0 ? 'fh' : 'bh', shot: k === 'bh' ? 'top' : k, anim: k === 'bh' ? 'top' : k, tc: s.now + .5, c: { x: -X * a.hand, y: k === 'serve' ? 2.75 : 1.02, z: .5 }, h }; }

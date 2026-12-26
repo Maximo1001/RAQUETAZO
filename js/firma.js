@@ -56,6 +56,7 @@ export const FIRMA = {
   shishi: ['escorpion', 'peonza', 'corona', 'patada', 1.15, .02], polo: ['lado', 'bailaor', 'molino', 'alas', 1.1, .08], rumi: ['lado', 'bailaor', 'patada', 'garza', 1.05, .10], currito: ['flamenco', 'torero', 'bailaor', 'torero', 1.05, .20], candado: ['grande', 'gancho', 'rodilla', 'abrazo', 1.15, .08],
   forte: ['balanza', 'flor', 'corona', 'alas', 1, .20], vinilo: ['escorpion', 'molino', 'peonza', 'bailaor', 1.1, .06], mutis: ['corto', 'seco', 'garza', 'seco', .85, .20],
   menguante: ['tiro', 'esgrima', 'torero', 'funda', 1, .16], cardo: ['corto', 'hacha', 'seco', 'hacha', 1.05, .06],
+  morrok: ['bajo', 'hacha', 'gancho', 'hacha', 1.05, .10], gasha: ['tiro', 'patada', 'esgrima', 'hacha', 1.15, .04], ilmara: ['lado', 'garza', 'flor', 'alas', 1, .18], syrra: ['sable', 'bailaor', 'funda', 'torero', 1, .16], racano: ['salto', 'brinco', 'molino', 'abrazo', 1.1, .02], chinche: ['escorpion', 'peonza', 'patada', 'flor', 1.1, .04], dorna: ['alto', 'hacha', 'seco', 'gancho', 1, .10], peaje: ['grande', 'hombro2', 'molino', 'abrazo', .95, .14],
   maximo: ['grande', 'hombro2', 'gancho', 'cuello', 1.1, .06], vespero: ['sable', 'torero', 'esgrima', 'torero', 1, .20], kairos: ['balanza', 'funda', 'flor', 'flor', .95, .18],
 };
 const DEF = ['clasico', 'hombro2', 'cuello', 'cuello', 1, .06], mx = ([x, ...r]) => [-x, ...r], TT = [.125, .25, .40];

@@ -6,6 +6,7 @@ import { POSE_I } from './islenos.js';
 import { POSE_C } from './cuadrilla.js';
 import { POSE_H as POSE_R } from '../hist/elenco.js';
 import { POSE_F } from './forasteros.js';
+import { POSE_Z } from './razas.js';
 import { both, zig, on, line, stud, pocket, jacket, roll, hood, fluff, guard, wraps, spaulder, cuff, hair, cape, ribbon, pony, sash, star, ring, chain } from './moda.js';
 const K = '#1c1830', dot = (x, a, y, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, y, r, 0, 7); x.fill(); };
 const smudge = (x, a, y, w, h, c, t = 0) => { x.fillStyle = c; x.beginPath(); x.ellipse(a, y, w, h, t, 0, 7); x.fill(); };
@@ -139,5 +140,5 @@ const wraps2 = (b, W) => { for (let i = 0; i < 4; i++) b.band(b.O.ch - .02 + i *
 const chain2 = (b, G) => { const u = b.u; for (let i = 0; i < 9; i++) { const t = i / 8, a = (t - .5) * 2.4; b.ell('head', [Math.sin(a) * 1.02 * u, .42 * u + .10 - .05 * Math.sin(t * PI), -Math.cos(a) * 1.06 * u], [.009, .011, .008], G, { k: 2, sides: 6, n: 4, id: 66 }); } };
 const line2 = (b, q, T) => b.limb(q, false, [[.05, .70, .014, T, { a0: (q === 'R' ? -1.72 : 1.42), a1: (q === 'R' ? -1.42 : 1.72), sides: 2 }]]);
 void ss; void hood;
-const POSE_N = { ...POSE_H, ...POSE_D, ...POSE_I, ...POSE_C, ...POSE_R, ...POSE_F };
+const POSE_N = { ...POSE_H, ...POSE_D, ...POSE_I, ...POSE_C, ...POSE_R, ...POSE_F, ...POSE_Z };
 for (const k in POSE_N) LOOK[k] = { body: {}, stance: POSE_N[k] };

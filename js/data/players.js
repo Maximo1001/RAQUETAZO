@@ -1,4 +1,4 @@
-// Los 63 personajes, todos inventados para este juego. Para añadir uno: entrada aquí y su aspecto en data/cast.js.
+// Los 73 personajes, todos inventados para este juego. Para añadir uno: entrada aquí y su aspecto en data/cast.js.
 import { FICHAS } from './fichas.js';
 import { FICHAS_H, GENTE_H } from '../hist/fichas.js';
 export const STATS = [['fhP', 'Potencia de derecha'], ['fhA', 'Precisión de derecha'], ['bhP', 'Potencia de revés'], ['bhA', 'Precisión de revés'], ['srv', 'Saque'], ['spd', 'Velocidad'], ['acc', 'Aceleración'], ['sta', 'Resistencia'], ['vol', 'Volea'], ['ctl', 'Control'], ['spin', 'Efecto'], ['slc', 'Cortado'], ['def', 'Defensa'], ['net', 'Red']];
@@ -10,6 +10,7 @@ export const ELEMENTS = {
   agua: { name: 'Agua', nation: 'Tribus de la Marea', col: '#3d7f9b', col2: '#1c2b57', lite: '#9ad6c4' }, aire: { name: 'Aire', nation: 'Monasterios del Viento', col: '#dc9334', col2: '#5e3024', lite: '#ffe6ba' }, fuego: { name: 'Fuego', nation: 'Imperio de la Brasa', col: '#c0283a', col2: '#43264f', lite: '#ffa132' },
   tierra: { name: 'Tierra', nation: 'Reino de la Cantera', col: '#4f9448', col2: '#1f4a44', lite: '#d0dc72' }, cosmos: { name: 'Eclipse', nation: 'Orden del Eclipse', col: '#5c44a0', col2: '#1c1a48', lite: '#c4b8ff' }, hielo: { name: 'Escarcha', nation: 'Pueblo de la Escarcha', col: '#5a9cc4', col2: '#1c2a48', lite: '#d8f0f8' }, desierto: { name: 'Arena', nation: 'Caravanas del Sol', col: '#d08038', col2: '#462440', lite: '#ffe49c' },
   glam: { name: 'Farándula', nation: 'La Farándula', col: '#d8408c', col2: '#3a1450', lite: '#ffd0e8' },
+  runa: { name: 'Umbría', nation: 'Clanes de la Umbría', col: '#7a9a24', col2: '#2c2048', lite: '#dcff7a' },
 };
 // Arquetipos: [estadísticas] y [agresividad, red, saque-volea, dejada, globo, cortado, plano, profundidad, resto, anticipación, temple]
 const T = {
@@ -20,10 +21,10 @@ const T = {
   red: [[90, 84, 81, 83, 95, 87, 89, 82, 98, 91, 76, 88, 78, 99], [.86, .92, .85, .5, .25, .4, .55, 12.1, 80, 88, 88]],
   efecto: [[93, 88, 89, 88, 85, 90, 90, 93, 83, 90, 100, 84, 91, 80], [.66, .28, .06, .4, .35, .25, .1, 13.3, 88, 90, 90]],
 };
-const BEATS = { agua: 'fuego', fuego: 'aire', aire: 'tierra', tierra: 'agua', cosmos: 'cosmos', hielo: 'hielo', desierto: 'desierto', glam: 'glam' };
+const BEATS = { agua: 'fuego', fuego: 'aire', aire: 'tierra', tierra: 'agua', cosmos: 'cosmos', hielo: 'hielo', desierto: 'desierto', glam: 'glam', runa: 'runa' };
 function P(el, id, name, type, hand, bh, height, tag, desc, sup, pose, racket, rst = 0, mod = {}) {
   const [st, sy] = T[type], stats = {}; STATS.forEach(([k], i) => { stats[k] = Math.min(100, st[i] + ((id.charCodeAt(i % id.length) * (i + 3)) % 5) - 2 + (mod[k] || 0)); }); const v = Object.values(stats), b = [...v].sort((x, y) => y - x), ovr = Math.round(v.reduce((x, y) => x + y, 0) / 14 * .55 + b.slice(0, 7).reduce((x, y) => x + y, 0) / 7 * .45);
-  const [agg, net, sv, drop, lob, slice, flat, deep, ret, ant, clutch] = sy, aff = {}; for (const e in ELEMENTS) aff[e] = e === el ? 99 : e === BEATS[el] ? 92 : BEATS[e] === el ? 80 : 86; aff.neon = el === 'glam' ? 97 : type === 'veloz' || type === 'red' ? 92 : 86; for (const k of ['piramides', 'coloso']) aff[k] = el === 'desierto' ? 97 : type === 'tecnico' || type === 'muro' ? 90 : 86; aff.setas = type === 'fuerza' || el === 'tierra' ? 92 : 86; aff.arrecife = el === 'agua' ? 96 : type === 'efecto' ? 91 : 86;
+  const [agg, net, sv, drop, lob, slice, flat, deep, ret, ant, clutch] = sy, aff = {}; for (const e in ELEMENTS) aff[e] = e === el ? 99 : e === BEATS[el] ? 92 : BEATS[e] === el ? 80 : 86; aff.neon = el === 'glam' ? 97 : type === 'veloz' || type === 'red' ? 92 : 86; for (const k of ['piramides', 'coloso']) aff[k] = el === 'desierto' ? 97 : type === 'tecnico' || type === 'muro' ? 90 : 86; aff.setas = el === 'runa' ? 97 : type === 'fuerza' || el === 'tierra' ? 92 : 86; aff.arrecife = el === 'agua' ? 96 : type === 'efecto' ? 91 : 86;
   return { id, name, short: name.toUpperCase(), el, nat: el, group: el, type, hand, bh, height, tag, desc, stats, ovr, style: { agg, net, sv, drop, lob, slice, flat, deep, ret, ant, clutch }, aff, sup: { kind: sup[0], name: sup[1] }, pose, racket, rst };
 }
 export const TYPES = { fuerza: 'Pegador', veloz: 'Velocista', tecnico: 'Técnico', muro: 'Muro', red: 'Rey de la red', efecto: 'Mago del efecto' };
@@ -73,7 +74,7 @@ export const PLAYERS = [
   ...FICHAS.map((f) => P(...f)),
 ];
 /** Quién juega con la izquierda: la mitad de la plantilla, repartida por grupos */
-const ZURDOS = new Set('yoru tintero tenaza garza sira naftalina melisa baobab lia pluma kagura gemelos brasa drako trufo bigotes butacon nono moku nova mirela umbra finada pipa boreas nix anku zahra candado rumi vinilo menguante'.split(' ')); for (const p of PLAYERS) p.hand = ZURDOS.has(p.id) ? 'L' : 'R';
+const ZURDOS = new Set('yoru tintero tenaza garza sira naftalina melisa baobab lia pluma kagura gemelos brasa drako trufo bigotes butacon nono moku nova mirela umbra finada pipa boreas nix anku zahra candado rumi vinilo menguante gasha syrra chinche peaje'.split(' ')); for (const p of PLAYERS) p.hand = ZURDOS.has(p.id) ? 'L' : 'R';
 export const GROUPS = Object.fromEntries(Object.entries(ELEMENTS).map(([k, v]) => [k, v.name]));
 /** Jefes gigantes: no se pueden elegir. Asoman por el fondo de la pista y golpean con zarpas, alas o puños */
 const J = (...a) => Object.assign(P(...a), { gig: 1 });

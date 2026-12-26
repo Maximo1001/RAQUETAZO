@@ -1,6 +1,7 @@
 // Tenista 3D articulado por geometrías: esqueleto procedural con cinemática inversa en brazos y piernas.
 // La pose se escribe en un Float32Array (P) para poder grabarla y reproducirla en las repeticiones.
 import * as THREE from 'three';
+import { ligera, nitidez } from './lod.js';
 import { clamp, lerp, smooth, damp, angDiff } from './util.js';
 import { LEAD } from './shots.js';
 import { dashDe, TONO, MOV } from './dashes.js';
@@ -230,7 +231,10 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
   palm(out, s, rd, n, fore) { _c.crossVectors(n, rd); return out.copy(n).multiplyScalar(_c.dot(fore) >= 0 ? 1 : -1); }
   wristFrom(out, s, grip, rd, palm) { _c.crossVectors(palm, rd); return out.copy(grip).addScaledVector(_c, -this.gripZ); }
   /** Lleva la pose almacenada a los huesos */
+  /** De lejos lleva la malla ligera: con el personaje a pocos píxeles no se nota y pesa la mitad */
+  malla() { const c = this.c, p = this.group.position, n = nitidez(p.x, 1, p.z), m = c.meshes[0], k = m.geometry === c.g ? 1 : 1.12, q = n * k < 26 ? 2 : n * k < 52 ? 1 : 0; if (q !== this.nm) { this.nm = q; m.geometry = q ? ligera(c.g, q > 1 ? .036 : .018) : c.g; } }
   apply(P) {
+    this.malla();
     const B = this.c.bones, X = this._x, O = this.O, g = (i, o) => o.set(P[i * 3], P[i * 3 + 1], P[i * 3 + 2]), F = this._f; this.group.position.set(P[0], P[XT + 3], P[J.fR * 3 + 2]); this.group.rotation.set(P[XT], P[1], P[XT + 1], 'YXZ'); { const q = P[XT + 2] || 1, w = 1 / Math.sqrt(q); this.group.scale.set(this.S * w, this.S * q, this.S * w); } this.forma(P);
     const pel = g(J.pel, X[0]), che = g(J.che, X[1]), up = X[2].subVectors(che, pel).normalize(), tR = g(J.tR, X[3]), hR = g(J.hR, X[4]);
     frame(pel, X[5].set(0, 1, 0).addScaledVector(up, .6), hR, B.pelvis.matrix); frame(che, up, tR, B.chest.matrix); const hd = g(J.head, X[5]);

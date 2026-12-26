@@ -49,8 +49,8 @@ export function charMat({ skinned = true, face = null, ex = { value: 0 }, side =
     if(vF.x>=0.){float e=floor(uEx+.5);vec4 f=texture2D(tF,vec2((clamp(vF.x,.01,.99)+e)/6.,vF.y));vec3 q=f.rgb/max(f.a,.01);c=mix(c,q,f.a>.42?1.:f.a>.05?f.a:0.);if(f.a>.42)k=5.;}
     if(k==4.){tono(c,vO,vP,gl_FragCoord.xy,id);gl_FragColor=vec4(c,(128.+id)/255.);return;}
     // Arrugas de tela y vetas: tuercen la normal y la sombra sale a pinceladas
-    if(k==0.&&vK.w<.05){vec3 p=vO*vec3(1.,.55,1.);float a=wv(p*21.+vK.x*3.1),b=wv(p.zyx*34.+7.3);n=normalize(n+(vec3(a-.5,(b-.5)*.8,a*.6+b*.4-.5))*.44);}
-    else if(k==1.){float a=wv(vO*11.+2.);n=normalize(n+vec3(a-.5)*.16);}
+    float fi=fwidth(vO.x)+fwidth(vO.y)+fwidth(vO.z);if(k==0.&&vK.w<.05&&fi<.055){vec3 p=vO*vec3(1.,.55,1.);float a=wv(p*21.+vK.x*3.1),b=wv(p.zyx*34.+7.3);n=normalize(n+(vec3(a-.5,(b-.5)*.8,a*.6+b*.4-.5))*.44);}
+    else if(k==1.&&fi<.09){float a=wv(vO*11.+2.);n=normalize(n+vec3(a-.5)*.16);}
     float d=dot(n,uSun),L=(d*.5+.5)*mix(.55,1.,vK.z)+(n.y*.07);L+=(bay(gl_FragCoord.xy)-.5)*.05;
     if(vF.x>=0.)L=mix(L,.67,.28);float lm=smoothstep(.12,.55,dot(c,vec3(.3,.59,.11)));vec3 cw=c*c*1.02+c*.10,sh=k==1.||k==5.?mix(c*vec3(.78,.50,.54),c*uCool*1.6,.22)+vec3(.02,0.,.02):mix(cw*.62,c*uCool*1.7,.50)+uCool*.055,dp=sh*.56+uCool*.055,li=mix(c,uWarm,.03+.14*lm)*(1.06+.07*lm)+uWarm*(.012+.03*lm),hi=mix(c,uWarm,.60)*1.15;
     vec3 o=L>.815?li:L>.535?c:L>.27?sh:dp;if(k==5.&&L<=.535)o=mix(c,sh,.55);
@@ -98,7 +98,7 @@ export class Post {
     this.U = { tC: { value: null }, tP: { value: null }, tQ: { value: null }, uMz: { value: 0 }, uS: { value: new THREE.Vector2(1, 1) }, uFl: { value: 0 }, uFc: { value: new THREE.Color('#fff0cf') }, uSp: { value: 0 }, uTk: { value: 0 }, uTc: { value: new THREE.Color('#fff') }, uTime: { value: 0 }, uInk: { value: new THREE.Color(INKC) }, uOk: { value: 0 }, uO1: { value: new THREE.Vector3(0, 0, 1) }, uO2: { value: new THREE.Vector3(0, 0, 1) }, uOc: { value: new THREE.Color('#0c0a24') }, uIv: { value: 0 }, uNh: { value: 0 }, uIc: { value: new THREE.Color('#ffd23a') } };
     this.m = new THREE.ShaderMaterial({ uniforms: this.U, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D tC,tP,tQ;uniform float uMz;uniform vec2 uS;uniform float uFl,uSp,uTk,uTime;uniform vec3 uFc,uTc,uInk,uOc,uO1,uO2;uniform float uOk,uIv,uNh;uniform vec3 uIc;${BAY}
       vec3 osc(vec3 o,vec2 p,float B){if(uOk<=0.)return o;float d=min(length(p-uO1.xy)/uO1.z,length(p-uO2.xy)/uO2.z);return mix(o,uOc,uOk*smoothstep(.72,1.22,d+(B-.5)*.22));}
-      vec4 T(ivec2 p){vec4 c=texelFetch(tC,clamp(p,ivec2(0),ivec2(uS)-1),0);if(uNh>0.){float k=smoothstep(.20,.46,c.r-c.b)*smoothstep(.70,.95,c.r);c.rgb=mix(c.rgb,mix(c.rgb*vec3(.34,.38,.66)+vec3(.010,.012,.05),c.rgb*vec3(1.,.93,.86),k),uNh);}return c;}
+      vec4 T(ivec2 p){vec4 c=texelFetch(tC,clamp(p,ivec2(0),ivec2(uS)-1),0);if(uNh>0.){float k=smoothstep(.20,.46,c.r-c.b)*smoothstep(.70,.95,c.r);k=max(k,smoothstep(.24,.38,c.g-c.r)*smoothstep(.90,.97,c.g));c.rgb=mix(c.rgb,mix(c.rgb*vec3(.34,.38,.66)+vec3(.010,.012,.05),c.rgb*vec3(1.,.93,.86),k),uNh);}return c;}
       void main(){
       ivec2 p=ivec2(gl_FragCoord.xy);vec2 P=vec2(p);vec4 c=T(p);float id=floor(c.a*255.+.5);
       vec4 a=T(p+ivec2(1,0)),b=T(p-ivec2(1,0)),d=T(p+ivec2(0,1)),e=T(p-ivec2(0,1));vec4 I=floor(vec4(a.a,b.a,d.a,e.a)*255.+.5);

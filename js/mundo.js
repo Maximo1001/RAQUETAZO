@@ -1,6 +1,7 @@
 // El mundo de fuera de la plaza: montaje de una zona, minijuegos, eventos al azar, charlas y sitios donde sentarse. Se mezcla con la clase Plaza.
 import { Gentio, gentesZona, corro } from './hist/aldeanos.js';
 import * as THREE from 'three';
+import { parte } from './lod.js';
 import { Build, PANO } from './court.js';
 import { LIT, NOISE, BAY, charMat } from './px.js';
 import { rng } from './sculpt.js';
@@ -22,7 +23,7 @@ export const mundo = {
     this.pos = { x: Z.start[0], z: Z.start[1], vx: 0, vz: 0, face: Z.start[2] || 0, a: 0 }; this.zones = Z.zones; this.HX = Z.lim[0]; this.HZ = Z.lim[1]; this.som = []; this.tap = []; const b = this.b = Z.obra ? new Obra() : new Build(); if (Z.obra) this.wm = matObra(this, Z); this.rn = rng(Z.seed || 7); if (Z.antes) Z.antes(this); Z.build(this, b, this.rn);
     this.sm = this.own_(charMat({ skinned: false, side: THREE.DoubleSide })); this.sg = Z.zones.map((z) => { const o = new THREE.Mesh(emblem(z.ic || z.id), this.sm); o.scale.setScalar(z.k || 1.5); o.position.set(z.ex ?? z.bx, z.y, z.ez ?? z.bz); o.userData.y = z.y; this.g.add(o); return o; });
     if (Z.gente) this.gentio(Z.gente, Z.asientos); this.pts.push(...(Z.sits || []).map((s) => ({ k: 'sit', r: 1.6, t: 'Sentarse', s: 'Descansar y mirar', ic: 'duo', ...s }))); (Z.secretos || []).forEach((s, i) => this.pts.push({ k: 'secreto', i, x: s[0], z: s[1], r: 1.5, t: 'Examinar', s: '¿Qué es esto?', ic: 'encargo', txt: s[2], n: s[3] })); const D = hoy(), T = Z.tesoros || []; for (let i = 0; i < Math.min(3, T.length); i++) { const q = T[(D * 7 + i * 5) % T.length]; if (!this.pts.some((k) => k.k === 'tesoro' && k.x === q[0])) this.pts.push({ k: 'tesoro', i: q[0] + ',' + q[1], x: q[0], z: q[1], r: 1.4, t: Z.cava || 'Escarbar', s: 'Algo brilla aquí', ic: 'caza' }); }
-    elige(this); if (!Z.obra) poda(this, b); this.piso(Z); if (Z.obra) { b.trozos(this); if (Z.fin) Z.fin(this); } else { const m = b.mesh(this.wm); m.frustumCulled = false; this.own_(m.geometry); this.g.add(m); }
+    elige(this); if (!Z.obra) poda(this, b); this.piso(Z); if (Z.obra) { b.trozos(this); if (Z.fin) Z.fin(this); } else parte(this, b.mesh(this.wm).geometry, this.wm, this.g);
     this.evT = 22 + R() * 18;
   },
   dentroZ(x, z) {
@@ -41,7 +42,7 @@ export const mundo = {
       if(uHi.w>.01){float d=length(p-uHi.xy);float k=abs(d-uHi.z*(1.+.05*sin(uTime*4.)));if(k<.09){c=vec3(1.,.88,.5);glow=1.;}else if(d<uHi.z&&fract(d*1.6-uTime*.8)<.16){c=mix(c,vec3(1.,.88,.5),.6);q+=.1;}}
       if(uTap.z<.5){float d=abs(length(p-uTap.xy)-.2-uTap.z*.7);if(d<.06){c=vec3(1.);glow=1.;}}
       vec3 dk=mix(c*.42,uCool,.42),md=mix(c*.72,uCool,.20),lt=mix(c,uWarm,.20)*1.08;vec3 o=q<.45?mix(dk,md,smoothstep(.22,.45,q)):q<.66?mix(md,c,smoothstep(.42,.60,q)):mix(c,lt,smoothstep(.68,.95,q));if(sh>.5&&glow<.5)o=o*vec3(.60,.55,.72)+uCool*.05;if(mojado>.01){vec3 rf=pano(normalize(vec3(v.x+(vn(p*3.+uTime*.6)-.5)*.10,abs(v.y)*.8+.02,v.z)));o=mix(o,rf,mojado*pow(1.-abs(v.y),1.4));}if(glow>.5)o=c;${Z.niebla ? `float D=length(cameraPosition-w);o=mix(o,vec3(${Z.niebla[1]}),(1.-exp(-max(0.,D-${Z.niebla[0]}.)*.012))*.85);` : ''}gl_FragColor=vec4(min(o,vec3(1.)),0.);}` }));
-    const L = Z.plano || 260, g = this.add(new THREE.PlaneGeometry(L, L).rotateX(-PI / 2), m); g.position.set(0, 0, Z.planoZ ?? -20); g.renderOrder = -5; g.frustumCulled = false;
+    const L = Z.plano || 260, g = this.add(new THREE.PlaneGeometry(L, L).rotateX(-PI / 2), m); g.position.set(0, 0, Z.planoZ ?? -20); g.renderOrder = 1.1; g.material.depthFunc = THREE.LessDepth; g.frustumCulled = false;
   },
   /** Gente de fondo, de pie: [x, z, cuántos, radio] */
   gentio(L, alto) { const G = [], r = rng(8); for (const [x, z, n, d] of L) corro(G, x, z, n, d, r); if (G.length) this.gz = new Gentio(this, G, [], 9, { tipos: gentesZona(this.zo ? this.zo.id : this.id), cerca: 30, tope: 14, lejos: 70 }); if (alto) { this.seats = alto; this.q = 1; const id = this.id; this.id = 'mix'; this.crowd(2.0, 1.09, 16); this.id = id; this.cu.uEx.value = .05; } },
@@ -107,7 +108,7 @@ export const mundo = {
   charlar(dt) {
     for (const b of this.bub) b.t -= dt; if (this.bub.some((b) => b.t <= 0)) this.bub = this.bub.filter((b) => b.t > 0); if (this.mode === 'title' || this.mode === 'vecino' || this.jg || this.hu) { if (this.bub.length) this.bub = []; this.ch = null; return; } const c = this.ch, P = this.mode === 'sit' ? { x: this.pos.x, z: this.pos.z } : this.pos;
     if (c) { c.w -= dt; if (c.w > 0) return; if (c.i >= c.L.length || Math.hypot(c.a.x - P.x, c.a.z - P.z) > 14) { this.ch = null; this.chT = 7 + R() * 7; return; } const n = c.i % 2 ? c.b : c.a, L = c.L[c.i++], T = 1.5 + L.length * .045; this.dice(n, L, T); n.s.mood = R() < .3 ? { k: 'nod', t: n.s.now } : n.s.mood; c.w = T + .15; return; }
-    this.chT = (this.chT ?? 5) - dt; if (this.chT > 0) return; this.chT = 6 + R() * 6; const V = this.npc.filter((n) => !n.oc && Math.hypot(n.x - P.x, n.z - P.z) < 11), id = (k) => V.find((n) => n.d.id === k), ok = PAREJAS.filter((q) => id(q[0]) && id(q[1]) && !(this.dch || (this.dch = new Set())).has(q)); if (ok.length && R() < .8) { const q = ok[Math.floor(R() * ok.length)]; this.dch.add(q); this.ch = { a: id(q[0]), b: id(q[1]), L: q[2], i: 0, w: 0 }; return; } if (!V.length) return; const n = V[Math.floor(R() * V.length)], M = [...(MURMULLOS[n.d.id] || []), ...((this.zo && this.zo.murm) || MURMULLOS.plaza)]; this.dice(n, M[Math.floor(R() * M.length)], 3);
+    this.chT = (this.chT ?? 5) - dt; if (this.chT > 0) return; this.chT = 6 + R() * 6; const V = this.npc.filter((n) => !n.oc && !n.amiga && Math.hypot(n.x - P.x, n.z - P.z) < 11), id = (k) => V.find((n) => n.d.id === k), ok = PAREJAS.filter((q) => id(q[0]) && id(q[1]) && !(this.dch || (this.dch = new Set())).has(q)); if (ok.length && R() < .8) { const q = ok[Math.floor(R() * ok.length)]; this.dch.add(q); this.ch = { a: id(q[0]), b: id(q[1]), L: q[2], i: 0, w: 0 }; return; } if (!V.length) return; const n = V[Math.floor(R() * V.length)], M = [...(MURMULLOS[n.d.id] || []), ...((this.zo && this.zo.murm) || MURMULLOS.plaza)]; this.dice(n, M[Math.floor(R() * M.length)], 3);
   },
   // ---------- Sentarse ----------
   sentar(q) { const M = this.me; if (!M) return; this.sitq = q; this.antes = [this.pos.x, this.pos.z]; this.pos.x = q.sx ?? q.x; this.pos.z = q.sz ?? q.z; this.pos.face = q.f || 0; this.pos.vx = this.pos.vz = 0; M.s.clip = q.clip || 'sitting-idle'; M.s.alto = q.alto || 0; M.s.face = q.f || 0; M.a.racket.visible = false; this.sitc = q.cam; this.quieto = 1; this.set('sit'); },

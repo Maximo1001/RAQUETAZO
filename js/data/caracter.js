@@ -92,3 +92,6 @@ export function costumbre(b, B, type, tu, td, x) {
   return s;
 }
 void COURT;
+
+/** Equilibrio entre personajes: cuánto falla de más o de menos cada uno cuando lo lleva la máquina (1: nada). Sale de miles de partidos simulados */
+export const AJUSTE = { nalani: 1.90, gasha: 1.90, menguante: 1.70, tintero: 1.90, cometa: 1.90, vinilo: 1.90, forte: 1.26, espina: 1.90, sira: 1.90, nilo: 1.77, kagura: 1.87, nono: 1.87, rahim: 1.89, yoru: 1.51, currito: 1.90, cuervo: 1.31, butacon: 1.16, rumi: 1.25, baobab: .97, mirela: .88, coral: .95, drako: 1.08, syrra: 1.03, naftalina: 1.11, sauce: 1.17, cardo: .97, melisa: 1.06, fosforo: .90, garza: 1.16, tao: 1.18, sopo: 1.15, anku: .94, rastrojo: .92, shishi: 1.19, zahra: .95, gemelos: 1.05, mutis: .94, dorna: .97, gravo: 1.09, lia: 1.06, moku: .93, peaje: .96, tundra: .80, quark: .75, rita: .93, nix: .79, pluma: .88, hollin: 1.09, trufo: .87, ceniza: .61, umbra: .80, marlo: .51, minuta: .52, itzel: .72, nova: .77, finada: .36, borrego: .75, boreas: .36, morrok: .70, bram: .38, bigotes: .85, candado: .77, chinche: .78, brasa: .36, astado: .38, kefer: .36, racano: .36, tenaza: .87 };

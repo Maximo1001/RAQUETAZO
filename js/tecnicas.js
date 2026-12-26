@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { BAY, NOISE } from './px.js';
 import { K, EL } from './fx.js';
 const PI = Math.PI, TAU = PI * 2, R = Math.random, W = [1, 1, 1];
-const TIPO = { agua: 0, aire: 1, fuego: 2, tierra: 3, cosmos: 4, hielo: 5, desierto: 6, glam: 7, arrecife: 0, neon: 7, piramides: 6, corona: 6, coloso: 6, setas: 4 };
+const TIPO = { agua: 0, aire: 1, fuego: 2, tierra: 3, cosmos: 4, hielo: 5, desierto: 6, glam: 7, runa: 4, arrecife: 0, neon: 7, piramides: 6, corona: 6, coloso: 6, setas: 4 };
 const VS = 'varying vec2 u;varying vec3 w;void main(){u=uv;vec4 q=modelMatrix*vec4(position,1.);w=q.xyz;gl_Position=projectionMatrix*viewMatrix*q;}';
 const SELLO = `uniform vec3 c,c2;uniform float a,t,T;varying vec2 u;varying vec3 w;${BAY}${NOISE}
 float rad(vec2 p,float n){return abs(fract(atan(p.x,p.y)/6.2832*n)-.5)*2.;}

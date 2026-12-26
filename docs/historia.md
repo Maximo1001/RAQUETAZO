@@ -30,8 +30,8 @@ Lo que pasó: Kairós ganó, no pidió nada y se encerró en el anillo como cerr
 
 1. **Los que juegan** (hecho). Andaluna, la nave negra, Altacorona, jornadas 1 y 2, la taquilla que nadie más ve, la noche del Coliseo y el sello de Peñón.
 2. **Los que se vacían** (hecho). Jornadas 3 a 5, tres finales distintas, Duna, la cena, lo que le pasa a Rumi, Vendaval y el minuto que faltaba.
-3. **El corte.** Jornadas 6 a 8. Pasan dieciséis. Sellos de Leviatán y Glaciar.
-4. **Eliminatorias.** Octavos, cuartos y semifinal. Sellos de Ignívoro y Penumbra. El castillo se abre.
+3. **Los de fuera** (hecho). Jornadas 6 a 8. Se abre la puerta sur y aparece la Umbría. Véspero fue un niño con miedo a la oscuridad que las elfas de la seda acogieron un invierno; Kairós lo encontró peloteando contra el lago. Sellos de Leviatán e Ignívoro. Rumi recupera el revés.
+4. **Eliminatorias.** Octavos, cuartos y semifinal. Sellos de Glaciar y Penumbra. Con el sexto, al anillo empieza a dolerle a su dueño. El castillo se abre.
 5. **La final.** Dos caminos.
 
 ## Finales
@@ -45,19 +45,22 @@ Lo que pasó: Kairós ganó, no pidió nada y se encerró en el anillo como cerr
 - El ranking juega los treinta y dos partidos de cada jornada.
 - Cinco atributos: potencia, control, velocidad, saque y aguante. Suben con puntos y con el equipo.
 - La historia tiene moneda propia, las coronas. No se mezcla con los soles.
-- Secretos repartidos por la ciudad: ocho lunas de tiza, cinco carteles y tres campeones olvidados.
+- Secretos repartidos por la ciudad: ocho lunas de tiza, cinco carteles y tres campeones olvidados. En la Umbría: siete piedras escritas por Véspero de niño, ocho cofres, cinco capturas en el lago y una isla a la que solo se llega remando.
 
 ## Dónde está cada cosa
 
 | Archivo | Qué hay |
 |---|---|
 | `js/hist/guion.js` | Pasos, misiones, tienda, secretos y lo que dice cada vecino |
-| `js/hist/cap1.js`, `cap2.js` | Escenas de cada capítulo |
+| `js/hist/cap1.js`, `cap2.js`, `cap3.js` | Escenas de cada capítulo |
 | `js/hist/atrezo.js` | Objetos y trucos de escena |
 | `js/hist/cine.js` | Cámara, actores, bocadillos y rótulos |
 | `js/hist/actua.js` | Gestos de actuación |
 | `js/hist/obra.js`, `piezas.js` | Constructor de escenarios, texturas de píxel, sombras y cámara a la espalda |
 | `js/hist/ciudadela.js`, `estadio.js`, `campamento.js` | Altacorona, el Coliseo por dentro y Andaluna |
+| `js/hist/umbria.js` | La Umbría: terreno, río, lago, bosque, aldea y campamentos |
+| `js/hist/exterior.js` | Misiones de fuera: tablones, setas, piedras, pan, cofres, pesca, hilos y duelos de clanes |
+| `js/data/razas.js` | Los ocho personajes de los clanes: modelo, rostro, raqueta y carácter |
 | `js/hist/aldeanos.js` | La gente de la calle y de las gradas |
 | `js/hist/coliseo.js` | El Coliseo como pista de partido |
 | `js/hist/historia.js` | Partida, objetivos, ranking, tienda, mejoras y Rumi como compañera |

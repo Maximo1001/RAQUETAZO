@@ -1,5 +1,6 @@
 // Arenas al aire libre: pista, gradas y arquitectura en 3D sobre un paisaje gigante pintado; agua, lava y tela se animan en la tarjeta gráfica.
 import * as THREE from 'three';
+import { parte } from './lod.js';
 import { FRONTERA, frontera } from './sendas.js';
 import { THEME } from './data/themes.js';
 import { PAL } from './data/pal.js';
@@ -23,7 +24,7 @@ export function skyMesh(t) { const m = new THREE.Mesh(new THREE.SphereGeometry(5
   if(uNub>.01&&y>-.05){vec2 u=D.xz/(max(y,0.)+.16);float n=fb(u*1.15+vec2(uTime*.018,0.)),k=smoothstep(1.02-uNub*.72,1.16-uNub*.62,n+.16*smoothstep(0.,.3,y));vec3 g=uTipo>1.5&&uTipo<2.5?mix(vec3(.62,.42,.30),vec3(.93,.74,.48),n):uTipo>2.5&&uTipo<4.?mix(vec3(.20,.12,.18),vec3(.52,.36,.38),n):mix(vec3(.30,.35,.48),vec3(.76,.80,.88),smoothstep(.25,.75,n));c=mix(c,g,k*min(1.,uNub*1.15)*smoothstep(-.02,.10,y));c*=1.-.14*uNub;}
   if(N>.01){float L=dot(c,vec3(.3,.59,.11));vec3 q=min(c,vec3(.86,.74,.70))*vec3(.27,.33,.60)+vec3(.010,.016,.055);q=mix(q,mix(vec3(.13,.15,.36),vec3(.035,.045,.15),smoothstep(0.,.55,y)),.62*smoothstep(.10,.26,y)*smoothstep(.22,.5,L));float sk=step(.95,uCie)*smoothstep(.06,.18,y)*smoothstep(.18,.42,L)*(1.-uNub*.9);vec2 s=vec2(atan(D.x,-D.z)*64.,y*78.);float h=hs(floor(s));vec2 f=abs(fract(s)-.5);if(h>.965&&max(f.x,f.y)<.16+.10*step(.992,h)&&sk*(.55+.45*sin(uTime*(1.+h*2.)+h*90.))>B)q=mix(vec3(.78,.86,1.),vec3(1.,.94,.76),step(.985,h));
     vec3 M=normalize(vec3(-.215,.150,-.96));float m=length(D-M);if(uCie>.95&&(uNub<.85||m>.2)){if(m<.048){float cr=vn((D.xy-M.xy)*70.)*.6+vn((D.xy-M.xy)*130.)*.4;q=cr>.60?vec3(.80,.82,.78):vec3(1.,.97,.84);}else if(exp(-(m-.048)*13.)*.34*(1.-uNub)>B)q=mix(q,vec3(.62,.68,.92),.55);}c=mix(c,q,N);}
-  c+=uRay*vec3(.34,.36,.46)*smoothstep(0.,.2,y);gl_FragColor=vec4(min(c,vec3(1.)),0.);}` })); m.frustumCulled = false; m.renderOrder = -10; return m; }
+  c+=uRay*vec3(.34,.36,.46)*smoothstep(0.,.2,y);gl_FragColor=vec4(min(c,vec3(1.)),0.);}` })); m.frustumCulled = false; m.renderOrder = 2; return m; }
 /** Fondo para la sala de personajes y los trofeos */
 export async function backdrop(id) { const [im] = await loadArena(id), t = pano(im), sky = skyMesh(t), T = THEME[id]; return { sky, T, id, dispose: () => { t.dispose(); sky.geometry.dispose(); sky.material.dispose(); sky.removeFromParent(); } }; }
 
@@ -55,7 +56,7 @@ const FLOOR = {
 export class Stadium {
   constructor(scene, venue, q, A, r) {
     this.id = venue.id; this.T = THEME[venue.id]; this.P = PAL[venue.id]; this.q = q; this.own = []; this.g = new THREE.Group(); scene.add(this.g); this.show = 0; this.excite = 0; this.ex = 0; this.netK = 0; setLight(this.T); void r; if (venue.plaza) return;
-    this.pt = pano(A[0]); this.crowdImg = A[1]; this.sky = skyMesh(this.pt); this.g.add(this.sky); this.wm = this.mat(); this.floor(); this.water(); this.net(); const b = this.b = new Build(); this.stands(); const j = venue.jefe, d = j ? new Build() : b; if (j) this.b = d; (this[this.id] || MAS[this.id]).call(this, d); this.furniture(b); this.extras(d); MAS.fachada.call(this, d); this.b = b; if (j) { const q = this.deco = d.mesh(this.wm); q.frustumCulled = false; this.own_(q.geometry); this.g.add(q); } const m = b.mesh(this.wm); m.frustumCulled = false; this.own_(m.geometry); this.g.add(m); this.staff(A[2]); this.crowd(); this.air(); this.board(); this.ribbon(); if (j) { const G = this.g; this.vidaG = new THREE.Group(); G.add(this.vidaG); this.g = this.vidaG; this.vida(); this.g = G; } else this.vida();
+    this.pt = pano(A[0]); this.crowdImg = A[1]; this.sky = skyMesh(this.pt); this.g.add(this.sky); this.wm = this.mat(); this.floor(); this.water(); this.net(); const b = this.b = new Build(); this.stands(); const j = venue.jefe, d = j ? new Build() : b; if (j) this.b = d; (this[this.id] || MAS[this.id]).call(this, d); this.furniture(b); this.extras(d); MAS.fachada.call(this, d); this.b = b; if (j) { const q = this.deco = d.mesh(this.wm); q.frustumCulled = false; this.own_(q.geometry); this.g.add(q); } parte(this, b.mesh(this.wm).geometry, this.wm, this.g, 12); this.staff(A[2]); this.crowd(); this.air(); this.board(); this.ribbon(); if (j) { const G = this.g; this.vidaG = new THREE.Group(); G.add(this.vidaG); this.g = this.vidaG; this.vida(); this.g = G; } else this.vida();
   }
   mat() { return this.own_(worldMat({ side: THREE.DoubleSide, haze: this.T.haze, vert: 'w.xyz+=vec3(sin(uTime*2.3+position.z*1.7+position.y),.35*sin(uTime*3.1+position.x*2.+position.z),cos(uTime*1.9+position.x*1.3+position.y*2.))*aQ.w*.16;', frag: 'if(vQ.z>.1)q+=(vn(vP.xz*2.6+vP.y*2.1)-.5)*vQ.z*1.3;else q+=(vn(vP.xz*.9+vP.y*.7)-.5)*.10;q*=mix(.72,1.,smoothstep(-1.,1.2,vP.y));' })); }
   own_(o) { this.own.push(o); return o; }
@@ -82,7 +83,7 @@ export class Stadium {
       if(uMoj>.01&&uTipo<.5&&L<.5){vec3 v=normalize(w-cameraPosition);float F=pow(1.-abs(v.y),2.);vec3 rf=pano(normalize(vec3(v.x+(vn(p*3.+uTime)-.5)*.06,-v.y,v.z)));o=mix(o,mix(o*.72,rf*.8,.35+.35*F),ch);vec2 k=floor(p*1.35);float h=hs(k+floor(uTime*1.7+hs(k)*7.)*.13),t=fract(uTime*1.7+hs(k)*7.);vec2 u=fract(p*1.35)-.5-(vec2(h,hs(k+h))-.5)*.4;float d=length(u);if(h<uMoj*.55&&abs(d-t*.34)<.035*(1.-t))o=mix(o,vec3(.92,.98,1.),.65);}
       vec3 g=uGlow.xyz-w;float gd=length(g),gk=uGlow.w*1.3/(1.+gd*gd*.5);o=mix(o,mix(c,uGlowC,.65),min(.7,gk));
       if(glow<.5){float k=0.;for(int i=0;i<4;i++){vec2 s=vec2(i==0||i==2?-1.:1.,i<2?-1.:1.);k+=1.-smoothstep(3.,11.,length((p-s*vec2(3.2,7.))*vec2(1.,.75)));}o*=mix(1.,.80+.15*min(2.,k),uNoc*uFoc);o=noche(o,w);if(uMoj>.01&&uTipo<.5&&uNoc>.1){vec2 z=p-vec2(p.x>0.?6.:-6.,-13.);float s=exp(-abs(z.x)*1.5)*step(.5,vn(vec2(p.x*7.,p.y*2.2-uTime*.6)))*smoothstep(-14.,4.,p.y)*ch;o=mix(o,vec3(1.,.95,.78),s*.8*uNoc*uFoc);}}
-      gl_FragColor=vec4(min(o,vec3(1.)),0.);}` })); this.floorM = this.add(new THREE.PlaneGeometry(HX * 2, HZ * 2, 1, 1).rotateX(-PI / 2), m); this.floorM.renderOrder = -5;
+      gl_FragColor=vec4(min(o,vec3(1.)),0.);}` })); this.floorM = this.add(new THREE.PlaneGeometry(HX * 2, HZ * 2, 1, 1).rotateX(-PI / 2), m); this.floorM.renderOrder = 1.1; this.floorM.material.depthFunc = THREE.LessDepth;
   }
   /** Lago, lava o espejo de estrellas alrededor de la plataforma; se funde con la pintura a lo lejos */
   water() {
@@ -92,7 +93,7 @@ export class Stadium {
       : `float dq=clamp(18./D,.18,1.);float n1=vn(p*vec2(.55,1.7)*dq+vec2(uTime*.35,0.)),n2=vn(p*vec2(1.2,3.4)*dq-vec2(uTime*.5,0.));o=mix(a,b,smoothstep(.35,.75,fb(p*.05+uTime*.01)+.25*n1-.1));vec3 rf=normalize(vec3(v.x+(n1-.5)*.16,abs(v.y)+(n2-.5)*.14+.02,v.z));float F=pow(1.-abs(v.y),${T.water === 3 ? '1.6' : '2.6'});o=mix(o,pano(rf),clamp(F*1.05,.10,.90));
       vec2 sh=normalize(uSun.xz);float al=dot(normalize(v.xz),sh);if(al>.955&&n1*n2>.36-(al-.955)*4.)o=d;vec2 e=vec2(floor(p.x*.9),floor(p.y*3.));float z=hs(e+floor(uTime*.8+hs(e)*9.));if(z>.988&&D<70.)o=${T.water === 3 ? 'd' : 'vec3(1.)'};
       float fo=r+.35*sin(p.x*1.7+uTime*1.3)*vn(p*.8+uTime*.2);if(fo<.34)o=${T.water === 3 ? 'd' : 'vec3(.97,1.,.97)'};else if(fo<1.1&&n2>.55)o=c1;`}
-      ${lava ? 'o=mix(o,noche(o,w),.55);' : 'o=noche(o,w);'}gl_FragColor=vec4(min(o,vec3(1.)),0.);}` })); this.wat = this.add(new THREE.PlaneGeometry(260, 260).rotateX(-PI / 2), m, 0, T.wy, 0); this.wat.renderOrder = -6;
+      ${lava ? 'o=mix(o,noche(o,w),.55);' : 'o=noche(o,w);'}gl_FragColor=vec4(min(o,vec3(1.)),0.);}` })); this.wat = this.add(new THREE.PlaneGeometry(260, 260).rotateX(-PI / 2), m, 0, T.wy, 0); this.wat.renderOrder = 1.2; this.wat.material.depthFunc = THREE.LessDepth;
   }
   net() {
     const T = this.T, N = 40, P = COURT.POST, pos = [], uv = [], idx = [], b = new Build(), pt = []; for (let i = 0; i <= N; i++) { const x = -P + i / N * P * 2, h = netHeight(x); pos.push(x, h - .03, 0, x, .02, 0); uv.push(x, h, x, 0); if (i < N) { const a = i * 2; idx.push(a, a + 1, a + 2, a + 2, a + 1, a + 3); } pt.push([x, h - .02, 0]); }
