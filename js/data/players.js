@@ -71,6 +71,8 @@ export const PLAYERS = [
   // La cuadrilla
   ...FICHAS.map((f) => P(...f)),
 ];
+/** Quién juega con la izquierda: la mitad de la plantilla, repartida por grupos */
+const ZURDOS = new Set('yoru tintero tenaza garza sira naftalina melisa baobab lia pluma kagura gemelos brasa drako trufo bigotes butacon nono moku nova mirela umbra finada pipa boreas nix anku zahra candado rumi vinilo'.split(' ')); for (const p of PLAYERS) p.hand = ZURDOS.has(p.id) ? 'L' : 'R';
 export const GROUPS = Object.fromEntries(Object.entries(ELEMENTS).map(([k, v]) => [k, v.name]));
 /** Jefes gigantes: no se pueden elegir. Asoman por el fondo de la pista y golpean con zarpas, alas o puños */
 const J = (...a) => Object.assign(P(...a), { gig: 1 });

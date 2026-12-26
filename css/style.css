@@ -490,3 +490,9 @@ body.two #sel{display:none}
 @media(max-width:560px){#load.cg{--u:1.3334px}}@media(max-height:480px){#load.cg{--u:1px}#load .lg,.ilogo .lg{width:min(70vw,104vh)}}@media(min-width:1700px) and (min-height:940px){#load.cg{--u:3px;--d:min(56vw,1300px)}}
 @media(prefers-reduced-motion:reduce){.cx{visibility:hidden}}
 .quieto,.quieto *{animation:none!important}
+/* Tira del mundo: las diez zonas en orden y dónde estás */
+#tira{position:absolute;left:50%;top:18px;transform:translateX(-50%);display:flex;gap:5px;align-items:center;background:#14122a;padding:7px 9px;pointer-events:none}#zt~#tira{top:78px}#tira i{width:12px;height:8px;background:var(--c)}#tira i.nv{opacity:.35}#tira i.on{height:16px;width:16px;box-shadow:0 0 0 3px #14122a,0 0 0 5px #fff0cf}
+@media(max-width:560px){#zt~#tira,#tira{top:auto;bottom:calc(14px + var(--sb))}}@media(max-height:480px){#zt~#tira,#tira{top:auto;bottom:calc(8px + var(--sb))}}
+@media(min-width:901px) and (min-height:481px){.plano .wz{height:32%}}
+@media(max-height:780px) and (min-width:901px){.arc9 .mode b{font-size:26px;line-height:.86}.arc9 .mode span{font-size:12px;line-height:1.35}}
+@media(max-height:480px){.arc9 .mode .pz{display:none}.arc9 .mode b{font-size:20px;line-height:.86}}

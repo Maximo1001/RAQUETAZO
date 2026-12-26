@@ -7,7 +7,8 @@ import { Avatar } from './avatar.js';
 import { K as KF } from './fx.js';
 import { emblem } from './data/emblemas.js';
 import { playerById, PLAYERS } from './data/players.js';
-import { gentesDe, sitios } from './puertas.js';
+import { gentesDe, sitios, elige } from './puertas.js';
+import { poda, FRONTERA, frontera } from './sendas.js';
 import { VECINOS } from './data/vecinos.js';
 import { PAREJAS, MURMULLOS } from './data/charla.js';
 const PI = Math.PI, C = (c) => new THREE.Color(c), R = Math.random, p0 = 'pelvis';
@@ -15,22 +16,23 @@ export const hoy = () => { const d = new Date(); return d.getFullYear() * 400 + 
 export const mundo = {
   /** Levanta la zona Z: suelo, construcciones, gente de fondo y puntos de interés */
   armar(Z) {
-    this.pos = { x: Z.start[0], z: Z.start[1], vx: 0, vz: 0, face: Z.start[2] || 0, a: 0 }; this.zones = Z.zones; this.HX = Z.lim[0]; this.HZ = Z.lim[1]; const b = this.b = new Build(); this.rn = rng(Z.seed || 7); if (Z.antes) Z.antes(this); Z.build(this, b, this.rn); this.piso(Z); const m = b.mesh(this.wm); m.frustumCulled = false; this.own_(m.geometry); this.g.add(m);
+    this.pos = { x: Z.start[0], z: Z.start[1], vx: 0, vz: 0, face: Z.start[2] || 0, a: 0 }; this.zones = Z.zones; this.HX = Z.lim[0]; this.HZ = Z.lim[1]; const b = this.b = new Build(); this.rn = rng(Z.seed || 7); if (Z.antes) Z.antes(this); Z.build(this, b, this.rn);
     this.sm = this.own_(charMat({ skinned: false, side: THREE.DoubleSide })); this.sg = Z.zones.map((z) => { const o = new THREE.Mesh(emblem(z.ic || z.id), this.sm); o.scale.setScalar(z.k || 1.5); o.position.set(z.ex ?? z.bx, z.y, z.ez ?? z.bz); o.userData.y = z.y; this.g.add(o); return o; });
     if (Z.gente) this.gentio(Z.gente); this.pts.push(...(Z.sits || []).map((s) => ({ k: 'sit', r: 1.6, t: 'Sentarse', s: 'Descansar y mirar', ic: 'duo', ...s }))); (Z.secretos || []).forEach((s, i) => this.pts.push({ k: 'secreto', i, x: s[0], z: s[1], r: 1.5, t: 'Examinar', s: '¿Qué es esto?', ic: 'encargo', txt: s[2], n: s[3] })); const D = hoy(), T = Z.tesoros || []; for (let i = 0; i < Math.min(3, T.length); i++) { const q = T[(D * 7 + i * 5) % T.length]; if (!this.pts.some((k) => k.k === 'tesoro' && k.x === q[0])) this.pts.push({ k: 'tesoro', i: q[0] + ',' + q[1], x: q[0], z: q[1], r: 1.4, t: Z.cava || 'Escarbar', s: 'Algo brilla aquí', ic: 'caza' }); }
+    elige(this); poda(this, b); this.piso(Z); { const m = b.mesh(this.wm); m.frustumCulled = false; this.own_(m.geometry); this.g.add(m); }
     this.evT = 22 + R() * 18;
   },
   dentroZ(x, z) {
-    let X = 0, Y = 0, bd = 1e12; for (const a of this.zo.area) { let u, v; if (a.length === 3) { const dx = x - a[0], dz = z - a[1], l = Math.hypot(dx, dz), k = l > a[2] ? a[2] / l : 1; u = a[0] + dx * k; v = a[1] + dz * k; } else { u = Math.max(a[0], Math.min(a[1], x)); v = Math.max(a[2], Math.min(a[3], z)); } const q = (u - x) ** 2 + (v - z) ** 2; if (q < 1e-9) return [x, z]; if (q < bd) { bd = q; X = u; Y = v; } } return [X, Y];
+    let X = 0, Y = 0, bd = 1e12; for (const a of this.ar ? this.zo.area.concat(this.ar) : this.zo.area) { let u, v; if (a.length === 3) { const dx = x - a[0], dz = z - a[1], l = Math.hypot(dx, dz), k = l > a[2] ? a[2] / l : 1; u = a[0] + dx * k; v = a[1] + dz * k; } else { u = Math.max(a[0], Math.min(a[1], x)); v = Math.max(a[2], Math.min(a[3], z)); } const q = (u - x) ** 2 + (v - z) ** 2; if (q < 1e-9) return [x, z]; if (q < bd) { bd = q; X = u; Y = v; } } return [X, Y];
   },
   /** Suelo entero de la zona en un sombreador: la zona pone el color c y el tono q en cada punto p */
   piso(Z) {
-    const S = this.shd.slice(0, Z.sombras || 48); if (!S.length) S.push([999, 999, 1, 1, 1]); const m = this.fm = this.own_(new THREE.ShaderMaterial({ uniforms: { ...LIT, tP: { value: this.pt }, uB: { value: S.map((b) => new THREE.Vector4(b[0], b[1], b[2], b[5] === undefined ? b[3] : -1 - b[5])) }, uH: { value: S.map((b) => b[4]) }, uHi: { value: new THREE.Vector4(0, 0, 1.5, 0) }, uTap: { value: new THREE.Vector3(0, 0, 9) }, uZ: { value: new THREE.Vector4() } },
+    const S = this.shd.slice(0, Z.sombras || 48); if (!S.length) S.push([999, 999, 1, 1, 1]); const m = this.fm = this.own_(new THREE.ShaderMaterial({ uniforms: { ...LIT, tP: { value: this.pt }, uB: { value: S.map((b) => new THREE.Vector4(b[0], b[1], b[2], b[5] === undefined ? b[3] : -1 - b[5])) }, uH: { value: S.map((b) => b[4]) }, uHi: { value: new THREE.Vector4(0, 0, 1.5, 0) }, uTap: { value: new THREE.Vector3(0, 0, 9) }, uZ: { value: new THREE.Vector4() }, ...frontera(this) },
       vertexShader: 'varying vec3 w;void main(){w=(modelMatrix*vec4(position,1.)).xyz;gl_Position=projectionMatrix*viewMatrix*vec4(w,1.);}',
-      fragmentShader: `uniform vec3 uSun,uCool,uWarm,uTap;uniform vec4 uB[${S.length}],uHi,uZ;uniform float uH[${S.length}],uTime;varying vec3 w;${NOISE}${PANO}${BAY}
+      fragmentShader: `uniform vec3 uSun,uCool,uWarm,uTap;uniform vec4 uB[${S.length}],uHi,uZ;uniform float uH[${S.length}],uTime;varying vec3 w;${FRONTERA.decl}${NOISE}${PANO}${BAY}
       float seg(vec2 p,vec2 a,vec2 b){vec2 d=b-a,q=p-a;return length(q-d*clamp(dot(q,d)/dot(d,d),0.,1.));}
       float caja(vec2 p,vec2 c,vec2 s){vec2 d=abs(p-c)-s;return max(d.x,d.y);}
-      void main(){vec2 p=w.xz;vec3 c=vec3(.5),v=normalize(w-cameraPosition);float q=.62,glow=0.,mojado=0.;${Z.suelo}
+      void main(){${FRONTERA.cod}vec2 p=w.xz;vec3 c=vec3(.5),v=normalize(w-cameraPosition);float q=.62,glow=0.,mojado=0.;${Z.suelo}
       vec3 s=normalize(uSun);float sh=0.;for(int i=0;i<${S.length};i++){vec4 B=uB[i];vec2 d=s.xz/s.y,o=p-B.xy;if(B.w<0.){float t=clamp(-dot(o,d)/dot(d,d),-B.w-1.,uH[i]);if(length(o+d*t)<B.z)sh=1.;continue;}vec2 t1=(-B.zw-o)/d,t2=(B.zw-o)/d;vec2 lo=min(t1,t2),hi=max(t1,t2);float t0=max(max(lo.x,lo.y),0.),tt=min(min(hi.x,hi.y),uH[i]);if(tt>t0)sh=1.;}
       if(uHi.w>.01){float d=length(p-uHi.xy);float k=abs(d-uHi.z*(1.+.05*sin(uTime*4.)));if(k<.09){c=vec3(1.,.88,.5);glow=1.;}else if(d<uHi.z&&fract(d*1.6-uTime*.8)<.16){c=mix(c,vec3(1.,.88,.5),.6);q+=.1;}}
       if(uTap.z<.5){float d=abs(length(p-uTap.xy)-.2-uTap.z*.7);if(d<.06){c=vec3(1.);glow=1.;}}
@@ -40,9 +42,9 @@ export const mundo = {
   /** Gente de fondo, de pie: [x, z, cuántos, radio] */
   gentio(L) { this.seats = []; const r = rng(8); for (const [x, z, n, d] of L) for (let i = 0; i < n; i++) { const a = i / n * 6.28 + r(), k = d * (.6 + r() * .5); this.seats.push([x + Math.sin(a) * k, .06, z + Math.cos(a) * k * .8]); } this.q = 1; const id = this.id; this.id = 'mix'; this.crowd(2.0, 1.09, 16); this.id = id; for (const s of this.seats) this.col.push([s[0], s[2], .34]); this.cu.uEx.value = .05; },
   /** Coloca a los personajes de la zona */
-  enterZona(me, gear) {
-    this.sleep(); const Z = this.zo, mk = (d, o) => { const a = new Avatar(d, o || {}); this.scene.add(a.group); return a; }, st = (x, z, f) => ({ x, z, vx: 0, vz: 0, face: f, now: R() * 9 + 2, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, mood: null, relaxed: true, look: null, freeFace: 0 });
-    this.me = { d: me, a: mk(me, { racket: gear, skin: gear ? gear.skin : 0 }), s: st(this.pos.x, this.pos.z, this.pos.face) };
+  enterZona(me, gear, solo) {
+    this.sleep(); this.despierta = 1; if (!solo && this.mode === 'vecino') this.pos = { x: this.zo.start[0], z: this.zo.start[1], vx: 0, vz: 0, face: this.zo.start[2] || 0, a: 0 }; if (!solo) this.cut = true; const Z = this.zo, mk = (d, o) => { const a = new Avatar(d, o || {}); this.scene.add(a.group); return a; }, st = (x, z, f) => ({ x, z, vx: 0, vz: 0, face: f, now: R() * 9 + 2, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, mood: null, relaxed: true, look: null, freeFace: 0 });
+    this.me = solo ? null : { d: me, a: mk(me, { racket: gear, skin: gear ? gear.skin : 0 }), s: st(this.pos.x, this.pos.z, this.pos.face) };
     this.npc = [...Z.npcs, ...sitios(this, gentesDe(Z, me.id))].filter((q) => q[0] !== me.id).map(([id, x, z, f, o = {}]) => { const d = playerById(id), n = { d, a: mk(d), s: st(x, z, f), f0: f, x, z, x0: x, z0: z, w: o.w || 0, wt: 2 + R() * 6, ruta: o.ruta, rv: o.rv || 2.4, ri: 0, dejar: o.dejar }; this.ponClip(n, o); return n; });
     this.vec = VECINOS.filter((d) => d.zona === Z.id).map((d) => { const a = mk(d); a.racket.visible = false; const n = { d, v: 1, a, s: st(d.x, d.z, d.f), f0: d.f, x: d.x, z: d.z, x0: d.x, z0: d.z, w: d.w || 0, wt: 3, ruta: d.ruta ? Z.ruta : undefined, rv: d.rv || 2.2, ri: 0 }; this.ponClip(n, d); return n; }); this.npc.push(...this.vec); this.ral = []; if (this.pb) { this.ex.forEach((m) => m.removeFromParent()); this.pb = null; }
   },
@@ -97,7 +99,7 @@ export const mundo = {
   // ---------- Charlas entre personajes y bocadillos ----------
   dice(n, txt, t = 2.8) { this.bub = this.bub.filter((b) => b.n !== n); this.bub.push({ n, txt, t }); },
   charlar(dt) {
-    for (const b of this.bub) b.t -= dt; if (this.bub.some((b) => b.t <= 0)) this.bub = this.bub.filter((b) => b.t > 0); if (this.mode === 'title' || this.jg || this.hu) { if (this.bub.length) this.bub = []; this.ch = null; return; } const c = this.ch, P = this.mode === 'sit' ? { x: this.pos.x, z: this.pos.z } : this.pos;
+    for (const b of this.bub) b.t -= dt; if (this.bub.some((b) => b.t <= 0)) this.bub = this.bub.filter((b) => b.t > 0); if (this.mode === 'title' || this.mode === 'vecino' || this.jg || this.hu) { if (this.bub.length) this.bub = []; this.ch = null; return; } const c = this.ch, P = this.mode === 'sit' ? { x: this.pos.x, z: this.pos.z } : this.pos;
     if (c) { c.w -= dt; if (c.w > 0) return; if (c.i >= c.L.length || Math.hypot(c.a.x - P.x, c.a.z - P.z) > 14) { this.ch = null; this.chT = 7 + R() * 7; return; } const n = c.i % 2 ? c.b : c.a, L = c.L[c.i++], T = 1.5 + L.length * .045; this.dice(n, L, T); n.s.mood = R() < .3 ? { k: 'nod', t: n.s.now } : n.s.mood; c.w = T + .15; return; }
     this.chT = (this.chT ?? 5) - dt; if (this.chT > 0) return; this.chT = 6 + R() * 6; const V = this.npc.filter((n) => !n.oc && Math.hypot(n.x - P.x, n.z - P.z) < 11), id = (k) => V.find((n) => n.d.id === k), ok = PAREJAS.filter((q) => id(q[0]) && id(q[1]) && !(this.dch || (this.dch = new Set())).has(q)); if (ok.length && R() < .8) { const q = ok[Math.floor(R() * ok.length)]; this.dch.add(q); this.ch = { a: id(q[0]), b: id(q[1]), L: q[2], i: 0, w: 0 }; return; } if (!V.length) return; const n = V[Math.floor(R() * V.length)], M = [...(MURMULLOS[n.d.id] || []), ...((this.zo && this.zo.murm) || MURMULLOS.plaza)]; this.dice(n, M[Math.floor(R() * M.length)], 3);
   },
