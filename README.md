@@ -1,6 +1,6 @@
 # RAKETAZO
 
-Tenis arcade en pixel art 3D para navegador: 63 personajes, 12 estadios, siete copas por eliminatorias, jefes, modo en primera persona y un mundo de diez zonas unidas por caminos. Hecho con JavaScript y Three.js, sin compilar nada.
+Tenis arcade en pixel art 3D para navegador: 65 personajes, 12 estadios, siete copas por eliminatorias, jefes, modo en primera persona y un mundo de diez zonas unidas por caminos. Hecho con JavaScript y Three.js, sin compilar nada.
 
 ## Modo historia
 

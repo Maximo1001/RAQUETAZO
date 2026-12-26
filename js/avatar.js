@@ -7,9 +7,11 @@ import { dashDe, TONO, MOV } from './dashes.js';
 import { clipFor, PREP, sampleClip, newPose, spinAt } from './golpes.js';
 import { buildCharacter, frame } from './chars.js';
 import { racketGeo, stringMat, racketMat } from './racket.js';
+import { raqSkin } from './data/raqtraje.js';
 import { Strand } from './strand.js';
 import { FR, move, sample, STYLE } from './mocap.js';
-import { anima } from './anima.js';
+import { anima, ANDA } from './anima.js';
+import { GUARDIA } from './firma.js';
 
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 // Índices de la pose (3 floats por punto)
@@ -23,7 +25,7 @@ const k = (t, h, rd, yaw, cr = .06, off = null, lean = 0) => ({ t, h, rd, yaw, c
 const READY = k(0, [.14, 1.05, -.42], [-.18, .72, -.5], 0, .16, 2);
 const SERVE_READY = k(0, [.2, 1.02, -.36], [-.1, .45, -.85], -.75, .05, [.02, 1.06, -.42]);
 
-const _dm = new THREE.Matrix4();
+const _dm = new THREE.Matrix4(), _tg = new Float32Array(12);
 const _m8 = new THREE.Matrix4(), _m9 = new THREE.Matrix4();
 /** Formas de la mano libre: [dedos, índice, pulgar] */
 const MANO = { r: [.42, .30, .35], a: [.06, .02, .0], p: [1.35, 1.35, 1.05], i: [1.30, .02, .95], c: [.72, .62, .55] };
@@ -35,7 +37,7 @@ export class Avatar {
     this.fr = new Float32Array(FR); this.f0 = new Float32Array(FR); this.fs = new Float32Array(FR); this.tp = new Float32Array(POSE_N); this.wL = 0; this.wU = 0; this.cy = 0; this.ck = ''; this.cb = 1; this.sty = STYLE[data.id] || STYLE.brasa; if (opts.cele) { this.sty = [...this.sty]; this.sty[3] = opts.cele; } this.mats = []; this.K = newPose(); this.K2 = newPose(); this.build(); if (data.id === 'gemelos') { this.par = new Avatar({ ...data, id: 'direte' }, { ...opts, racket: { ...(opts.racket || {}), id: opts.racket && opts.racket.id !== 'gemelos' ? opts.racket.id : 'gemelos' } }); this.tu = 0; this.kA = 0; this.lado = -1; } this._v = Array.from({ length: 14 }, () => V()); this._q = new THREE.Quaternion(); this._m = new THREE.Matrix4();
   }
   build() {
-const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket; this.O = c.O; this.group.add(c.group); this.mats = c.mats; const R = this.racket = new THREE.Group(), g = racketGeo(sk ? sk.id : this.d.id, sk ? sk.coat : null), rm = racketMat(); this.mats.push(rm); c.tint.push(rm.uniforms);
+const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket; this.O = c.O; this.group.add(c.group); this.mats = c.mats; const R = this.racket = new THREE.Group(), kid = this.d.id === 'direte' ? 'gemelos' : this.d.id, rq0 = sk ? sk.id : kid, g = racketGeo((rq0 === kid && raqSkin(kid, this.opts.skin || 0)) || rq0, sk ? sk.coat : null), rm = racketMat(); this.mats.push(rm); c.tint.push(rm.uniforms);
     for (const [q, m] of [[g.g, rm], [g.s, stringMat(g.str)], [g.g, c.shade]]) { const e = new THREE.Mesh(q, m); e.frustumCulled = false; if (m === c.shade) e.renderOrder = -1; R.add(e); }
     R.scale.setScalar(RS); this.group.add(R); this.M = { racket: R }; this.cord = new Strand({ n: 3, len: .085, w: .0065, taper: 0, wind: .25, g: 7, r: 0, at: [0, -.168, 0], dir: [0, -1, 0], side: [1, 0, 0], col: g.charm.c2 }, this.group, rm, c.shade); this.charm = new THREE.Mesh(g.cg, rm); this.charm.frustumCulled = false; this.charm.matrixAutoUpdate = false; this.group.add(this.charm); this.group.scale.setScalar(this.S); this._f = Array.from({ length: 8 }, () => new THREE.Matrix4()); this._x = Array.from({ length: 12 }, () => V()); this.gripZ = .075 * ((c.hand || 1)); this._gi = new THREE.Matrix4(); this.sdt = 1 / 60;
   }
@@ -110,7 +112,7 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
     } else if (s.pose === 'serve') { setK(SERVE_READY); if (s.ball) { const bl = toLocal(v[0], s.ball.x, s.ball.y, s.ball.z); tgt.off.set(bl.x, clamp(bl.y + .05, .82, 1.2), bl.z); } rate = 12; }
     else if (m && mt > .25 && (moodPose = this.mood(m.k, mt - .25, tgt, hd))) { rate = 8; lift = moodPose.lift || 0; }
     else {
-      setK(READY); tgt.h.y += Math.sin(this.t * 3.1) * .012;
+      setK(READY); { const g = this.guar || (this.guar = GUARDIA[ANDA[this.d.id]] || GUARDIA.alegre), y = Math.sin(this.t * g.r + 1) * (g.s * .22 + .010); tgt.h.x += g.x * hd; tgt.h.y += g.h + y; tgt.rd.set(g.rd[0] * hd, g.rd[1] + y * 1.4, g.rd[2]); tgt.cr += g.c; if (g.o) { tgt.two = 0; tgt.off.set(g.o[0] * hd, g.o[1] + O.dy - y, g.o[2]); } rate = 9; }
       if (s.prep > 0) { const Q0 = PREP(s.prepSide, this.d), q = { h: Q0.h, rd: Q0.rd, yaw: Q0.y, cr: Q0.c, off: Q0.o }, e = smooth(s.prep); const by = s.expY ? clamp((s.expY / S - 1) * .55, -.45, .45) : 0; tgt.h.lerp(v[1].set(q.h[0] * hd, q.h[1] + by + O.dy, q.h[2]), e); tgt.rd.lerp(v[1].set(q.rd[0] * hd, q.rd[1], q.rd[2]), e); tgt.yaw = lerp(0, q.yaw * hd, e); tgt.hy = lerp(0, Q0.p * hd, e); tgt.b = Q0.b * e; tgt.cr = lerp(.12, q.cr, e); if (q.off !== 2) { tgt.two = 1 - e; tgt.off.set(q.off[0] * hd, q.off[1] + O.dy, q.off[2]); } rate = 14; }
       else if (sp > 3) { const a = Math.sin(this.phase); tgt.h.set((.36 + O.w * .4) * hd, 1.02 + a * .1 + O.dy, -.1 + a * .34 * hd); tgt.rd.set(.35 * hd, .5, .55 - a * .4 * hd); tgt.two = 0; tgt.off.set(-(.3 + O.w * .4) * hd, 1.1 - a * .14 + O.dy, -.16 - a * .4 * hd); }
       else if (s.relaxed) { tgt.h.set((.22 + O.w) * hd, .92 + O.dy, -.12); tgt.rd.set(.3 * hd, -.5, -.8); tgt.two = 0; tgt.off.set(-(.17 + O.w) * hd, .9 + O.dy, -.06); tgt.cr = .03; }
@@ -118,7 +120,7 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
     { const o = this.lu || 0, q = 9 * dt; lun = this.lu = o + clamp(lun - o, -q, q); if (Math.abs(lun) < .002) lun = this.lu = 0; } // la estirada entra y sale sin saltos
     // Transferencia de peso: cargar sobre la pierna de atrás, soltar hacia delante y acabar de puntillas
     let wLoad = 0, wGo = 0; if (0) { const t = s.now - s.swing.tc; wLoad = Math.exp(-(((t + .2) / .11) ** 2)); wGo = smooth(clamp((t + .13) / .17, 0, 1)) * (1 - smooth(clamp((t - .28) / .28, 0, 1))); }
-    const kf = 1 - Math.exp(-rate * dt); c.h.lerp(tgt.h, kf); c.rd.lerp(tgt.rd, kf).normalize(); c.yaw = lerp(c.yaw, tgt.yaw, kf); c.hy = lerp(c.hy || 0, tgt.hy || 0, kf); this.wf = kf0 ? 1 - clamp((sp - 2.6) / 2.4, 0, .85) : damp(this.wf || 0, 0, 9, dt); const wf = this.wf, KP = this.K; c.cr = lerp(c.cr, tgt.cr, kf); c.off.lerp(tgt.off, kf); c.two = lerp(c.two, tgt.two, kf);
+    const kf = 1 - Math.exp(-rate * dt); this.sigueB(c, tgt, rate, dt, s); this.wf = kf0 ? damp(this.wf || 0, 1 - clamp((sp - 2.6) / 2.4, 0, .85), 34, dt) : damp(this.wf || 0, 0, 7.5, dt); const wf = this.wf, KP = this.K; c.two = lerp(c.two, tgt.two, 1 - Math.exp(-Math.min(rate, 40) * dt));
     // ---- Piernas: ciclo ligado a la distancia recorrida
     const run = clamp(sp / 5.5, 0, 1), stride = lerp(.52, 1.05, run); this.phase += sp * dt / stride * Math.PI; if (sp < .3) this.phase = damp(this.phase, Math.round(this.phase / Math.PI) * Math.PI, 8, dt);
     const dl = sp > .05 ? v[4].set((s.vx * ch - s.vz * sh) / sp, 0, (s.vx * sh + s.vz * ch) / sp) : v[4].set(0, 0, 0);
@@ -164,6 +166,14 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
     P[1] = face; P[J.fR * 3 + 2] = s.z;
     { const k = s.mood ? s.mood.k : '', e = this.c.expr, hit = s.swing && Math.abs(s.now - s.swing.tc) < .16; this.bl = (this.bl ?? 2) - dt; if (this.bl < -.13) this.bl = 1.6 + Math.random() * 3.4; e.value = k === 'happy' || k === 'win' || k === 'trophy' ? (k === 'win' ? 3 : 2) : hit ? 3 : this.bl < 0 || (k === 'sad' && this.t % 3 < 1.6) ? 1 : k === 'sad' || (sp > 5.5 && s.pose === 'ready') ? 4 : 0; }
     this.animate(dt, s, sp, dl, lun, lift, slide); this.inercia(dt, s, sp, lx, lz, lift); this.gesto(dt, s, sp); this.acel(dt, s); this.apply(P);
+  }
+  /** Los brazos van con muelle: arrancan, se pasan un poco y asientan. Al empezar un golpe, lo que faltaba se reparte hasta el contacto en vez de saltar */
+  sigueB(c, t, rate, dt, s) {
+    const Q = this.mu || (this.mu = { x: new Float32Array(12), v: new Float32Array(12), o: new Float32Array(12), t: 9 }), X = Q.x, V0 = Q.v, O = Q.o, T = _tg; const rd = c.rd; void rd; T[0] = t.h.x; T[1] = t.h.y; T[2] = t.h.z; const l = t.rd.length() || 1; T[3] = t.rd.x / l; T[4] = t.rd.y / l; T[5] = t.rd.z / l; T[6] = t.off.x; T[7] = t.off.y; T[8] = t.off.z; T[9] = t.yaw; T[10] = t.hy || 0; T[11] = t.cr;
+    if (!Q.on) { Q.on = 1; X.set(T); } const h = Math.max(dt, 1e-4); Q.t += dt;
+    if (rate > 100) { if (Q.sw !== s.swing) { Q.sw = s.swing; Q.t = 0; for (let i = 0; i < 12; i++) O[i] = X[i] - T[i]; } const u = clamp(Q.t / .115, 0, 1), k = 1 - u * u * u * (u * (6 * u - 15) + 10); for (let i = 0; i < 12; i++) { const n = T[i] + O[i] * k; V0[i] = clamp((n - X[i]) / h, -14, 14); X[i] = n; } }
+    else { const w = rate * 1.55; for (let i = 0; i < 12; i++) { const z = i < 3 || (i > 5 && i < 9) ? .82 : .95, k = w * w * h; V0[i] = (V0[i] + (T[i] - X[i]) * k) / (1 + 2 * z * w * h + k * h); X[i] += V0[i] * h; } }
+    c.h.set(X[0], X[1], X[2]); c.rd.set(X[3], X[4], X[5]); if (c.rd.lengthSq() < .01) c.rd.set(0, 1, 0); c.rd.normalize(); c.off.set(X[6], X[7], X[8]); c.yaw = X[9]; c.hy = X[10]; c.cr = X[11];
   }
   /** Mezcla la animación capturada: piernas al moverse, cuerpo entero al correr libre, descansar o celebrar */
   animate(dt, s, sp, dl, lun, lift, slide) {

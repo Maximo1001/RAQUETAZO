@@ -9,6 +9,8 @@ import { GEAR, TIERS, TIER_ORDER } from './trophy.js';
 import { vivid } from './hud.js';
 import { MODS, RETOS } from './data/modes.js';
 import { RACKETS } from './data/rackets.js';
+import { raqSkin } from './data/raqtraje.js';
+import { racketName } from './racket.js';
 import { ico } from './data/emblemas.js';
 import { PERKS, perkIcon, icon, offer } from './data/perks.js';
 import { CUPS, LEN, newCup, nextMatch, playCup, mate } from './cups.js';
@@ -159,7 +161,7 @@ export const extra = {
   /** Las dos skins propias: probar, comprar y cómo se gana */
   skins(id) {
     const K = SKINS[id]; if (!K) return ''; const cur = store.d.skins[id] || 0, v = this.prueba && this.prueba[0] === id ? this.prueba[1] : cur, [t, a, g] = comoSkin(id), gota = (k) => `<i class="gt">${k.r.map((r) => `<u style="background:${RAMPA[r][2]}"></u>`).join('')}</i>`;
-    return `<div class="skn">${[4, 5].map((n) => { const k = K[n - 4], ok = suitOk(id, n); return `<div class="sk ${ok ? '' : 'lk'}" aria-current="${v === n}">${gota(k)}<div><b>${k.n}</b><span>${k.d}</span>${ok || n === 4 ? '' : `<em>${t} ${playerById(id).short}${g > 1 ? ` · ${a} de ${g}` : ''}</em>`}</div>${ok ? `<button class="btn" data-su="${n}" ${cur === n ? 'disabled' : ''}>${cur === n ? 'Puesta' : 'Ponérsela'}</button>` : `<button class="btn" data-pr="${n}">Ver</button>${n === 4 ? `<button class="btn main" data-cs ${store.d.soles < PRECIO_SKIN ? 'disabled' : ''}>${sol(PRECIO_SKIN)}</button>` : ''}`}</div>`; }).join('')}</div>`;
+    return `<div class="skn">${[4, 5].map((n) => { const k = K[n - 4], ok = suitOk(id, n); return `<div class="sk ${ok ? '' : 'lk'}" aria-current="${v === n}">${gota(k)}<div><b>${k.n}</b><span>${k.d}</span>${raqSkin(id, n) ? `<span class="rqn">Con raqueta propia: ${racketName(raqSkin(id, n))}</span>` : ""}${ok || n === 4 ? '' : `<em>${t} ${playerById(id).short}${g > 1 ? ` · ${a} de ${g}` : ''}</em>`}</div>${ok ? `<button class="btn" data-su="${n}" ${cur === n ? 'disabled' : ''}>${cur === n ? 'Puesta' : 'Ponérsela'}</button>` : `<button class="btn" data-pr="${n}">Ver</button>${n === 4 ? `<button class="btn main" data-cs ${store.d.soles < PRECIO_SKIN ? 'disabled' : ''}>${sol(PRECIO_SKIN)}</button>` : ''}`}</div>`; }).join('')}</div>`;
   },
 };
 void SUPERS;

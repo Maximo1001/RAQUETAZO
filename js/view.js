@@ -19,6 +19,7 @@ import { FIRMA } from './data/supers.js';
 import { Clima } from './clima.js';
 import { Escena } from './escenas.js';
 import { charMat } from './px.js';
+import { preparaGente, gentesZona, PUEBLO } from './hist/aldeanos.js';
 import { racketGeo, racketMat, stringMat, tickRackets } from './racket.js';
 import { WALL } from './arcade.js';
 import { Sculpt } from './sculpt.js';
@@ -116,6 +117,7 @@ export class View {
   }
   /** Plaza: se construye una vez; los personajes se cargan al entrar y se sueltan al jugar */
   async openPlaza(me, gear, ids, vigente = () => true) {
+    await preparaGente(gentesZona(''));
     const [A, G] = await Promise.all([loadArena('agua'), image('assets/gente.png'), loadChars([me.id, ...ids, ...VECINOS.filter((n) => !n.zona).map((n) => n.id)])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (!this.pl) this.pl = new Plaza(A, this.q, G); this.pz = this.pl; this.idsP = ids; this.pz.enter(me, gear, ids); this.pzOn = true; this.post.pal('plaza'); this.resize(); return true;
   }
   idsZona(Z, me) { return [...Z.npcs.map((q) => q[0]), ...gentesDe(Z, me), ...VECINOS.filter((n) => n.zona === Z.id).map((n) => n.id)]; }
@@ -127,7 +129,7 @@ export class View {
     const P = this.pz.pos, L = [lado(id, -1), lado(id, 1)]; if (P.x > 0) L.reverse(); { const C = this.zc || new Map(); for (const [q, z] of C) if (q !== id && !L.includes(q)) { C.delete(q); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } if (this.pl && id && !L.includes('')) this.pl.sleep(); }
     for (const a of L) {
       let Z = this.plaza_(a); if (Z && Z.lista) continue; const z = a ? zonaDe(a) : null, ids = a ? this.idsZona(z, me.id) : [...(this.idsP || []), ...VECINOS.filter((n) => !n.zona).map((n) => n.id)]; await espera(250); if (!vale()) return; const A = await loadArena(a ? z.pano : 'agua'); for (const c of ids) { if (!vale()) return; await loadChars([c]).catch(() => 0); await espera(12); }
-      if (!vale()) return; if (!Z) { Z = a ? new Plaza(A, this.q, G, z) : (this.pl = new Plaza(A, this.q, G)); if (a) (this.zc || (this.zc = new Map())).set(a, Z); await espera(60); if (!vale()) return; }
+      if (!vale()) return; await preparaGente(a ? (z.gente && z.gente.length ? gentesZona(a) : []) : gentesZona('')); if (!Z) { Z = a ? new Plaza(A, this.q, G, z) : (this.pl = new Plaza(A, this.q, G)); if (a) (this.zc || (this.zc = new Map())).set(a, Z); await espera(60); if (!vale()) return; }
       if (a) Z.enterZona(me, null, true); else Z.enter(me, null, (this.idsP || []).filter((c) => c !== me.id), true); Z.mode = 'vecino'; Z.cam.l.set(999, 0, 999); await espera(30); if (!vale()) return; try { this.r.setRenderTarget(this.post.rt); const w = this.r.compileAsync(Z.scene, this.cam); this.r.setRenderTarget(null); await Promise.race([w, espera(6000)]); } catch (e) { console.warn(e); } if (vale() && Z.despierta) Z.lista = 1;
     }
   }
@@ -141,6 +143,7 @@ export class View {
   }
   /** Una zona del mundo: las últimas visitadas se quedan en memoria */
   async openZona(Z, me, gear, vigente = () => true) {
+    await preparaGente(Z.hist ? PUEBLO : Z.gente && Z.gente.length ? gentesZona(Z.id) : []);
     const ids = this.idsZona(Z, me.id), [A, G] = await Promise.all([loadArena(Z.pano), image('assets/gente.png'), loadChars([me.id, ...ids])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (this.pl === undefined) this.pl = this.pz || null; { const C = this.zc || (this.zc = new Map()); this.zn = C.get(Z.id) || null; if (this.zn) C.delete(Z.id); else this.zn = new Plaza(A, this.q, G, Z); C.set(Z.id, this.zn); const tope = 3; for (const [k, z] of C) { if (C.size <= tope) break; C.delete(k); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } } this.pz = this.zn; this.pz.enterZona(me, gear); this.pzOn = true; this.post.pal(Z.pal); this.resize(); return true;
   }
   async pzMe(d, gear, vigente) { await loadChars([d.id]); if (this.pzOn && vigente()) this.pz.setMe(d, gear); }

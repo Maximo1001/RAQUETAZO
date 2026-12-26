@@ -1,7 +1,7 @@
 // Efectos elementales en píxeles: partículas opacas con colores planos por edad y tramado, estela y marcas de suelo.
 import * as THREE from 'three';
 import { BAY, NOISE } from './px.js';
-export const K = { humo: 0, fuego: 1, agua: 2, viento: 3, roca: 4, chispa: 5, destello: 6, astro: 7, gota: 8, hoja: 9, anillo: 10, rayo: 11, estallido: 12, corte: 13, burbuja: 14, corazon: 15, nota: 16, cuadro: 17, estrella: 18, copo: 19 };
+export const K = { humo: 0, fuego: 1, agua: 2, viento: 3, roca: 4, chispa: 5, destello: 6, astro: 7, gota: 8, hoja: 9, anillo: 10, rayo: 11, estallido: 12, corte: 13, burbuja: 14, corazon: 15, nota: 16, cuadro: 17, estrella: 18, copo: 19, naipe: 20, moneda: 21, engranaje: 22, pluma: 23, cristal: 24, calavera: 25, luna: 26, herradura: 27 };
 const H = (h) => { const n = parseInt(h.slice(1), 16); return [(n >> 16 & 255) / 255, (n >> 8 & 255) / 255, (n & 255) / 255]; };
 /** Colores de cada elemento: c materia, d polvo, f hoja, r fragmento, l luz */
 export const EL = {
@@ -43,6 +43,14 @@ export class Fx {
       else if(T==17.){vec2 e=abs(q);if(max(e.x,e.y)>.66*(1.-a*.7))discard;C=q.x<-.3||q.y>.3?mix(C,W,.55):q.x>.4||q.y<-.4?C*.65:C;}
       else if(T==18.){float g=abs(fract(atan(q.x,q.y)/1.2566+z.z*.4)-.5)*2.,d=.42+.52*g*g;if(r>d*(1.-a*.4))discard;C=r<d*.5?W:C;al=1.7-a*1.5;}
       else if(T==19.){float g=atan(q.y,q.x)+z.z,k=abs(fract(g/1.0472+.5)-.5)*1.0472*r;float d=min(k-.07,max(abs(r-.55)-.07,k-.24));if(d>0.||r>.95)discard;C=r<.3?W:C;al=1.7-a*1.5;}
+      else if(T==20.){vec2 e=abs(q);if(e.x>.58||e.y>.86)discard;float m=e.x+e.y*.8;C=e.x>.48||e.y>.76?C*.55:m<.26?(z.y>.5?vec3(.90,.18,.28):vec3(.13,.11,.22)):C;al=1.7-a*1.5;}
+      else if(T==21.){float k=max(.12,abs(cos(z.z*9.+z.y*6.)));vec2 p=vec2(q.x/k,q.y);float d=length(p);if(d>.86)discard;C=d>.68?C*.68:abs(p.x)<.14&&abs(p.y)<.42?C*.7:p.x+p.y<-.5?W:C;al=1.7-a*1.5;}
+      else if(T==22.){float g=atan(q.y,q.x)+z.z*2.5,k=step(.0,sin(g*8.));if(r>.68+.22*k||r<.24)discard;C=r<.38?C*.6:q.y-q.x>.35?W:C;al=1.7-a*1.5;}
+      else if(T==23.){float w=.34*(1.-q.y*q.y)*(q.y>-.5?1.:.35);if(abs(q.x)>w)discard;C=abs(q.x)<.05?C*.62:q.x>0.?C:mix(C,W,.5);if(fract(q.y*4.+q.x*2.)<.16&&abs(q.x)>.1)discard;al=1.6-a*1.4;}
+      else if(T==24.){vec2 e=abs(q);if(e.x*1.7+e.y>.95)discard;C=q.x>.08?C*.70:q.x<-.14?W:C;al=1.7-a*1.5;}
+      else if(T==25.){vec2 p=q-vec2(0.,.14);float d=length(p*vec2(1.,1.05));bool j=abs(q.x)<.36&&q.y<-.2&&q.y>-.74;if(d>.70&&!j)discard;C=length(vec2(abs(p.x)-.27,p.y+.06))<.18||(abs(q.x)<.08&&q.y>-.32&&q.y<-.16)||(j&&q.y<-.46&&fract(q.x*5.+.5)<.3)?vec3(.12,.10,.22):p.x+p.y>.3?W:C;al=1.7-a*1.5;}
+      else if(T==26.){if(r>.88||length(q-vec2(.38,.16))<.72)discard;C=q.x<-.55?W:C;al=1.7-a*1.5;}
+      else if(T==27.){float d=abs(length(q-vec2(0.,.12))-.56);if(d>.20||(q.y<-.55)||(q.y<-.1&&abs(q.x)<.34))discard;C=d<.06&&fract(atan(q.y,q.x)*2.2)<.35?C*.4:q.y>.3?W:C;al=1.7-a*1.5;}
       else{float w=abs(q.x)-.46*(1.-q.y*q.y);if(w>0.)discard;C=q.x>0.?C:C*.78;al=1.6-a*1.4;}
       if(al<B)discard;gl_FragColor=vec4(C,4./255.);}` });
     this.o = new THREE.Mesh(g, m); this.o.frustumCulled = false; this.o.renderOrder = 8; this.o.visible = false; scene.add(this.o);

@@ -1,4 +1,5 @@
 // El mundo de fuera de la plaza: montaje de una zona, minijuegos, eventos al azar, charlas y sitios donde sentarse. Se mezcla con la clase Plaza.
+import { Gentio, gentesZona, corro } from './hist/aldeanos.js';
 import * as THREE from 'three';
 import { Build, PANO } from './court.js';
 import { LIT, NOISE, BAY, charMat } from './px.js';
@@ -43,7 +44,7 @@ export const mundo = {
     const L = Z.plano || 260, g = this.add(new THREE.PlaneGeometry(L, L).rotateX(-PI / 2), m); g.position.set(0, 0, Z.planoZ ?? -20); g.renderOrder = -5; g.frustumCulled = false;
   },
   /** Gente de fondo, de pie: [x, z, cuántos, radio] */
-  gentio(L, alto) { this.seats = []; const r = rng(8); for (const [x, z, n, d] of L) for (let i = 0; i < n; i++) { const a = i / n * 6.28 + r(), k = d * (.6 + r() * .5); this.seats.push([x + Math.sin(a) * k, .06, z + Math.cos(a) * k * .8]); } const n0 = this.seats.length; if (alto) this.seats.push(...alto); this.q = 1; const id = this.id, g0 = this.g.children.length; this.id = 'mix'; this.crowd(2.0, 1.09, 16); this.id = id; this.gm = this.g.children.slice(g0); for (const s of this.seats.slice(0, n0)) this.col.push([s[0], s[2], .34]); this.cu.uEx.value = .05; },
+  gentio(L, alto) { const G = [], r = rng(8); for (const [x, z, n, d] of L) corro(G, x, z, n, d, r); if (G.length) this.gz = new Gentio(this, G, [], 9, { tipos: gentesZona(this.zo ? this.zo.id : this.id), cerca: 30, tope: 14, lejos: 70 }); if (alto) { this.seats = alto; this.q = 1; const id = this.id; this.id = 'mix'; this.crowd(2.0, 1.09, 16); this.id = id; this.cu.uEx.value = .05; } },
   /** Coloca a los personajes de la zona */
   enterZona(me, gear, solo) {
     this.sleep(); this.despierta = 1; if (!solo && this.mode === 'vecino') this.pos = { x: this.zo.start[0], z: this.zo.start[1], vx: 0, vz: 0, face: this.zo.start[2] || 0, a: 0 }; if (!solo) this.cut = true; const Z = this.zo, mk = (d, o) => { const a = new Avatar(d, o || {}); this.scene.add(a.group); return a; }, st = (x, z, f) => ({ x, z, vx: 0, vz: 0, face: f, now: R() * 9 + 2, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, mood: null, relaxed: true, look: null, freeFace: 0 });
@@ -56,7 +57,7 @@ export const mundo = {
   rutear(n, dt) { const p = this.pos, g = n.ruta[n.ri], dx = g[0] - n.x, dz = g[1] - n.z, d = Math.hypot(dx, dz), qx = p.x - n.x, qz = p.z - n.z, q = Math.hypot(qx, qz); if (q < 2.4 && !n.prisa) { n.tv = 0; return; } if (d < .4) { n.ri = (n.ri + 1) % n.ruta.length; return; } n.tv = 1; n.v = n.rv; n.ta = Math.atan2(-dx, -dz); n.x = n.s.x = n.x + dx / d * n.rv * dt; n.z = n.s.z = n.z + dz / d * n.rv * dt; },
   // ---------- Cada fotograma ----------
   vivir(dt) {
-    const Z = this.zo, W = this.mode === 'walk'; if (Z && Z.tick) Z.tick(this, dt); if (this.jg) { if (!W) { const J = this.jg; this.jg = null; this.finJuego(); J.cb('fuera', J); } else this['j_' + this.jg.k](dt, this.jg); } this.monedas(dt); if (Z && W && !this.jg && !this.tumba && !Z.hist) this.azar(dt); this.charlar(dt); const M = this.me; if (M && !this.cine && this.mode !== 'sit' && !this.vuelo && M.s.clip) { M.s.clip = null; M.s.alto = this.pos.y || 0; }
+    const Z = this.zo, W = this.mode === 'walk'; if (this.gz) this.gz.tick(dt); if (Z && Z.tick) Z.tick(this, dt); if (this.jg) { if (!W) { const J = this.jg; this.jg = null; this.finJuego(); J.cb('fuera', J); } else this['j_' + this.jg.k](dt, this.jg); } this.monedas(dt); if (Z && W && !this.jg && !this.tumba && !Z.hist) this.azar(dt); this.charlar(dt); const M = this.me; if (M && !this.cine && this.mode !== 'sit' && !this.vuelo && M.s.clip) { M.s.clip = null; M.s.alto = this.pos.y || 0; }
     this.brT = (this.brT || 0) - dt; if (this.brT < 0) { this.brT = .28; for (const q of this.pts) if ((q.k === 'tesoro' || (q.k === 'secreto' && !q.visto) || q.br) && !q.off && Math.hypot(q.x - this.pos.x, q.z - this.pos.z) < 13 && R() < .5) this.F.put(KF.astro, q.x + (R() - .5) * .9, .2 + R() * .7, q.z + (R() - .5) * .9, 0, .5, 0, .16, .8, q.k === 'tesoro' ? [1, .86, .35] : [.6, .95, 1], 0, 0, .2); }
   },
   /** Soles sueltos por el suelo: caen del cielo o salen de un cofre */

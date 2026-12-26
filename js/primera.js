@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import { Sculpt } from './sculpt.js';
 import { charMat } from './px.js';
+import { raqSkin } from './data/raqtraje.js';
 import { racketGeo, racketMat, stringMat } from './racket.js';
 import { CAST } from './data/cast.js';
 import { decal } from './fx.js';
@@ -12,7 +13,7 @@ const REPOSO = [.60, -.46, -1.0, -.42, -.10, -.12], ATRAS = [.86, -.30, -.85, -.
 const mezcla = (a, b, k, o) => { for (let i = 0; i < 6; i++) o[i] = lerp(a[i], b[i], k); return o; };
 export class Primera {
   constructor(view, data, gear) {
-    this.v = view; this.d = data; const G = this.g = new THREE.Group(), R = this.r = new THREE.Group(), q = racketGeo(gear && gear.racket ? gear.racket : gear && gear.id ? gear.id : data.id, gear ? gear.coat : null), rm = this.rm = racketMat(), hm = this.hm = charMat({ skinned: false, side: THREE.DoubleSide });
+    this.v = view; this.d = data; const G = this.g = new THREE.Group(), R = this.r = new THREE.Group(), q = racketGeo(gear && gear.racket ? gear.racket : gear && gear.id ? (gear.id === data.id && raqSkin(data.id, gear.skin || 0)) || gear.id : data.id, gear ? gear.coat : null), rm = this.rm = racketMat(), hm = this.hm = charMat({ skinned: false, side: THREE.DoubleSide });
     for (const [a, m] of [[q.g, rm], [q.s, stringMat(q.str)]]) { const e = new THREE.Mesh(a, m); e.frustumCulled = false; R.add(e); }
     // Mano y manga con los colores del personaje
     const b = new Sculpt(), sk = (CAST[data.id] && CAST[data.id].body && CAST[data.id].body.sk) || '#d8986c', ma = data.racket[0], P = 'pelvis', E = (p, r, c, o = {}) => b.ell(P, p, r, c, { sides: 12, n: 8, ...o }); E([0, -.085, .012], [.046, .055, .040], sk, { k: 1 }); for (let i = 0; i < 4; i++) E([.004, -.050 - i * .026, -.034], [.040, .0145, .018], sk, { k: 1, id: 30 + i }); E([-.036, -.045, -.010], [.016, .034, .018], sk, { k: 1, id: 36, r: [0, 0, .4] }); b.tube(P, [[0, -.12, .03], [.02, -.24, .13], [.05, -.42, .30]], [.036, .046, .060], sk, { k: 1, sides: 12, n: 8 }); b.tube(P, [[.012, -.19, .09], [.055, -.45, .33]], [.062, .086], ma, { sides: 14, n: 6 }); b.lathe(P, [.012, -.19, .09], [[-.016, .066], [.016, .066]], data.racket[1], { r: [-.65, 0, 0], sides: 14 });

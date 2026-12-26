@@ -3,16 +3,17 @@ import * as THREE from 'three';
 import { Sculpt } from './sculpt.js';
 import { BAY, charMat } from './px.js';
 import { RACKETS, COATS, Forge } from './data/rackets.js';
+import { deTraje } from './data/raqtraje.js';
 const CACHE = new Map(), C = new THREE.Color(), P = 'pelvis';
 /** Repinta por luminosidad con una rampa de cinco tonos; conserva la luz propia */
 export function dye(g, ramp, skip) { const c = g.attributes.aC.array, k = g.attributes.aK.array, R = ramp.map((h) => new THREE.Color(h)); for (let i = 0; i < c.length / 3; i++) { if (skip && skip(k[i * 4 + 1], i)) continue; const L = Math.min(.999, (c[i * 3] * .35 + c[i * 3 + 1] * .5 + c[i * 3 + 2] * .15) * 1.04) * 5, q = R[Math.floor(L)]; c[i * 3] = q.r; c[i * 3 + 1] = q.g; c[i * 3 + 2] = q.b; } }
 /** id: personaje, o premio acabado en _ ; coat: baño opcional */
 export function racketGeo(id, coat = null) {
-  if (!RACKETS[id]) id = 'pluma'; const key = id + '|' + (coat || ''); if (CACHE.has(key)) return CACHE.get(key); const [name, S, make, str, charm] = RACKETS[id], b = new Sculpt(), f = new Forge(b, S); make(f); const g = b.geometry(); if (coat && COATS[coat]) dye(g, COATS[coat], (k) => k === 4);
+  if (!RACKETS[id] && id.startsWith('sk:')) RACKETS[id] = deTraje(id) || RACKETS[id.split(':')[1]]; if (!RACKETS[id]) id = 'pluma'; const key = id + '|' + (coat || ''); if (CACHE.has(key)) return CACHE.get(key); const [name, S, make, str, charm] = RACKETS[id], b = new Sculpt(), f = new Forge(b, S); make(f); const g = b.geometry(); if (coat && COATS[coat]) dye(g, COATS[coat], (k) => k === 4);
   const s = new THREE.BufferGeometry(), v = [0, f.cy, 0], ix = [], n = 36; for (let i = 0; i <= n; i++) v.push(...f.pt(i / n * 2 * Math.PI, .99)); for (let i = 1; i <= n; i++) ix.push(0, i, i + 1); s.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); s.setIndex(ix);
   const o = { g, s, name, str, charm, cg: charmGeo(charm) }; CACHE.set(key, o); return o;
 }
-export const racketName = (id) => (RACKETS[id] || RACKETS.pluma)[0];
+export const racketName = (id) => (id.startsWith('sk:') ? deTraje(id) : RACKETS[id] || RACKETS.pluma)[0];
 /** Colgantes: miniaturas al final de un cordón */
 function charmGeo({ k, c, c2 }) {
   const b = new Sculpt(), e = (p, r, col, o = {}) => b.ell(P, p, r, col, { sides: 8, n: 6, ...o }), t = (p, r, col, o = {}) => b.tube(P, p, r, col, { sides: 6, n: 6, ...o }), l = (y, prof, col, o = {}) => b.lathe(P, [0, y, 0], prof, col, { sides: 9, ...o }), pl = (q, col, o = {}) => b.plate(P, q, .012, col, o);

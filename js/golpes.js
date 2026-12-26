@@ -2,6 +2,7 @@
 // Poses de diestro: x>0 = lado de la raqueta, z<0 = hacia la red. h mano, rd dirección de la raqueta, y giro de hombros, p giro de cadera, c flexión,
 // o mano libre (2 = las dos en el mango), L/R pies [x, z, altura, talón], l salto, s giro completo, b espalda, q inclinación lateral.
 import { LEAD } from './shots.js';
+import { firma, prepara } from './firma.js';
 const C = 'C', A = -LEAD, k = (t, h, rd, y, p, c, o, L, R, e = {}) => ({ t, h, rd, y, p, c, o, L, R, l: 0, s: 0, b: 0, q: 0, ...e });
 // Apoyos: lado derecho y lado revés, armado y salida
 const FA = [-.16, -.20], FB = [.34, .30], FS = [-.14, -.52], FT = [.30, .34, .05, .7], FE = [.20, -.06, .04, .5], BA = [.16, -.20], BB = [-.34, .30], BS = [.14, -.52], BT = [-.30, .34, .05, .7], BE = [-.20, -.06, .04, .5], N1 = [-.27, -.02], N2 = [.27, -.02];
@@ -79,7 +80,8 @@ const elige = (T, L, M, k) => { const ls = L.filter((n) => T[n]), u = M[k]; let 
 const BJ = .40;
 const sitio = (T, x, M, k) => { let n = null; const r = Math.random(); if (x.y < BJ && T.baja) n = 'baja'; else if (x.back > 2.1 && T.atras) n = 'atras'; else if (x.side > 3.4 && T.corre) n = 'corre'; else if (x.y > 1.42 && T.alta) n = 'alta'; else if (x.y < BJ + .18 && T.baja && r < .3) n = 'baja'; else if (x.y > 1.28 && T.alta && r < .4) n = 'alta'; if (n === 'baja') { const v = ['baja', 'agachado', 'raso'].filter((q) => T[q] && q !== M.bj); n = M.bj = v[Math.floor(Math.random() * v.length)] || 'baja'; } if (n) { M[k] = n; M.ult = k + ':' + n; return T[n]; } return null; };
 const X0 = { y: 1, side: 0, back: 0, x: .8 };
-export function clipFor(sw, d, chg, x = X0, M = {}) {
+export function clipFor(sw, d, chg, x = X0, M = {}) { const K = elegir(sw, d, chg, x, M); return firma(K, d, sw.kind === 'fh', M.ult || '', chg); }
+function elegir(sw, d, chg, x, M) {
   const a = sw.anim || sw.shot, f = sw.kind === 'fh', i = f ? 0 : 1, R = REP[d.type] || REP.tecnico; if (sw.kind === 'serve') return elige(SRS, R.srv, M, 'saque'); if (sw.sup && a !== 'smash') { M.ult = 'super'; return SUP[sw.sup][i]; }
   if (a === 'smash') { if (sw.big) { M.ult = 'remate:grande'; return SMV.grande; } if (x.back > 1.6) { M.ult = 'remate:atras'; return SMV.atras; } return elige(SMV, ['base', 'tijera', 'gancho'], M, 'remate'); }
   if (a === 'volley') { if (Math.abs(x.x) < .42 && x.y > .7 && x.y < 1.5) { M.ult = 'volea:cuerpo'; return VOL[i].cuerpo; } return sitio(VOL[i], x, M, 'volea') || elige(VOL[i], d.type === 'red' ? ['punch', 'paso', 'base'] : ['base', 'punch', 'paso'], M, 'volea' + i); }
@@ -90,7 +92,7 @@ export function clipFor(sw, d, chg, x = X0, M = {}) {
 }
 for (const [T, K, f] of [[DRV.top, FH.lazo, 1], [DRV.flat, DRV.flat.limpia, 1], [REV[2], BH2, 0], [REV[1], BH1, 0], [COR[1], FC, 1], [COR[0], BC, 0], [VOL[0], FV, 1], [VOL[1], BV, 0]]) { T.agachado = agachado(K, f); T.raso = raso(K, f); }
 export const VARIAS = { derecha: DRV, reves: REV, cortado: COR, volea: VOL, remate: SMV, saque: SRS, dejada: DEJ, globo: GLO };
-export const PREP = (side, d) => (side > 0 ? FP : BP);
+export const PREP = (side, d) => prepara(side > 0 ? FP : BP, d, side > 0);
 export const LAND = [FA, FB, BA, BB];
 const lp = (a, b, f) => a + (b - a) * f;
 /** Curva suave entre poses, sin pasarse de las vecinas */

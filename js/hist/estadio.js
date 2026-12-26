@@ -38,8 +38,8 @@ export const estadio = {
     const n0 = F.length; void n0; for (let i = 0; i < 9; i++) for (let x = -15; x <= 15; x += .92) { if ((i > 1 && i < 8 && Math.abs(x) < 5) || r() < .1) continue; pon(x, 1.4 + i * .62, -56.4 - i * .95, 0); } for (let i = 0; i < 7; i++) for (let x = -23; x <= 23; x += .92) { if (r() < .1) continue; pon(x, 5.4 + i * .62, -14.2 + i * 1.0, PI); }
     // Vida de pasillo
     const G0 = []; const par = (x, z, n = 2, ac = 5) => { const a0 = r() * 6; for (let i = 0; i < n; i++) { const a = a0 + i / n * 2 * PI; G0.push([x + Math.sin(a) * .6, z + Math.cos(a) * .6, a + PI, i % 2 ? 0 : ac]); } }; par(-6.6, 11.4, 3); par(7.2, 9.6, 2); par(-7.4, 5.0, 2); par(-9, -1.2, 2); par(9.6, -2.8, 2); par(-24.4, -1.2, 2); par(23.6, -2.8, 2); for (const [x, z, a] of [[-22.6, 7.2, 1.5], [-21.6, 5.4, -1.5], [-16.4, 7.4, 1.6], [-14.8, 7.4, -1.6], [-24, 9.8, 2.6]]) G0.push([x, z, a, 5]); G0.push([-15.4, 2.6, PI * .5, 2, 2]);
-    S.g3 = new Gentio(S, G0, [{ f: (u) => [-28 + u * 56, -1.3], largo: 56, n: 5, an: .5, v: 1.2, abierta: 1 }, { f: (u) => [-28 + u * 56, -2.8], largo: 56, n: 5, an: .4, v: 1.3, abierta: 1 }, ...[1, -1].map((s) => ({ f: (u) => [s * 28.2, -19 - u * 34], largo: 34, n: 3, an: .8, v: 1, abierta: 1 }))], 31, { tipos: [0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 4, 4] });
-    S.g4 = new Gentio(S, F.filter((q) => Math.abs(q[0]) > 15.5 && q[1] < -19), [], 13, { lejos: 15, libre: 1, tipos: [0, 1, 3, 5, 6, 7, 8, 9, 10, 11, 1, 5] });
+    S.g3 = new Gentio(S, G0, [{ f: (u) => [-28 + u * 56, -1.3], largo: 56, n: 5, an: .5, v: 1.2, abierta: 1 }, { f: (u) => [-28 + u * 56, -2.8], largo: 56, n: 5, an: .4, v: 1.3, abierta: 1 }, ...[1, -1].map((s) => ({ f: (u) => [s * 28.2, -19 - u * 34], largo: 34, n: 3, an: .8, v: 1, abierta: 1 }))], 31, { tipos: [0, 1, 2, 3, 4, 5, 6, 7, 9, 11, 4, 4, 12, 13, 14, 15] });
+    S.g4 = new Gentio(S, F.filter((q) => Math.abs(q[0]) > 15.5 && q[1] < -19), [], 13, { lejos: 15, libre: 1, tope: 8, cerca: 10, tipos: [0, 1, 2, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 1, 5] });
   },
   build(S, b, r) {
     S.hum = []; S.fue = []; S.luz = []; this.pueblo(S);

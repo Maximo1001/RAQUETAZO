@@ -10,11 +10,11 @@ import { ROSTRO } from './data/rostros.js';
 import { paintFace } from './rostro.js';
 import { COATS } from './data/rackets.js';
 import { dye } from './racket.js';
-import { SKINS, viste } from './data/skins.js';
+import { SKINS, viste, prueba } from './data/skins.js';
 export { frame };
 const MODEL = new Map();
 /** Esculpe el personaje una sola vez y lo guarda */
-export function model(id, sk = 0) { const key = sk ? id + '#' + sk : id; let m = MODEL.get(key); if (!m) { const L = CAST[id], E = LOOK[id] || {}, R = ROSTRO[id], b = new Sculpt({ ...L.body, ...E.body, ...(R ? { cara: R.h } : {}) }); (E.make || L.make)(b, L); if (E.add) E.add(b); if (sk) viste(b, SKINS[id === 'direte' ? 'gemelos' : id][sk - 4]); m = { g: b.geometry(), O: b.O, rest: b.rest, strands: b.strands, stance: E.stance || {}, face: R ? paintFace({ iris: (E.face || {}).iris || L.face.iris, iris2: (E.face || {}).iris2, brow: L.face.brow, white: L.face.white, skin: b.p.sk, ...R.f }) : drawFace({ ...L.face, ...E.face }) }; MODEL.set(key, m); } return m; }
+export function model(id, sk = 0) { const key = sk ? id + '#' + sk : id; let m = MODEL.get(key); if (!m) { const L = CAST[id], E = LOOK[id] || {}, R = ROSTRO[id], b = new Sculpt({ ...L.body, ...E.body, ...(R ? { cara: R.h } : {}) }); const kid = id === 'direte' ? 'gemelos' : id, pz = sk ? prueba(b, kid, sk - 4) : null; (E.make || L.make)(b, L); if (E.add) E.add(b); if (sk) viste(b, SKINS[kid][sk - 4], kid, sk - 4, pz, !!R); m = { g: b.geometry(), O: b.O, rest: b.rest, strands: b.strands, stance: E.stance || {}, face: R ? paintFace({ iris: (E.face || {}).iris || L.face.iris, iris2: (E.face || {}).iris2, brow: L.face.brow, white: L.face.white, skin: b.p.sk, ...R.f }) : drawFace({ ...L.face, ...E.face }) }; MODEL.set(key, m); } return m; }
 export async function loadChars(ids) { await loadMoves(); for (const id of new Set(ids)) { model(id); if (id === 'gemelos') model('direte'); } }
 export const charReady = (id) => MODEL.has(id);
 /** Trajes: 1 giro de color, 2 noche, 3 oro. La piel, el pelo y lo que brilla no cambian */

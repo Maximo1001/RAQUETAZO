@@ -6,6 +6,8 @@ const PI = Math.PI;
 /** Rampas de cinco tonos, de oscuro a claro */
 import { SKINS_C } from './fichas.js';
 import { TRAJES_H } from '../hist/fichas.js';
+import { PERCHA } from './percha.js';
+import { apunta, desviste, cose } from './trajes.js';
 export const RAMPA = {
   tinta: ['#0f0d20', '#1f1c3a', '#3a3660', '#6a6490', '#b8b0d8'], hueso: ['#4a3a40', '#8a7468', '#c8b496', '#ecdcbc', '#fff8e6'], sangre: ['#2a0c18', '#6a1424', '#b81f34', '#e8503c', '#ffdccc'], lava: ['#2a1018', '#7a1f1c', '#d8481c', '#ff9a2a', '#ffe88a'], oro: ['#4a2814', '#96601e', '#dca02c', '#ffd45a', '#fff4c0'], plata: ['#2c3048', '#5a6284', '#98a4c4', '#d0daec', '#ffffff'],
   mar: ['#0c2038', '#14486a', '#1c80a0', '#48c0cc', '#b8f4ec'], hielo: ['#1c3458', '#3c6c98', '#74b0d8', '#b4e0f4', '#f4feff'], menta: ['#0f3434', '#1c6e62', '#38b492', '#8ce8bc', '#e6fff0'], bosque: ['#14281c', '#28522c', '#4c8a3c', '#90c458', '#e0f49a'], lima: ['#1c2c0c', '#4a7412', '#8cc41c', '#ccf03c', '#f8ffb0'], rosa: ['#481838', '#96305e', '#e0588e', '#ff9ac0', '#ffe6f0'],
@@ -115,8 +117,12 @@ export function repinta(D, n0, rs, cintas) {
   for (let i = 0; i < n0; i++) if (!no(i)) { const q = pinta(c[i * 3], c[i * 3 + 1], c[i * 3 + 2]); c[i * 3] = q.r; c[i * 3 + 1] = q.g; c[i * 3 + 2] = q.b; }
   const hx = (h) => { TC.set(h); return '#' + pinta(TC.r, TC.g, TC.b).getHexString(); }; for (const s of cintas) if (s.bone !== 'head' && s.k !== 1 && s.k !== 3 && s.k !== 4) { s.col = hx(s.col); if (s.tip) s.tip = hx(s.tip); if (s.edge) s.edge = hx(s.edge); }
 }
+/** Antes de esculpir: apunta las piezas si la skin va a cambiar de ropa */
+export const prueba = (b, id, i) => (PERCHA[id] && PERCHA[id][i] ? apunta(b) : null);
 /** Añade las prendas a un modelo recién esculpido */
-export function viste(b, sk) { const n0 = b.d.p.length / 3, c0 = b.strands.map((s) => Object.assign(s, { ...s })); repinta(b.d, n0, sk.r, c0); const m = mide(b), [A, B, C] = sk.r.map((k) => RAMPA[k]); for (const x of sk.x) PRENDA[x](b, A[2], B[3], C[3], m); }
+export function viste(b, sk, id, i, P, hum) {
+  if (P) { const cu = /borrego|sauce|melisa/.test(id), L = PERCHA[id][i].split(' '), cuerpo = L.includes('!'), n = L[0].replace('*', ''), hats = hum || L[0].endsWith('*'), [A, B, C] = sk.r.map((k) => RAMPA[k]); desviste(b, P, hum, cuerpo, cu); if (!hum) repinta(b.d, b.d.p.length / 3, sk.r, []); const m = mide(b); cose(b, n, [A, B, C], m, hats, cuerpo); for (const x of L.slice(1)) if (PRENDA[x]) PRENDA[x](b, A[2], B[3], C[3], m); return; }
+  const n0 = b.d.p.length / 3, c0 = b.strands.map((s) => Object.assign(s, { ...s })); repinta(b.d, n0, sk.r, c0); const m = mide(b), [A, B, C] = sk.r.map((k) => RAMPA[k]); for (const x of sk.x) PRENDA[x](b, A[2], B[3], C[3], m); }
 { Object.defineProperty(SKINS, 'maximo', { value: TRAJES_H, enumerable: false }); }
 export const COMO = { copa: ['Gana una copa con', (d, id) => (d.titles || []).filter((t) => t.me === id).length, 1], gana: ['Gana 12 partidos con', (d, id) => (d.vic || {})[id] || 0, 12], amigo: ['Llega a 4 corazones de amistad con', (d, id) => (((d.mundo || {}).am || {})[id] || 0), 22], maestria: ['Llega a maestría 4 con', (d, id) => (d.mast || {})[id] || 0, 1000] };
 export const PRECIO_SKIN = 350;
