@@ -34,6 +34,17 @@ Lo que pasó: Kairós ganó, no pidió nada y se encerró en el anillo como cerr
 4. **Eliminatorias.** Octavos, cuartos y semifinal. Sellos de Glaciar y Penumbra. Con el sexto, al anillo empieza a dolerle a su dueño. El castillo se abre.
 5. **La final.** Dos caminos.
 
+## Maximo y Rumi
+
+Ella está enamorada desde el primer choque. Él tarda, y lo suyo avanza con la historia:
+
+- Capítulo uno: beso en la mejilla tras la primera victoria, la mano en el túnel y la noche frente al castillo. Al final él mismo dice que es su novio.
+- Capítulo dos: la cena, el día en que ella lo olvida todo menos a él y el primer beso, a las tres y diez, junto a la fuente de las Diosas.
+- Capítulo tres: él intenta decir «te quiero» y le sale «te oigo». Lo consigue en el embarcadero. Rumi conoce a la Yaya y recibe su propio cazo.
+- Ocho citas opcionales, marcadas con un corazón: cinco en la ciudad, una en la Umbría y dos en Andaluna. El Diario lleva la cuenta.
+
+Lirén, aprendiza de la seda, también se enamora de Maximo. No es un triángulo: él se lo dice con claridad, ella lo entiende y acaba siendo amiga de los dos.
+
 ## Finales
 
 - **El ganador.** Maximo gana la final y pide los tres deseos. Se cumplen. Algo se queda sin decir.
@@ -46,6 +57,8 @@ Lo que pasó: Kairós ganó, no pidió nada y se encerró en el anillo como cerr
 - Cinco atributos: potencia, control, velocidad, saque y aguante. Suben con puntos y con el equipo.
 - La historia tiene moneda propia, las coronas. No se mezcla con los soles.
 - Secretos repartidos por la ciudad: ocho lunas de tiza, cinco carteles y tres campeones olvidados. En la Umbría: siete piedras escritas por Véspero de niño, ocho cofres, cinco capturas en el lago y una isla a la que solo se llega remando.
+- En los barrios de fuera de Altacorona: siete gatos, cinco cartas, cuatro pistas en casa del Barón, tres pigmentos, ocho cofres y un campo de entrenamiento. Repartir las cartas abre los atajos por los tejados.
+- En Andaluna: cinco cabritas, cinco placas del camino, cinco cofres y el manantial viejo. Desde el capítulo tres se puede volver por el oeste de la Umbría.
 
 ## Dónde está cada cosa
 
@@ -53,6 +66,10 @@ Lo que pasó: Kairós ganó, no pidió nada y se encerró en el anillo como cerr
 |---|---|
 | `js/hist/guion.js` | Pasos, misiones, tienda, secretos y lo que dice cada vecino |
 | `js/hist/cap1.js`, `cap2.js`, `cap3.js` | Escenas de cada capítulo |
+| `js/hist/amor.js` | Lo de Maximo y Rumi, las citas, Lirén, Tizne y Aldaba |
+| `js/hist/extra.js` | Colecciones, misiones y atajos de la ciudad y de Andaluna |
+| `js/hist/arrabal.js`, `andaluna.js` | Los barrios de fuera de la muralla vieja y el valle de Andaluna |
+| `js/hist/reparto.js` | Lirén, Aldaba, Tizne y Tola: modelo, rostro y gestos |
 | `js/hist/atrezo.js` | Objetos y trucos de escena |
 | `js/hist/cine.js` | Cámara, actores, bocadillos y rótulos |
 | `js/hist/actua.js` | Gestos de actuación |

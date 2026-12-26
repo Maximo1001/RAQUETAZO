@@ -1,6 +1,6 @@
 // Qué traje lleva cada skin: 'traje prenda prenda'. Un * fuerza también el gorro del traje en quien no es humano. ! = cuerpo entero, el traje va por encima.
 export const PERCHA = {
-  maximo: [null, null, null, 'abrigo bufanda', 'steam'],
+  maximo: [null, null, null, 'abrigo bufanda', 'steam', 'jersey', null],
   marlo: ['esmoquin copa', 'exo antenas'], coral: ['cyber estrellas', 'gala corona'], bram: ['pirata pirata', 'espectro aureola'], nilo: ['chef chef', 'realeza corona'], sira: ['heroe', 'toga alas'], garza: ['esmoquin', 'hanfu alas'], tao: ['pijama dormir', 'mago aureola'], pluma: ['circo mariposa', 'aviador'], cefiro: ['steam', 'abrigo murcielago'],
   borrego: ['jersey', 'hoplita'], lia: ['pop estrellas', 'heroe antifaz'], sopo: ['luchador antifaz', 'monje aureola'], brasa: ['mono', 'exo'], fosforo: ['repartidor', 'espectro aureola'], drako: ['oficina gafas', 'hanfu medallon'], ceniza: ['bruja bruja', 'gala'], kagura: ['kimono mariposa', 'ninja cuernos'], hollin: ['militar', 'exo'],
   gravo: ['toga !', 'cristal !'], sauce: ['abrigo', 'hanfu mariposa'], astado: ['navidad', 'druida aureola'], itzel: ['callejero', 'azteca'], nono: ['playa* flotador', 'mono cristales'], rita: ['vaquero', 'forajido'], cometa: ['playa mochila', 'heroe jetpack'], mirela: ['cyber', 'realeza corona'], umbra: ['playa gafas', 'espectro murcielago'],

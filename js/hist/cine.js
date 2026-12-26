@@ -50,7 +50,7 @@ export class Cine {
   gira(id, b) { const a = this.q(id); a.tf = typeof b === 'number' ? b : this.hacia(a, b); if (this.salto) a.s.face = a.tf; }
   /** Mira con la cabeza, sin girarse. null: al frente */
   mira(id, b) { this.q(id).mi = b === undefined ? null : b; }
-  g(id, n, hold = 2.5) { const a = this.q(id); if (this.salto) return; a.cola = null; if (n && n.includes('>')) { const L = n.split('>'); n = L.shift(); a.cola = { L, hold }; } if (n === 'sentado' || n === 'llora') { a.s.clip = n === 'llora' ? 'sit-ground-crying' : 'sit-ground-idle'; a.s.clipV = 1; a.s.alto = 0; a.baja = .75 * a.a.S; return; } a.s.clip = null; a.baja = n === 'rodilla' ? .24 : ['agacha', 'cae'].includes(n) ? .42 : 0; a.a.act = n ? { n, hold } : null; }
+  g(id, n, hold = 2.5) { const a = this.q(id); if (this.salto) return; a.cola = null; if (n && n.includes('>')) { const L = n.split('>'); n = L.shift(); a.cola = { L, hold }; } if (n === 'sentado' || n === 'llora') { a.s.clip = n === 'llora' ? 'sit-ground-crying' : 'sit-ground-idle'; a.s.clipV = 1; a.s.alto = 0; a.baja = (n === 'llora' ? .75 : id === 'maximo' ? .88 : 1.02) * a.a.S; return; } a.s.clip = null; a.baja = n === 'rodilla' ? .24 : ['agacha', 'cae'].includes(n) ? .42 : 0; a.a.act = n ? { n, hold } : null; }
   cara(id, v) { this.q(id).ex = v; }
   va(id, x, z, v = 1.7, mira) { const a = this.q(id); if (this.salto) { a.s.x = x; a.s.z = z; if (mira !== undefined) this.gira(id, mira); return Promise.resolve(); } a.a.act = null; a.s.clip = null; a.baja = 0; return new Promise((r) => { a.va = { x, z, v, r, mira }; }); }
   // ---------- Fotograma ----------

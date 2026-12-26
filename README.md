@@ -4,7 +4,7 @@ Tenis arcade en pixel art 3D para navegador: 73 personajes, 12 estadios, siete c
 
 ## Modo historia
 
-«El Anillo de las Tres Diosas». Jugables el prólogo y los capítulos uno, dos y tres: el pueblo nómada de Andaluna, la ciudad redonda de Altacorona, el Coliseo por dentro, el mapa abierto de la Umbría (bosque, lago, campamento orco, forja, mercadillo goblin y aldea de elfas oscuras), las ocho jornadas de la liga, misiones, secretos y cinco sellos. El guion completo, con destripes, está en `docs/historia.md`.
+«El Anillo de las Tres Diosas». Jugables el prólogo y los capítulos uno, dos y tres: el valle nómada de Andaluna, la ciudad redonda de Altacorona con sus cinco barrios de fuera, el Coliseo por dentro, el mapa abierto de la Umbría (bosque, lago, campamento orco, forja, mercadillo goblin y aldea de elfas oscuras), las ocho jornadas de la liga, la historia de Maximo y Rumi con sus ocho citas, misiones, secretos y cinco sellos. El guion completo, con destripes, está en `docs/historia.md`.
 
 ## Jugar en local
 
