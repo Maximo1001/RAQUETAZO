@@ -6,8 +6,9 @@
 <meta name="claude:search" content="Videojuego de tenis arcade en pixel art 3D para navegador. Sesenta y tres personajes inventados de ocho grupos: agua, aire, fuego, tierra, eclipse, escarcha, arena y la Farándula, y doce estadios vivos al aire libre: lago de otoño, mar de nubes, caldera, selva y eclipse. Modo Viaje con mapa, copas, retos, Corona, supervivencia y dos jugadores en un teclado. Se juega con teclado o pantalla táctil.">
 <meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Jersey+10&display=swap">
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/jersey10.woff2" crossorigin>
+<link rel="preload" as="font" type="font/woff2" href="assets/fonts/dmmono500.woff2" crossorigin>
+<link rel="preload" as="image" href="assets/carga/logo.png">
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.min.js"}}</script>
 </head>
@@ -19,7 +20,21 @@
 <div id="modal" hidden></div>
 <div id="touch" hidden></div>
 <div id="fade"></div>
-<div id="load"><div class="l0"><i class="lsun"></i><i class="lhill"></i><i class="lcourt"></i><i class="lnet"></i><i class="lb"></i><strong>RAKETAZO</strong><span id="loadtxt">Abriendo las puertas de la plaza…</span></div></div>
-<script type="module" src="js/main.js" onerror="document.getElementById('loadtxt').textContent='No se ha podido cargar el motor 3D. Comprueba la conexión y recarga.'"></script>
+<div id="load" class="cg"><div class="cz"><i class="cf"></i><div class="cs"><i class="cp a"><b></b></i><i class="cp b"><b></b></i><i class="cx"><u></u><b></b></i></div></div><img class="lg" alt="RAKETAZO" src="assets/carga/logo.png" width="416" height="106"><div class="cb"><p><span id="loadtxt">Abriendo las puertas</span><em id="loadn">0 %</em></p><div class="cv"><i></i></div></div></div>
+<script>
+// Pantalla de carga: escenario y pareja al azar, y barra según los archivos que van llegando
+(() => {
+  const L = document.getElementById('load'), T = document.getElementById('loadtxt'), N = document.getElementById('loadn'), B = L.querySelector('.cv i'), r = (a) => a[Math.random() * a.length | 0], u = (n) => `assets/carga/${n}.webp`;
+  const P = ['pluma', 'yoru', 'currito', 'kagura', 'coral', 'brasa', 'garza', 'nalani', 'rumi'], a = r(P), b = r(P.filter((x) => x !== a)), I = [u('f_' + r(['agua', 'desierto', 'hielo', 'neon'])), u('p_' + a), u('p_' + b)];
+  Promise.all(I.map((s) => { const g = new Image(); g.src = s; return g.decode(); })).then(() => { ['.cf', '.a b', '.b b'].forEach((q, i) => { L.querySelector(q).style.backgroundImage = `url(${I[i]})`; }); L.classList.add('ok'); }).catch(() => {});
+  const F = [[/\/js\//, 'Tensando los cordajes'], [/arena|zona_/, 'Encendiendo los focos'], [/assets\/(p|ico|face)\//, 'Llamando a los jugadores'], [/gente|crowd/, 'Llenando las gradas'], [/sfx|mo\.json/, 'Afinando el silbato']], TOTAL = 165;
+  let n = 0, k = 0, end = 0, txt = ''; const see = (l) => { for (const e of l) { n++; const f = F.find((q) => q[0].test(e.name)); if (f) txt = f[1]; } };
+  try { new PerformanceObserver((l) => see(l.getEntries())).observe({ type: 'resource', buffered: true }); } catch (e) { /* sin medidor, la barra avanza sola */ n = 60; }
+  const pinta = () => { const g = end ? 1 : Math.min(.95, n / TOTAL); k = end ? 1 : k + (g - k) * .35; B.style.transform = `translateX(${(k - 1) * 100}%)`; N.textContent = Math.round(k * 100) + ' %'; if (txt && !L.dataset.mal) T.textContent = end ? 'A jugar' : txt; };
+  const id = setInterval(pinta, 120);
+  window.CARGA = { fin() { end = 1; pinta(); clearInterval(id); }, mal(t) { clearInterval(id); L.dataset.mal = 1; T.textContent = t; N.textContent = ''; }, get n() { return n; } };
+})();
+</script>
+<script type="module" src="js/main.js" onerror="CARGA.mal('No se ha podido cargar el motor 3D. Comprueba la conexión y recarga.')"></script>
 </body>
 </html>

@@ -6,12 +6,13 @@ import { Controls } from './controls.js';
 import { Game } from './game.js';
 import { store } from './store.js';
 
+/* global CARGA */
 const $ = (i) => document.getElementById(i), S = () => store.d.settings;
 // En pantallas táctiles no hay foco visible ni saltos de desplazamiento al abrir un menú
 if (matchMedia('(pointer:coarse)').matches) { document.documentElement.classList.add('coarse'); const f = HTMLElement.prototype.focus; HTMLElement.prototype.focus = function () { f.call(this, { preventScroll: true }); }; }
 async function boot() {
-  try { await Promise.race([Promise.all([document.fonts.load('400 40px "Jersey 10"'), document.fonts.load('400 14px "DM Mono"')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}); } catch (e) { $('loadtxt').textContent = 'No se han podido cargar los personajes. Recarga la página.'; console.error(e); return; }
-  let view; try { view = new View($('gl'), S); } catch (e) { $('loadtxt').textContent = 'Tu navegador no puede iniciar gráficos 3D (WebGL). Activa la aceleración por hardware o prueba con otro.'; console.error(e); return; }
+  try { await Promise.race([Promise.all([document.fonts.load('400 40px "Jersey 10"'), document.fonts.load('400 14px "DM Mono"')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}); } catch (e) { CARGA.mal('No se han podido cargar los personajes. Recarga la página.'); console.error(e); return; }
+  let view; try { view = new View($('gl'), S); } catch (e) { CARGA.mal('Tu navegador no puede iniciar gráficos 3D (WebGL). Activa la aceleración por hardware o prueba con otro.'); console.error(e); return; }
   const audio = new AudioFX(), ui = new UI(audio), input = new Controls($('gl'), S), input2 = new Controls($('gl'), S, true), game = new Game(view, ui, audio, input); game.input2 = input2; ui.game = game; ui.applySettings();
   const unlock = () => audio.unlock(); addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !input.usedTouch) { input.usedTouch = true; if (game.match && !game.demo) ui.touch(); } unlock(); }, true); addEventListener('keydown', unlock, true);
   input.onPause = () => { if (ui.title) return false; if (ui.hubOn && ui.modal.hidden) return false; if (!ui.modal.hidden && !game.paused) { if (!ui.tut) ui.close(); return true; } return ui.pause(); };
@@ -26,7 +27,7 @@ async function boot() {
     const dt = Math.min(.05, Math.max(.001, (t - last) / 1000)); if (!menu && !game.paused) view.tune(t - last, 1000 / fps); last = t;
     if (ui.room) { const st = $('stage'); let r = null; if (st) { const b = st.getBoundingClientRect(); rect.x = b.left; rect.y = b.top; rect.w = b.width; rect.h = b.height; r = rect; } view.frameRoom(dt, r); } else game.update(dt);
   }
-  ui.inicio(); requestAnimationFrame(loop); const t0 = performance.now(), open = () => { if (game.running || performance.now() - t0 > 20000) $('load').classList.add('off'); else setTimeout(open, 60); }; open();
+  ui.inicio(); requestAnimationFrame(loop); const t0 = performance.now(), open = () => { if (game.running || performance.now() - t0 > 20000) { CARGA.fin(); setTimeout(() => { const L = $('load'); if (!L.classList.contains('cg')) return; L.classList.add('off'); setTimeout(() => { if (L.classList.contains('off')) { L.classList.remove('cg'); L.innerHTML = ''; } }, 600); }, 320); } else setTimeout(open, 60); }; open();
   window.GST = { game, view, ui, audio, input, store };
 }
 boot();

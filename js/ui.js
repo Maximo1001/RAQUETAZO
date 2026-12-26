@@ -40,14 +40,20 @@ export class UI {
     $('#pbtn').onclick = () => { $('#pbtn').blur(); this.pause(); };
   }
   // ---- Infraestructura ----
-  paint(html, room = false) { this.hubOn = false; const PZ = this.game.view.pz; if (PZ && this.game.demo) { if (this.hz) PZ.set('focus', this.hz); } this.el.innerHTML = html; const T = $('.top h1', this.el), hi = this.hz && !/^\s*<section class="(plz|ini)/.test(html); if (T && hi && T.textContent && !$('.emb', T)) T.insertAdjacentHTML('afterbegin', ico(this.hz.ic || this.hz.id)); this.el.scrollTop = 0; this.room = room; if (!room) this.game.view.hidePlayer(); $$('[data-go]', this.el).forEach((b) => { b.onclick = () => this[b.dataset.go](); }); const f = $('[autofocus]', this.el); if (f) f.focus({ preventScroll: true }); }
+  paint(html, room = false) { this.hubOn = false; const PZ = this.game.view.pz; if (PZ && this.game.demo) { if (this.hz) PZ.set('focus', this.hz); } this.el.innerHTML = html; { const e = this.el.firstElementChild, h = $('h1', e), k = e ? e.className + '|' + (h ? h.textContent : '') : ''; if (e && h && k === this.pk) e.classList.add('quieto'); this.pk = k; } const T = $('.top h1', this.el), hi = this.hz && !/^\s*<section class="(plz|ini)/.test(html); if (T && hi && T.textContent && !$('.emb', T)) T.insertAdjacentHTML('afterbegin', ico(this.hz.ic || this.hz.id)); this.el.scrollTop = 0; this.room = room; if (!room) this.game.view.hidePlayer(); $$('[data-go]', this.el).forEach((b) => { b.onclick = () => this[b.dataset.go](); }); const f = $('[autofocus]', this.el); if (f) f.focus({ preventScroll: true }); }
   fade(v) { $('#fade').classList.toggle('on', v); return new Promise((r) => setTimeout(r, 290)); }
-  dialog(html) { this.modal.innerHTML = `<div role="dialog" aria-modal="true">${html}</div>`; this.modal.hidden = false; const f = $('button', this.modal); if (f) f.focus(); return this.modal.firstChild; }
+  dialog(html) { const q = !this.modal.hidden; this.modal.innerHTML = `<div role="dialog" aria-modal="true"${q ? ' class="quieto"' : ''}>${html}</div>`; this.modal.hidden = false; const f = $('button', this.modal); if (f) f.focus(); return this.modal.firstChild; }
   alert(t, p) { this.dialog(`<h2>${t}</h2><p>${p}</p><button class="main">Entendido</button>`).querySelector('button').onclick = () => this.close(); }
   close() { this.modal.hidden = true; this.modal.innerHTML = ''; }
   menuBg() { if (!this.game.demo) { this.hud.open(false); this.game.openHub().catch((e) => { console.error(e); if (!this.game.running) this.game.demo = false; }); } this.audio.music(true); $('#touch').hidden = true; }
   /** Los huecos pequeños usan el icono de la cabeza en vez del retrato entero */
-  iconos() { const fix = (g) => { const m = /assets\/face\/(\w+)\.webp/.exec(g.getAttribute('src') || ''); if (m && g.clientWidth && g.clientWidth <= 124 && !g.closest('#sbig')) { g.src = `assets/ico/${m[1]}.webp`; g.classList.add('fi'); } }; new MutationObserver((L) => { for (const r of L) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.tagName === 'IMG') fix(n); else n.querySelectorAll('img').forEach(fix); } }).observe(document.body, { childList: true, subtree: true }); }
+  iconos() {
+    const C = this.heads = new Map(), pre = (id) => { if (!C.has(id)) { const g = new Image(); g.decoding = 'async'; g.src = `assets/ico/${id}.webp`; C.set(id, g); } };
+    // Se cambia y se decodifica antes de pintar, para que las caras no parpadeen al repintar un menú
+    const fix = (g) => { g.decoding = 'sync'; const m = /assets\/face\/(\w+)\.webp/.exec(g.getAttribute('src') || ''); if (m && g.clientWidth && g.clientWidth <= 124 && !g.closest('#sbig')) { pre(m[1]); g.loading = 'eager'; g.src = `assets/ico/${m[1]}.webp`; g.classList.add('fi'); } };
+    new MutationObserver((L) => { for (const r of L) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.tagName === 'IMG') fix(n); else n.querySelectorAll('img').forEach(fix); } }).observe(document.body, { childList: true, subtree: true });
+    setTimeout(() => PLAYERS.forEach((p) => pre(p.id)), 2500);
+  }
   face(id) { return `<img alt="" loading="lazy" src="${this.img[id]}">`; }
 
   // ---- Partido libre ----
