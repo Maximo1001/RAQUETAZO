@@ -1,6 +1,7 @@
 // Segunda tanda de estadios: pirámides, coloso, bosque de setas y arrecife; y las fachadas de todos.
 import * as THREE from 'three';
 import { rng, mix } from './sculpt.js';
+import { FA as FA_H } from './hist/coliseo.js';
 const PI = Math.PI, p = 'pelvis', two = (f) => { f(1); f(-1); };
 const BRICK = (l, h, k) => `vec2 t=p/vec2(${l},${h});t.x+=mod(floor(t.y),2.)*.5;vec2 f=fract(t);float w=fwidth(t.y);q+=(hs(floor(t))-.5)*${k};if(min(f.x,f.y)<max(.035,w))q-=.20;`;
 export const FLOOR = {
@@ -116,7 +117,7 @@ const FA = {
   hielo: ['#5d3c4a', '#ffffff', '#5684b4', '#d8433c', '#ffd978', 'pico', 8.4], neon: ['#242048', '#ff3ca0', '#382c6c', '#4ce0e8', '#ffd23c', 'antena', 9.4], desierto: ['#d08454', '#f0c890', '#28a0a0', '#d8433c', '#ffd978', 'cupula', 7.6], piramides: ['#b46c68', '#ffc868', '#3c8ca4', '#e8a46c', '#ffc868', 'piramide', 8.4], coloso: ['#b84c40', '#ffc868', '#268080', '#e07c50', '#ffecb0', 'disco', 9], setas: ['#7c5464', '#a0ffd0', '#184c50', '#cc3c84', '#ffec94', 'seta', 7.6], arrecife: ['#5ca0b4', '#ffc8b0', '#306494', '#ff8c84', '#c8f8f0', 'concha', 7.8],
 };
 export function fachada(b) {
-  const Q = FA[this.id]; if (!Q) return; const [PI_, V, C, T, L, F, H] = Q; two((s) => {
+  const Q = FA[this.id] || FA_H[this.id]; if (!Q) return; const [PI_, V, C, T, L, F, H] = Q; two((s) => {
     const X = s * 19.75; for (let i = 0; i < 9; i++) { const z = -17 + i * 4.25; if (Math.abs(z) < 5) continue; b.bx(X, 3.1, z, .7, 7.4, .7, PI_); b.bx(X, 6.95, z, .95, .28, .95, V); if (F === 'antena' || F === 'cristal') b.bx(X - s * .38, 4.6, z, .06, 3.6, .22, L, { k: 4 }); else b.ell(p, [X, 7.3, z], [.24, .3, .24], L, { k: 4, sides: 7, n: 5 }); }
     for (const q of [-1, 1]) for (let i = 0; i < 3; i++) { const z = q * (6.4 + i * 4.25); b.bx(X + s * .15, 5.4, z, .16, 1.5, 3.4, i % 2 ? C : V === '#ffffff' ? '#a8c8d6' : T); b.box(p, [X - s * .02, 5.4, z], [.05, .34, .34], i % 2 ? V : '#fff0cf', { r: [.785, 0, 0] }); b.bx(X, 6.3, z, .3, .26, 4.2, V); }
     for (const e of [-1, 1]) { const x = s * 19.6, z = e * 19.6; b.lathe(p, [x, -1.6, z], [[0, 1.75], [.9, 1.7], [1.0, 1.45], [H, 1.3], [H + .1, 1.7], [H + .7, 1.75], [H + .72, 1.2]], (a, t) => (t > .86 ? V : Math.floor((a + PI) / (2 * PI) * 7.99) % 2 ? PI_ : C), { sides: F === 'cristal' ? 6 : 16 }); const y = H - .9; for (let i = 0; i < 2; i++) { b.box(p, [x - s * 1.36, 2.4 + i * 2.4, z], [.06, .62, .34], L, { k: 4 }); b.box(p, [x, 2.4 + i * 2.4, z - e * 1.36], [.34, .62, .06], L, { k: 4 }); }

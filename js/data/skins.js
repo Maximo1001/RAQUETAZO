@@ -5,6 +5,7 @@ import { both, cape, spaulder, roll, line, on, ring, sash, chain, star, stud, cu
 const PI = Math.PI;
 /** Rampas de cinco tonos, de oscuro a claro */
 import { SKINS_C } from './fichas.js';
+import { TRAJES_H } from '../hist/fichas.js';
 export const RAMPA = {
   tinta: ['#0f0d20', '#1f1c3a', '#3a3660', '#6a6490', '#b8b0d8'], hueso: ['#4a3a40', '#8a7468', '#c8b496', '#ecdcbc', '#fff8e6'], sangre: ['#2a0c18', '#6a1424', '#b81f34', '#e8503c', '#ffdccc'], lava: ['#2a1018', '#7a1f1c', '#d8481c', '#ff9a2a', '#ffe88a'], oro: ['#4a2814', '#96601e', '#dca02c', '#ffd45a', '#fff4c0'], plata: ['#2c3048', '#5a6284', '#98a4c4', '#d0daec', '#ffffff'],
   mar: ['#0c2038', '#14486a', '#1c80a0', '#48c0cc', '#b8f4ec'], hielo: ['#1c3458', '#3c6c98', '#74b0d8', '#b4e0f4', '#f4feff'], menta: ['#0f3434', '#1c6e62', '#38b492', '#8ce8bc', '#e6fff0'], bosque: ['#14281c', '#28522c', '#4c8a3c', '#90c458', '#e0f49a'], lima: ['#1c2c0c', '#4a7412', '#8cc41c', '#ccf03c', '#f8ffb0'], rosa: ['#481838', '#96305e', '#e0588e', '#ff9ac0', '#ffe6f0'],
@@ -116,5 +117,6 @@ export function repinta(D, n0, rs, cintas) {
 }
 /** Añade las prendas a un modelo recién esculpido */
 export function viste(b, sk) { const n0 = b.d.p.length / 3, c0 = b.strands.map((s) => Object.assign(s, { ...s })); repinta(b.d, n0, sk.r, c0); const m = mide(b), [A, B, C] = sk.r.map((k) => RAMPA[k]); for (const x of sk.x) PRENDA[x](b, A[2], B[3], C[3], m); }
+{ Object.defineProperty(SKINS, 'maximo', { value: TRAJES_H, enumerable: false }); }
 export const COMO = { copa: ['Gana una copa con', (d, id) => (d.titles || []).filter((t) => t.me === id).length, 1], gana: ['Gana 12 partidos con', (d, id) => (d.vic || {})[id] || 0, 12], amigo: ['Llega a 4 corazones de amistad con', (d, id) => (((d.mundo || {}).am || {})[id] || 0), 22], maestria: ['Llega a maestría 4 con', (d, id) => (d.mast || {})[id] || 0, 1000] };
 export const PRECIO_SKIN = 350;

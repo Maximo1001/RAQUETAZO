@@ -2,6 +2,10 @@
 
 Tenis arcade en pixel art 3D para navegador: 63 personajes, 12 estadios, siete copas por eliminatorias, jefes, modo en primera persona y un mundo de diez zonas unidas por caminos. Hecho con JavaScript y Three.js, sin compilar nada.
 
+## Modo historia
+
+«El Anillo de las Tres Diosas». Jugables el prólogo y el capítulo uno: Peñalta, la ciudadela de Altacorona, dos jornadas del torneo, misiones y el primer sello. El guion y lo que falta están en `docs/historia.md`.
+
 ## Jugar en local
 
 Los módulos de JavaScript necesitan un servidor; abrir `index.html` con doble clic no funciona.
@@ -27,6 +31,7 @@ En móvil se juega tocando la pantalla.
 
 ## Dónde está cada cosa
 
+- `js/hist/`: modo historia (guion, escenas, zonas, música y ranking)
 - `js/game.js`, `js/match.js`, `js/physics.js`: partido, reglas y pelota
 - `js/arenas*.js`, `js/court.js`: estadios
 - `js/hub.js`: la plaza

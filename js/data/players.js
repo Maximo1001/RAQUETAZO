@@ -1,5 +1,6 @@
 // Los 63 personajes, todos inventados para este juego. Para añadir uno: entrada aquí y su aspecto en data/cast.js.
 import { FICHAS } from './fichas.js';
+import { FICHAS_H, GENTE_H } from '../hist/fichas.js';
 export const STATS = [['fhP', 'Potencia de derecha'], ['fhA', 'Precisión de derecha'], ['bhP', 'Potencia de revés'], ['bhA', 'Precisión de revés'], ['srv', 'Saque'], ['spd', 'Velocidad'], ['acc', 'Aceleración'], ['sta', 'Resistencia'], ['vol', 'Volea'], ['ctl', 'Control'], ['spin', 'Efecto'], ['slc', 'Cortado'], ['def', 'Defensa'], ['net', 'Red']];
 /** Resumen para las fichas */
 export const BARS = [['Fuerza', (s) => (s.fhP + s.bhP) / 2], ['Velocidad', (s) => (s.spd + s.acc) / 2], ['Control', (s) => (s.ctl + s.fhA + s.bhA) / 3], ['Saque', (s) => s.srv], ['Red', (s) => (s.vol + s.net) / 2], ['Defensa', (s) => (s.def + s.sta) / 2]];
@@ -86,7 +87,9 @@ export const GIGANTES = [
   J('desierto', 'duna', 'Duna', 'fuerza', 'R', 2, 215, 'El Titán de Arena', 'Se deshace cada noche y se levanta de peor humor cada mañana.', ['tornado', 'Tormenta Seca'], 'cara', ['#d8a058', '#ffe49c', '#7a3a3a'], 0),
 ];
 export const isGiant = (id) => GIGANTES.some((g) => g.id === id);
-const BY_ID = Object.fromEntries([...PLAYERS, ...GIGANTES].map((p) => [p.id, p]));
+/** Los de la historia: Maximo y Véspero juegan, el resto habla. No salen en listas ni en sorteos */
+export const REPARTO = [...FICHAS_H.map((f) => P(...f)), ...GENTE_H];
+const BY_ID = Object.fromEntries([...PLAYERS, ...GIGANTES, ...REPARTO].map((p) => [p.id, p]));
 /** Personajes de versiones anteriores que aún salgan en el historial */
 const OLD = { ...PLAYERS[0], name: 'Leyenda retirada', short: 'RETIRADO' };
 export const isPlayer = (id) => PLAYERS.some((p) => p.id === id);

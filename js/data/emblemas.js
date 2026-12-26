@@ -1,6 +1,7 @@
 // Emblemas: un objeto por personaje, por modo y por ajuste. Se usan como iconos (atlas assets/ico.png) y como rótulos en 3D en la plaza.
 import { Sculpt } from '../sculpt.js';
 import { EMB_C } from './fichas.js';
+import { EMB_H } from '../hist/fichas.js';
 const PI = Math.PI, P = 'pelvis', both = (f) => { f(1); f(-1); }, M = { k: 2 }, G = '#f2bc48', GD = '#b8742c', S = '#c8d0e4', SD = '#7c86ac', W = '#fff4e0', K = '#2a2444', R = '#d8433c', BR = '#8a5434', BD = '#5a3230';
 const star = (r, k = .45, n = 5) => Array.from({ length: n * 2 }, (_, i) => { const a = i / n * PI, q = i % 2 ? r * k : r; return [Math.sin(a) * q, Math.cos(a) * q]; }), disc = (r, n = 18) => Array.from({ length: n }, (_, i) => [Math.sin(i / n * 2 * PI) * r, Math.cos(i / n * 2 * PI) * r]), F = [PI / 2, 0, 0];
 const racket = (q, x, y, r, c, c2) => { const u = (a, k) => [x + Math.cos(r) * a - Math.sin(r) * k, y + Math.sin(r) * a + Math.cos(r) * k, 0], p = []; for (let i = 0; i <= 20; i++) { const a = i / 20 * 2 * PI; p.push(u(Math.sin(a) * .20, .16 + Math.cos(a) * .25)); } q.t(p, .032, c, { n: 40, cap0: 0, cap1: 0 }); for (let i = -2; i < 3; i++) { q.t([u(i * .068, .16 - .23 * Math.sqrt(1 - (i * .3) ** 2)), u(i * .068, .16 + .23 * Math.sqrt(1 - (i * .3) ** 2))], .008, W, { sides: 4, n: 2 }); q.t([u(-.18 * Math.sqrt(1 - (i * .3) ** 2), .16 + i * .085), u(.18 * Math.sqrt(1 - (i * .3) ** 2), .16 + i * .085)], .008, W, { sides: 4, n: 2 }); } q.t([u(-.10, -.04), u(-.02, -.16), u(0, -.24)], .024, c); q.t([u(.10, -.04), u(.02, -.16), u(0, -.24)], .024, c); q.t([u(0, -.22), u(0, -.50)], .040, c2, { sides: 8, n: 3 }); };
@@ -81,6 +82,7 @@ export const EMB = {
   sol: (q) => { for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI; q.l([Math.sin(a) * .30, Math.cos(a) * .30, .02], [[0, .09], [.16, .004]], '#ff9a3a', { r: [0, 0, -a], sides: 4 }); } q.l([0, 0, 0], [[-.07, .32], [.07, .32]], G, { r: F, sides: 24, ...M }); q.l([0, 0, -.07], [[0, .24], [.015, .24]], '#ffe07c', { r: [-PI / 2, 0, 0], sides: 24 }); q.p(star(.15), .02, G, { at: [0, 0, -.09] }); },
   dado: (q) => { q.x([0, 0, 0], [.27, .27, .27], W, { r: [.5, .6, 0] }); const f = (x, y, z, c = K) => { const a = .5, b = .6, X = x * Math.cos(b) + z * Math.sin(b), Z = -x * Math.sin(b) + z * Math.cos(b); q.e([X, y * Math.cos(a) - Z * Math.sin(a), y * Math.sin(a) + Z * Math.cos(a)], [.045, .045, .045], c); }; for (const s of [-1, 0, 1]) f(s * .13, s * .13, -.27); for (const s of [-1, 1]) for (const t of [-1, 1]) f(s * .12, .27, t * .12, R); f(-.27, 0, 0); f(.27, .1, .1); f(.27, -.1, -.1); }
 };
+Object.assign(EMB, EMB_H);
 export const EMB_ORDER = Object.keys(EMB), ICO_N = 8;
 /** Geometría del emblema, de lado 1 y con la cara hacia −z */
 const GEO = new Map();

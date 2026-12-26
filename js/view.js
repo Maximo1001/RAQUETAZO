@@ -105,7 +105,7 @@ export class View {
     const P2 = hora.pareja || [];
     const [A] = await Promise.all([loadArena(venue.id), loadChars(b.gig ? [a.id] : [a.id, b.id, ...P2.map((p) => p.id)])]); if (!vigente()) return false; this.unload(); const surface = this.surface = venue.id; this.stadium = new Stadium(this.scene, b.gig ? { ...venue, jefe: b.id } : venue, this.q, A, this.r); this.esc = b.gig ? new Escena(this, b.id, venue.id) : null; this.post.pal(venue.id); this.clima = b.gig ? null : new Clima(this, venue.id, hora); this.venue = venue; this.gear = gear || null; this.setBallSkin(gear ? gear.ball : null); this.arcClear();
     this.av = [a, b, ...P2].map((d, i) => { const v = d.gig ? new Gigante(d) : new Avatar(d, i ? { skin: d.id !== a.id && Math.random() < .35 ? 4 + (Math.random() < .5) : 0 } : { racket: gear, skin: gear ? gear.skin : 0, cele: gear && gear.cele ? gear.cele.k : null }); this.scene.add(v.group); return v; }); this.stadium.teams(ELEMENTS[a.el].col, ELEMENTS[b.el].col, [a.short, b.short]); this.ta = 0;
-    this.marks.material.uniforms.c.value.set({ agua: '#2f6f86', aire: '#94443a', fuego: '#ffa132', tierra: '#94503a', cosmos: '#a6e2dc', hielo: '#daf2f4', neon: '#ff64a8', desierto: '#1c5466', piramides: '#20407c', coloso: '#5c1c44', setas: '#34184c', arrecife: '#b88450' }[surface]); this.clearFx(); this.rec.len = 0; this.replay = null; await this.warm(); return vigente();
+    this.marks.material.uniforms.c.value.set({ agua: '#2f6f86', aire: '#94443a', fuego: '#ffa132', tierra: '#94503a', cosmos: '#a6e2dc', hielo: '#daf2f4', neon: '#ff64a8', desierto: '#1c5466', piramides: '#20407c', corona: '#1c2c5c', coloso: '#5c1c44', setas: '#34184c', arrecife: '#b88450' }[surface]); this.clearFx(); this.rec.len = 0; this.replay = null; await this.warm(); return vigente();
   }
   /** Prepara sombreadores y texturas tras la pantalla de carga: así el primer golpe no da tirones */
   async warm() {
@@ -120,6 +120,7 @@ export class View {
   plaza_(id) { return id ? (this.zc && this.zc.get(id)) || null : this.pl || null; }
   /** Levanta las zonas de al lado mientras paseas, por partes, para poder cruzar sin cortes */
   async adelanta(id, me, gear) {
+    if (id && zonaDe(id).hist) return;
     const k = this.adK = (this.adK || 0) + 1, vale = () => k === this.adK && this.pzOn, espera = (t) => new Promise((r) => setTimeout(r, t)), G = await image('assets/gente.png');
     const P = this.pz.pos, L = [lado(id, -1), lado(id, 1)]; if (P.x > 0) L.reverse(); { const C = this.zc || new Map(); for (const [q, z] of C) if (q !== id && !L.includes(q)) { C.delete(q); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } if (this.pl && id && !L.includes('')) this.pl.sleep(); }
     for (const a of L) {

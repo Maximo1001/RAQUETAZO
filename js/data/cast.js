@@ -7,6 +7,7 @@ import { ISLENOS } from './islenos.js';
 import { CUADRILLA } from './cuadrilla.js';
 import { VEC_CAST2 } from './vecinos2.js';
 import { VEC_CAST3 } from './vecinos3.js';
+import { ELENCO } from '../hist/elenco.js';
 const K = '#1c1830', zig = (n, a) => (t) => (Math.abs((t * n) % 1 - .5) * 2 - 1) * a, both = (f) => { f(1, 'R'); f(-1, 'L'); };
 /** Capa de tiras que ondea como una sola pieza */
 const cape = (b, col, o = {}) => { const n = o.n || 5, sp = o.sp ?? b.p.w * 1.5, id = o.id || 121; for (let i = 0; i < n; i++) { const f = n > 1 ? i / (n - 1) * 2 - 1 : 0; b.strand({ bone: o.bone || 'chest', at: [f * sp * .5, (o.y ?? b.O.up - .01) - f * f * .015, (o.z ?? b.p.cz * .95) - f * f * .04], dir: [f * (o.fan ?? .25), -1, .30], side: [1, 0, f * .25], len: (o.len || .85) * (1 - (o.round || 0) * f * f), w: sp / n * (o.wk || 1.0), th: .10, flat: 1, taper: o.taper ?? -.35, n: o.seg || 7, stiff: o.stiff ?? 2.2, g: 7, damp: .9, wind: o.wind ?? .5, r: b.p.hx + .06, col, tip: o.tip, edge: o.edge, tipAt: o.tipAt, id, k: 0 }); } };
@@ -171,4 +172,4 @@ export const CAST = {
       b.head({ jaw: .05, wide: 1.0, nose: .6 }); b.cap(P, { f: 38, s: -10, b: -48, vol: .14 }); b.lock(10, 50, [[.35, .72, -1.08], [.55, .22, -1.02]], .26, P); b.lock(-18, 50, [[-.38, .70, -1.08], [-.72, .15, -.95]], .26, C); b.lock(48, 34, [[1.0, .0, -.65], [.98, -.62, -.5]], .22, P); b.lock(-48, 34, [[-1.0, .0, -.65], [-.98, -.62, -.5]], .22, P); both((s) => { const c = [s * .98, 1.02, .10]; b.ell('head', c.map((v) => v * u), [.34 * u, .34 * u, .30 * u], P, { k: 3, id: 86 }); for (let i = 0; i < 5; i++) { const a = i / 5 * 2 * PI + s * .3; b.tube('head', [c, [c[0] + Math.sin(a) * .40, c[1] + Math.cos(a) * .40, c[2]], [c[0] + Math.sin(a) * .86, c[1] + Math.cos(a) * .86, c[2]]].map((p) => p.map((v) => v * u)), [.26 * u, .22 * u, .01], i % 2 ? C : P, { k: 3, sides: 6, n: 5, flat: .8, id: 85 + i % 2 }); } }); pony(b, P, { el: -20, dir: [0, -.7, .6], len: .30, w: .07, tip: V }); } },
 };
 const mixr = (a, b, t) => a + (b - a) * Math.max(0, t);
-Object.assign(CAST, ESCARCHA, CARAVANA, ISLENOS, CUADRILLA, VEC_CAST, VEC_CAST2, VEC_CAST3);
+Object.assign(CAST, ESCARCHA, CARAVANA, ISLENOS, CUADRILLA, VEC_CAST, VEC_CAST2, VEC_CAST3, ELENCO);

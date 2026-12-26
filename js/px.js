@@ -46,7 +46,7 @@ export function charMat({ skinned = true, face = null, ex = { value: 0 }, side =
     float hs(vec3 p){return fract(sin(dot(p,vec3(12.99,78.23,37.72)))*43758.55);}float wv(vec3 p){vec3 i=floor(p),f=fract(p);f=f*f*(3.-2.*f);return mix(mix(mix(hs(i),hs(i+vec3(1,0,0)),f.x),mix(hs(i+vec3(0,1,0)),hs(i+vec3(1,1,0)),f.x),f.y),mix(mix(hs(i+vec3(0,0,1)),hs(i+vec3(1,0,1)),f.x),mix(hs(i+vec3(0,1,1)),hs(i+vec3(1,1,1)),f.x),f.y),f.z);}
     ${TONOS}
     void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),c=vC;if(!gl_FrontFacing)n=-n;float k=floor(vK.y+.5),id=floor(vK.x+.5);
-    if(vF.x>=0.){float e=floor(uEx+.5);vec4 f=texture2D(tF,vec2((clamp(vF.x,.01,.99)+e)/5.,vF.y));vec3 q=f.rgb/max(f.a,.01);c=mix(c,q,f.a>.42?1.:f.a>.05?f.a:0.);if(f.a>.42)k=5.;}
+    if(vF.x>=0.){float e=floor(uEx+.5);vec4 f=texture2D(tF,vec2((clamp(vF.x,.01,.99)+e)/6.,vF.y));vec3 q=f.rgb/max(f.a,.01);c=mix(c,q,f.a>.42?1.:f.a>.05?f.a:0.);if(f.a>.42)k=5.;}
     if(k==4.){tono(c,vO,vP,gl_FragCoord.xy,id);gl_FragColor=vec4(c,(128.+id)/255.);return;}
     // Arrugas de tela y vetas: tuercen la normal y la sombra sale a pinceladas
     if(k==0.&&vK.w<.05){vec3 p=vO*vec3(1.,.55,1.);float a=wv(p*21.+vK.x*3.1),b=wv(p.zyx*34.+7.3);n=normalize(n+(vec3(a-.5,(b-.5)*.8,a*.6+b*.4-.5))*.44);}

@@ -8,6 +8,7 @@ export const EL = {
   agua: { c: H('#4ab8d8'), d: H('#dff4f0'), f: H('#ee8a38'), r: H('#8a7a96'), l: '#7fe4ee' }, aire: { c: H('#fff0c8'), d: H('#f6e2c0'), f: H('#f39a9a'), r: H('#d9a47c'), l: '#fff0b8' }, fuego: { c: H('#ff8a30'), d: H('#5a4048'), f: H('#ffa132'), r: H('#3c2a3c'), l: '#ffa132' },
   tierra: { c: H('#b4d066'), d: H('#e8b888'), f: H('#94b850'), r: H('#a85a44'), l: '#d8ee72' }, cosmos: { c: H('#b8a0ff'), d: H('#5a56b4'), f: H('#dca0d8'), r: H('#625e92'), l: '#b8c8ff' }, hielo: { c: H('#aeeaff'), d: H('#f4faff'), f: H('#ffffff'), r: H('#80b0d0'), l: '#c8f4ff' },
   neon: { c: H('#ff64a8'), d: H('#8a7ad0'), f: H('#4ce0e8'), r: H('#4ce0e8'), l: '#ff8ac0' }, glam: { c: H('#ff8ad0'), d: H('#c87ad8'), f: H('#ffd23a'), r: H('#8af0ff'), l: '#ffb0dc' }, desierto: { c: H('#f8dca0'), d: H('#f0c888'), f: H('#fff0c8'), r: H('#c87848'), l: '#ffe49c' },
+  corona: { c: H('#ffc83a'), d: H('#e0b098'), f: H('#ff8a5a'), r: H('#a07c84'), l: '#ffe0a0' },
   piramides: { c: H('#ffc868'), d: H('#ecbca0'), f: H('#ff9c5c'), r: H('#b46c68'), l: '#ffdc98' }, coloso: { c: H('#f8b480'), d: H('#ffdc9c'), f: H('#fff0c8'), r: H('#b84c40'), l: '#ffc868' }, setas: { c: H('#a0ffd0'), d: H('#8cb4b8'), f: H('#f470a4'), r: H('#4c6884'), l: '#a0ffd0' }, arrecife: { c: H('#78d0d8'), d: H('#d0ece4'), f: H('#ff8c84'), r: H('#5088ac'), l: '#a0f0f0' },
 };
 const R = Math.random, TAU = 6.2832;
@@ -73,7 +74,7 @@ export class Fx {
   dust(x, z, n, c, k = 1) { this.each(n, (a, b, d) => this.put(K.humo, x + a * .12, .06, z + d * .12, a * 1.5 * k, (.25 + R() * .7) * k, d * 1.5 * k, .13 * k * (.6 + R() * .8), .5 + R() * .5, c, 2.4, -.15, 3.2)); }
   /** Descarga de un elemento: la materia manda. k = fuerza, (dx,dz) = hacia dónde sale */
   blast(el, x, y, z, k = 1, dx = 0, dz = 0) {
-    const E = EL[el]; el = { piramides: 'desierto', coloso: 'desierto', setas: 'cosmos', arrecife: 'agua' }[el] || el; const n = (a) => Math.round(a * Math.min(1.8, .5 + k * .6)), low = y < .4;
+    const E = EL[el]; el = { piramides: 'desierto', corona: 'desierto', coloso: 'desierto', setas: 'cosmos', arrecife: 'agua' }[el] || el; const n = (a) => Math.round(a * Math.min(1.8, .5 + k * .6)), low = y < .4;
     this.flash(x, y + .1, z, E.c, .9 * k + .3, .24); this.put(K.estallido, x, y + .15, z, 0, 0, 0, .55 * k + .15, .20, E.c, .4, 0, 1); this.put(K.anillo, x, y + .15, z, 0, 0, 0, .34 * k, .38, E.c, 2.6, 0, 1, 0, .04); if (k > 1.3) { this.put(K.anillo, x, y + .2, z, 0, 0, 0, .5 * k, .55, [1, 1, 1], 2.8, 0, 1, 0, .12); this.segunda(el, x, y, z, k); }
     if (el === 'agua') { this.each(n(9), (a, b, d) => this.put(K.agua, x, y, z, (a + dx) * 2.6 * k, (Math.abs(b) * (low ? 2.6 : 1.1) + .5) * 1.5 * k, (d + dz) * 2.6 * k, .24 * k * (.7 + R() * .6), .4 + R() * .35, E.c, 1.6, 5, 2.4)); this.each(n(16), (a, b, d) => this.put(K.gota, x, y, z, (a + dx) * 4.2 * k, (Math.abs(b) + .5) * 3.4 * k, (d + dz) * 4.2 * k, .018 + R() * .03, .5 + R() * .45, [.75, .95, 1], 0, 11, .8)); }
     else if (el === 'aire') { this.each(n(14), (a, b, d) => this.put(K.viento, x + a * .2, y + b * .1, z + d * .2, (-d * 1.4 + dx) * 4 * k, (Math.abs(b) * .5 + .2) * 2.4 * k, (a * 1.4 + dz) * 4 * k, .20 * k, .35 + R() * .3, E.c, .3, 0, 3, .55)); this.each(n(5), (a, b, d) => this.put(K.hoja, x, y + .1, z, a * 3 * k, 1.4 + R() * 2, d * 3 * k, .05, 1 + R() * .7, E.f, 0, 2.2, 2)); this.dust(x, z, low ? n(6) : 0, E.d, k); }
@@ -87,7 +88,7 @@ export class Fx {
   }
   /** Segundo tiempo de las descargas grandes: lo que llega un instante después */
   segunda(el, x, y, z, k) {
-    const e = { piramides: 'desierto', coloso: 'desierto', setas: 'cosmos', arrecife: 'agua' }[el] || el, E = EL[el];
+    const e = { piramides: 'desierto', corona: 'desierto', coloso: 'desierto', setas: 'cosmos', arrecife: 'agua' }[el] || el, E = EL[el];
     if (e === 'fuego') { for (let i = 0; i < 12; i++) { const a = R() * TAU, r = R() * .5 * k; this.put(K.fuego, x + Math.cos(a) * r, y, z + Math.sin(a) * r, 0, 3.4 + R() * 3 * k, 0, .32 * k, .5 + R() * .3, E.c, .8, -2, 1.2, 0, .06 + R() * .16); } for (let i = 0; i < 6; i++) this.put(K.humo, x + (R() - .5) * k, y + 1, z + (R() - .5) * k, 0, 2.4, 0, .4 * k, 1.1, E.d, 1.8, -.4, 1.2, 0, .18 + R() * .2); }
     else if (e === 'agua') for (let i = 0; i < 18; i++) { const a = i / 18 * TAU; this.put(K.agua, x + Math.cos(a) * .5 * k, y, z + Math.sin(a) * .5 * k, Math.cos(a) * 1.4 * k, 4.2 + R() * 2.4 * k, Math.sin(a) * 1.4 * k, .22 * k, .6, E.c, 1, 9, .8, 0, .05); if (i % 3 === 0) this.put(K.burbuja, x, y + .2, z, (R() - .5) * 3, 1.5 + R() * 2, (R() - .5) * 3, .08 + R() * .1, 1, E.c, .3, -.5, 1.2, 0, .12); }
     else if (e === 'hielo') for (let i = 0; i < 9; i++) { const a = i / 9 * TAU; this.put(K.astro, x + Math.cos(a) * .9 * k, y + .3 + R() * .8, z + Math.sin(a) * .9 * k, 0, .4, 0, .26 * k, .6, E.c, .2, 0, 1, 0, .06 + i * .015); }

@@ -2,6 +2,8 @@
 import * as THREE from 'three';
 import { Build, THEME } from './court.js';
 import { PAL } from './data/pal.js';
+import { reino } from './hist/reino.js';
+import { FONDO_H } from './hist/fondo.js';
 import { FONDO } from './data/fondos.js';
 import { VIDA } from './arenas.js';
 import { fachadas } from './ciudad.js';
@@ -31,6 +33,12 @@ Object.assign(THEME, {
   zferia: { ...THEME.piramides, sun: [-.36, .80, .48], cool: '#3a2a78', warm: '#ffd8b0', haze: '#8a3a7c' }, zmarina: { ...THEME.agua, sun: [-.30, .88, .36], cool: '#1c4a80', warm: '#d8fff0', haze: '#1a6a98' },
   zplaneta: { ...THEME.fuego, sun: [.40, .74, .50], cool: '#4a1a68', warm: '#ffe0a8', haze: '#d8606a' }, zcastillo: { ...THEME.setas, sun: [.34, .80, .50], cool: '#24305a', warm: '#e8f4c8', haze: '#4a7a78' }
 });
+Object.assign(PAL, {
+  zcumbre: { ...PAL.hielo, ext: [...new Set([...(PAL.hielo.ext || []), ...COM, ...FONDO_H.cumbre, '#ffffff', '#f4f6ff', '#d8d8f0', '#e2443c', '#a3222e', '#c8b4b0', '#8a80a0', '#e8d0b4', '#d8a884', '#5a4a70', '#8a4a48', '#6a3a9a', '#3a2458', '#3a6a6c', '#2f5a60', '#7a4a34', '#553026', '#c89058', '#ffd98a', '#e0ec48'])] },
+  zcorona: { ...PAL.piramides, ext: [...new Set([...COM, ...FONDO_H.corona, '#8e1238', '#6a0e30', '#4a3a8c', '#4c4c8c', '#a83c44', '#f4dcc0', '#f0d4ac', '#e0b494', '#c8a89c', '#e0c4b0', '#a07c84', '#9a88a8', '#b8a4b8', '#7a6888', '#7a4a34', '#553026', '#c89058', '#ffd98a', '#4a2848', '#2a1434', '#5a5478', '#3a8a6a', '#5ab8d0', '#8ae06a', '#7a5068', '#8c5e74', '#4a8a98', '#5aa2b0', '#8a6c80', '#e8f04a'])] }
+});
+PAL.corona = { ...PAL.piramides, in: ['#2c3c78', '#34508c', '#4070ac', '#5a8cc0', '#8ab4d8'], out: ['#6a3c50', '#8a5058', '#b8706c', '#cc8c7c', '#e0b098'], ext: PAL.zcorona.ext };
+Object.assign(THEME, { corona: { ...THEME.piramides, sun: [.46, .62, .52], cool: '#46307c', warm: '#ffd8a8', haze: '#b0607c', water: 4, gr: 'sand', acc: '#ffc83a', air: ['#ffc83a', '#ff8a5a', '#fff4d8'], fall: .3, dust: '#e0b098', tag: ['CORONA', 'CUERVO'] }, zcumbre: { ...THEME.hielo, sun: [-.42, .66, .52], cool: '#5a5ca0', warm: '#ffe8cc', haze: '#d8c0d4' }, zcorona: { ...THEME.piramides, sun: [.46, .70, .50], cool: '#46307c', warm: '#ffdcae', haze: '#b0607c' } });
 /** Palmera que se inclina con el viento */
 const palma = (S, b, x, z, h, r = S.rn, coco = 1) => { const l = (r() - .5) * 2.0, X = x + l, k0 = b.d.p.length / 3; b.tube(p, [[x, -.1, z], [x + l * .3, h * .5, z], [X, h, z]], [.26, .18, .14], (a, t) => (Math.floor(t * 13) % 2 ? '#8a5a48' : '#b87a44'), { sides: 7, n: 12 }); for (let i = 0; i < 9; i++) { const a = i / 9 * 2 * PI + x, L = 2.5 + r() * .5, A = [Math.sin(a), Math.cos(a)]; b.tube(p, [[X, h, z], [X + A[0] * L * .5, h + .7, z + A[1] * L * .5], [X + A[0] * L, h - .85, z + A[1] * L]], [.10, .36, .02], i % 3 === 0 ? '#8cc85a' : i % 3 === 1 ? '#4f9448' : '#3a8a50', { sides: 5, n: 8, flat: .2, side: [A[1], 0, -A[0]] }); } if (coco) for (let i = 0; i < 3; i++) b.ell(p, [X + Math.sin(i * 2.1) * .24, h - .22, z + Math.cos(i * 2.1) * .24], [.17, .19, .17], '#7a4a2c', { sides: 7, n: 5 }); for (let k = k0; k < b.d.p.length / 3; k++) b.d.w[k] = Math.max(0, b.d.p[k * 3 + 1] - 1.6) * .07; S.circ(x, z, .42, 0); S.shd.push([x + l * .4, z, .2, .2, h, 0]); S.shd.push([X, z, 1.7, 1.7, h + .3, h - .5]); };
 const banco = (b, x, z, a, c = '#b87a44', c2 = '#5a3a2a') => { const C = Math.cos(a), N = Math.sin(a); b.box(p, [x, .46, z], [1.05, .06, .28], c, { r: [0, a, 0] }); b.box(p, [x + N * .30, .85, z + C * .30], [1.05, .22, .05], c, { r: [.15, a, 0] }); for (const e of [-.8, .8]) b.box(p, [x + C * e, .22, z - N * e], [.07, .22, .24], c2, { r: [0, a, 0] }); };
@@ -217,5 +225,7 @@ const bosque = {
   tick(S, dt) { if (R() < dt * 9) S.F.put(KF.astro, S.pos.x + (R() - .5) * 26, .5 + R() * 3, S.pos.z + (R() - .5) * 20, (R() - .5) * .5, .3, (R() - .5) * .5, .12, 2.2, R() < .7 ? [.65, 1, .82] : [1, .93, .58], 0, 0, .3); }
 };
 export const ZONAS = [playa, ciudad, piramides, volcan, bosque, ...zonas2({ banco, farol, roca, salida, anilla, volver })];
-export const zonaDe = (id) => ZONAS.find((z) => z.id === id);
+/** Lugares del modo historia: no salen en el mapa del mundo */
+export const REINO = reino({ banco, farol, roca, anilla });
+export const zonaDe = (id) => ZONAS.find((z) => z.id === id) || REINO.find((z) => z.id === id);
 void rng;

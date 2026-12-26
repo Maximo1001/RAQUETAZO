@@ -14,7 +14,7 @@ const NOM = { '': 'La Plaza', playa: 'Playa Kahiko', marina: 'Bajamar', bosque: 
 const EST = { '': ['#e8d0b0', '#ae3344'], playa: ['#a8704c', '#f0cc90'], marina: ['#c8a878', '#ff8c84'], bosque: ['#5a3c34', '#e86aa0'], castillo: ['#6a7088', '#3e4660'], feria: ['#d8433c', '#ffd978'], ciudad: ['#33334a', '#4ce0e8'], planeta: ['#7a3a78', '#5af0c0'], volcan: ['#4a3a48', '#ff5a1e'], piramides: ['#dca670', '#2c4ca0'] };
 const CACHE = {};
 /** Puertas de una zona: a los lados sigue el camino a pie; al sur, los atajos. La posición se decide al construirla */
-export const puertasDe = (id) => CACHE[id] || (CACHE[id] = [[lado(id, -1), -1, 0], [lado(id, 1), 1, 0], ...(ATAJO[id] || []).map((a, i, L) => [a, L.length > 1 ? i - .5 : .35, 1])].map(([a, dx, dz]) => ({ id: 'puerta', ic: 'viaje', a, dx, dz, pie: !dz, t: NOM[a], n: dz ? 'Atajo' : 'Camino a pie', x: 0, z: 0, bx: 0, bz: 0, y: 4.6, k: 1 })));
+export const puertasDe = (id) => ORDEN.indexOf(id || '') < 0 ? [] : CACHE[id] || (CACHE[id] = [[lado(id, -1), -1, 0], [lado(id, 1), 1, 0], ...(ATAJO[id] || []).map((a, i, L) => [a, L.length > 1 ? i - .5 : .35, 1])].map(([a, dx, dz]) => ({ id: 'puerta', ic: 'viaje', a, dx, dz, pie: !dz, t: NOM[a], n: dz ? 'Atajo' : 'Camino a pie', x: 0, z: 0, bx: 0, bz: 0, y: 4.6, k: 1 })));
 const libre = (S, x, z, m) => { const [a, b] = S.block(x, z, .5); return Math.hypot(a - x, b - z) < .06 && !m.some((q) => Math.hypot(q[0] - x, q[1] - z) < q[2]); };
 /** Busca sitio para cada puerta y anota los tramos de camino */
 export function elige(S) {
@@ -46,6 +46,7 @@ export function puertas(S, img) {
 /** Personajes fijos nuevos de cada zona y dos visitas que cambian cada día */
 const FIJOS = { playa: ['tenaza'], marina: ['tenaza'], ciudad: ['rumi', 'vinilo', 'yoru'], feria: ['candado', 'mutis', 'currito'], castillo: ['finada', 'bigotes', 'forte'], bosque: ['trufo', 'melisa', 'baobab'], piramides: ['espina'], planeta: ['polo'], volcan: ['shishi'] };
 export function gentesDe(Z, me) {
+  if (Z.hist) return [];
   const d = new Date(), D = d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(), R = rng(D * 13 + Z.id.length * 97 + Z.id.charCodeAt(1)), hay = new Set([me, ...Z.npcs.map((q) => q[0])]), out = []; for (const id of FIJOS[Z.id] || []) if (!hay.has(id)) { out.push(id); hay.add(id); } const L = PLAYERS.filter((q) => !hay.has(q.id)); for (let i = 0; i < 2 && L.length; i++) out.push(L.splice(Math.floor(R() * L.length), 1)[0].id); return out;
 }
 /** Sitio libre para cada uno, siempre el mismo durante el día */

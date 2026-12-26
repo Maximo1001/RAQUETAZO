@@ -1,8 +1,9 @@
 import { ROSTRO_C } from './cuadrilla.js';
+import { ROSTRO_H } from '../hist/elenco.js';
 // Rostros humanos, uno a uno. h: relieve de la cabeza (ver rostro.js). f: pintura del rostro.
 const D = (x, a, y, r, c) => { x.fillStyle = c; x.beginPath(); x.arc(a, y, r, 0, 7); x.fill(); };
 export const ROSTRO = {
-  ...ROSTRO_C,
+  ...ROSTRO_C, ...ROSTRO_H,
   // Medio escorpión: pómulos altos, ojos rasgados con raya larguísima y media sonrisa de peligro
   nalani: { h: { jaw: .12, chin: .1, chinL: -.01, cheek: 1.0, brow: .15, nw: 1.0, nh: .9, nb: .2, nl: -.01, lip: 1.15, wide: 1.0 }, f: { eye: { h: 15, w: 20, sx: 29 }, ir: 11, lash: 2, ceja: { t: 4.6, tilt: 1, arch: 5, y: -3 }, boca: 'sonrisa', mw: 14, full: 1, lip: '#d8485a', shadow: '#e8883a', nw: 1.0, blush: 'rgba(240,110,80,.30)', marks: (x, L) => { L([[64 + 36, 74], [64 + 40, 78]], 2.4, '#fff6e4'); L([[64 + 42, 71], [64 + 46, 75]], 2.4, '#fff6e4'); L([[64 + 31, 78], [64 + 34, 82]], 2.4, '#fff6e4'); } } },
   zahra: { h: { jaw: .15, chin: .25, chinL: -.01, cheek: 1.3, brow: .3, nw: .95, nh: 1.15, nb: .5, nl: .01, lip: 1.2, wide: .98 }, f: { ojo: 'gato', eye: { h: 12.5, sx: 28 }, ir: 9.6, lash: 2, ceja: { t: 5.5, tilt: 5, arch: 3, y: -1 }, cejaR: { y: -5 }, boca: 'media', mw: 15, full: 1, lip: '#a82c44', shadow: '#c8882c', nw: .95, marks: (x, L) => { for (const s of [-1, 1]) { L([[64 + s * 44, 62], [64 + s * 60, 56]], 4.5, '#1c1830'); L([[64 + s * 36, 78], [64 + s * 48, 88]], 3, '#f2bc48'); } D(x, 64, 38, 4, '#f2bc48'); D(x, 64, 48, 2.6, '#f2bc48'); L([[64, 114], [64, 126]], 4, '#a82c44'); } } },
