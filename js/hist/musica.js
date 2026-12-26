@@ -4,7 +4,7 @@ const N = { c: 0, d: 2, e: 4, f: 5, g: 7, a: 9, b: 11 };
 const lee = (t) => { let p = 0; const o = []; for (const q of t.trim().split(/\s+/)) { const [n, d] = q.split(':'), l = +(d || 1); if (n[0] !== '-') { const m = n.match(/^([a-g])([+_]?)(\d)$/); o.push([p, N[m[1]] + (m[2] === '+' ? 1 : m[2] === '_' ? -1 : 0) + (+m[3] - 4) * 12 - 9, l]); } p += l; } o.l = p; return o; };
 const T = (bpm, paso, v) => ({ s: 60 / bpm / paso, v: v.map(([i, g, t]) => ({ i, g, n: lee(t) })) });
 const TEMAS = {
-  // Peñalta: flauta de pastor sobre arpa, compás de tres
+  // Andaluna: flauta de pastor sobre arpa, compás de tres
   penalta: T(92, 2, [['flauta', .050, 'd5:3 e5 f+5:2 a5:4 g5:2 f+5:3 e5 d5:2 e5:6 b4:3 d5 e5:2 g5:4 f+5:2 e5:3 d5 c+5:2 d5:6'], ['arpa', .040, 'd3 a3 d4 f+4 d4 a3 g3 d4 g4 b4 g4 d4 b3 f+4 b4 d5 b4 f+4 a3 e4 a4 c+5 a4 e4 g3 d4 g4 b4 g4 d4 e3 b3 e4 g4 e4 b3 a3 e4 a4 c+5 a4 e4 d3 a3 d4 f+4 d4 a3'], ['bajo', .075, 'd3:6 g3:6 b2:6 a2:6 g2:6 e3:6 a2:6 d3:6']]),
   // Altacorona: laúd y pandero, modo dórico
   corona: T(116, 2, [['laud', .046, 'd4 - a4 a4 g4 f4 e4 f4 g4:2 e4 c4 d4:4 d4 - a4 a4 c5 b4 a4 g4 a4:3 g4 f4:2 e4:2 f4 - f4 g4 a4:2 c5:2 g4 f4 e4 c4 e4:4 d4 e4 f4 d4 e4 c4 a3 c4 d4:3 d4 d4:4'], ['arpa', .024, 'd3:2 a3:2 d3:2 a3:2 c3:2 g3:2 d3:2 a3:2 d3:2 a3:2 c3:2 g3:2 a3:2 e4:2 a3:2 e4:2 f3:2 c4:2 f3:2 c4:2 c3:2 g3:2 c3:2 g3:2 d3:2 a3:2 c3:2 g3:2 d3:2 a3:2 d3:4'], ['pand', .030, 'c4:2 c4 c4 c4:2 c4:2'], ['bajo', .060, 'd3:8 c3:4 d3:4 d3:4 c3:4 a2:8 f2:8 c3:8 d3:4 c3:4 d3:8']]),
@@ -16,7 +16,7 @@ const TEMAS = {
   tension: T(132, 2, [['bajo', .090, 'd3 d3 - d3 d3 - e_3 d3 d3 d3 - d3 f3 - e_3 c3'], ['pand', .030, 'c4 -:2 c4 -:2 c4 c4'], ['cuerda', .024, 'd4:8 e_4:8 d4:8 c+4:8'], ['clave', .020, 'a5 - a_5 - a5 - f5 - a5 - a_5 - b_5 - a5 -']]),
   // Maximo decide: la melodía del pueblo, en marcha
   epica: T(124, 2, [['metal', .038, 'd4:3 e4 f+4:2 a4:4 g4:2 f+4:2 e4:2 e4:3 f+4 g4:2 b4:4 a4:2 g4:2 f+4:2 b4:3 a4 g4:2 f+4:2 e4:2 d4:2 c+4:2 e4:2 d4:6 a3:2 d4:8'], ['cuerda', .026, 'd4 d4 f+4 d4 a4 d4 f+4 d4 g3 g3 b3 g3 d4 g3 b3 g3 e4 e4 g4 e4 b4 e4 g4 e4 a3 a3 c+4 a3 e4 a3 c+4 a3'], ['bajo', .085, 'd3:2 d3 d3 a2:2 d3:2 g2:2 g2 g2 d3:2 g2:2 e3:2 e3 e3 b2:2 e3:2 a2:2 a2 a2 e3:2 a2:2'], ['caja', .040, 'c4:2 c4 c4 c4:2 c4:2 c4:2 c4 c4 c4 c4 c4 c4']]),
-  // Recuerdo de Olmo
+  // Recuerdo de Kairós
   recuerdo: T(66, 2, [['caja_m', .042, 'f+5:3 e5 d5:4 a4:3 b4 d5:4 e5:3 d5 b4:4 a4:8 f+5:3 e5 d5:4 g5:3 f+5 e5:4 d5:2 c+5:2 b4:2 c+5:2 d5:8'], ['cuerda', .024, 'd4:8 f+4:8 g4:8 e4:8 b3:8 g4:8 e4:8 d4:8'], ['bajo', .055, 'd3:8 b2:8 g2:8 a2:8 b2:8 g2:8 a2:8 d3:8']]),
   // Rumi: ritmo de móvil con purpurina
   rumi: T(128, 2, [['clave', .030, 'g5 - e5 g5 - c6 b5 g5 a5 - f5 a5 - c6 - a5 g5 - e5 g5 - c6 d6 e6 d6:2 b5:2 g5:4'], ['arpa', .024, 'c4 e4 g4 e4 c4 e4 g4 e4 f4 a4 c5 a4 f4 a4 c5 a4 c4 e4 g4 e4 a3 c4 e4 c4 g3 b3 d4 b3 g3 b3 d4 f4'], ['bajo', .075, 'c3 - c3 - g2 - c3 - f2 - f2 - c3 - f2 - c3 - c3 - a2 - a2 - g2 - g2 - g2 - b2 -'], ['pand', .024, 'c4 - c4 c4 - c4 c4 -']])

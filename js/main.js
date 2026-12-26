@@ -23,7 +23,7 @@ async function boot() {
   // Ritmo fijo: 60 (o 30) imágenes por segundo en pista y 30 en los menús, para no calentar el equipo. Sin foco no se dibuja nada
   let last = performance.now(), due = 0, blur = false; const rect = {}; addEventListener('blur', () => { blur = true; }); addEventListener('focus', () => { blur = false; });
   function loop(t) {
-    requestAnimationFrame(loop); if (window.__hold || document.hidden) return; const menu = ui.room || game.demo, fps = menu || game.paused || view.lento ? 30 : S().fps, step = 1000 / (blur && menu ? 5 : fps); if (t < due - 2.5) return; due = Math.max(due + step, t);
+    requestAnimationFrame(loop); if (window.__hold || document.hidden) return; const menu = ui.room || (game.demo && !ui.hist), fps = menu || game.paused || view.lento ? 30 : S().fps, step = 1000 / (blur && menu ? 5 : fps); if (t < due - 2.5) return; due = Math.max(due + step, t);
     const dt = Math.min(.05, Math.max(.001, (t - last) / 1000)); if (!menu && !game.paused) view.tune(t - last, 1000 / fps); last = t;
     if (ui.room) { const st = $('stage'); let r = null; if (st) { const b = st.getBoundingClientRect(); rect.x = b.left; rect.y = b.top; rect.w = b.width; rect.h = b.height; r = rect; } view.frameRoom(dt, r); } else game.update(dt);
   }

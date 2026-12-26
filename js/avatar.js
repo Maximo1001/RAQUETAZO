@@ -24,6 +24,9 @@ const READY = k(0, [.14, 1.05, -.42], [-.18, .72, -.5], 0, .16, 2);
 const SERVE_READY = k(0, [.2, 1.02, -.36], [-.1, .45, -.85], -.75, .05, [.02, 1.06, -.42]);
 
 const _dm = new THREE.Matrix4();
+const _m8 = new THREE.Matrix4(), _m9 = new THREE.Matrix4();
+/** Formas de la mano libre: [dedos, índice, pulgar] */
+const MANO = { r: [.42, .30, .35], a: [.06, .02, .0], p: [1.35, 1.35, 1.05], i: [1.30, .02, .95], c: [.72, .62, .55] };
 export class Avatar {
   constructor(data, opts = {}) {
     this.opts = opts; this.d = data; this.hand = data.hand === 'L' ? -1 : 1; this.group = new THREE.Group(); this.S = data.height / 188 * 1.22;
@@ -234,6 +237,8 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
       _e.set(-pt, Fy - q * .16, 0, 'YXZ'); B['ft' + s].matrix.makeRotationFromEuler(_e).setPosition(A);
     }
     if (this.dm > .02) this.desmonta(B, P);
+    // Dedos: empuñan la raqueta o hablan con la mano abierta
+    { const D = this.ded || (this.ded = { R: [.4, .4, .3], L: [.4, .4, .3] }), h = this.handK || (this.handK = this.c.handK || 1), t = this.t; for (const s of ['R', 'L']) { if (!B['de' + s]) break; const gr = (s === ms && this.racket.visible) || (s !== ms && two > .5), A = this.manoA, w = A && !gr ? (s === ms ? A[0] : A[1]) : null, T = gr ? [1.22, 1.22, .95] : MANO[w] || MANO.r, q = D[s], lf = gr ? 0 : Math.sin(t * 1.7 + (s === 'R' ? 0 : 2)) * .05; for (let i = 0; i < 3; i++) q[i] += (T[i] + (i < 2 ? lf : 0) - q[i]) * .16; const H = B['ha' + s].matrix, R0 = this.c.rest, rel = (n, m, a, y = 0) => { const L = this.dR || (this.dR = {}), key = n + s, o = L[key] || (L[key] = new THREE.Matrix4().copy(R0[m + s]).invert().multiply(R0[n + s])); _m9.makeRotationY(a); if (y) _m9.multiply(_m8.makeRotationX(y)); B[n + s].matrix.copy(B[m + s].matrix).multiply(o).multiply(_m9); }; void H; rel('de', 'ha', q[0]); rel('dd', 'de', q[0] * 1.15); rel('in', 'ha', q[1]); rel('id', 'in', q[1] * 1.15); rel('pu', 'ha', q[2] * .5, (q[2] - .25) * -.9); } void h; }
     const hm = B['ha' + ms].matrix, gp = _1.set(0, 0, this.gripZ).applyMatrix4(hm), pn = _2.setFromMatrixColumn(hm, 0), ax = _3.setFromMatrixColumn(hm, 1); this._m.makeBasis(_4.crossVectors(ax, pn), ax, pn); this.racket.quaternion.setFromRotationMatrix(this._m); this.racket.position.copy(gp);
     for (const n in B) B[n].matrixWorldNeedsUpdate = true;
     { this.group.updateMatrix(); const G = this.group.matrix; this._gi.copy(G).invert(); this.racket.updateMatrix(); const q = this.cord, on = this.racket.visible; q.m.visible = q.k.visible = this.charm.visible = on; if (on) { q.update(this.racket.matrix, G, this._gi, this.sdt); const a = _1.copy(q.pts[2]).applyMatrix4(this._gi), b = _2.copy(q.pts[3]).applyMatrix4(this._gi), up = _3.subVectors(a, b).normalize(), z = _4.setFromMatrixColumn(this.racket.matrix, 2); z.addScaledVector(up, -z.dot(up)); if (z.lengthSq() < .01) z.set(0, 0, 1); z.normalize(); this.charm.matrix.makeBasis(_5.crossVectors(up, z), up, z).scale(_6.setScalar(1.35)).setPosition(b); this.charm.matrixWorldNeedsUpdate = true; } for (const q of this.c.strands) q.s.update(B[q.bone].matrix, G, this._gi, this.sdt); }

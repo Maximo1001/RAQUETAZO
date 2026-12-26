@@ -80,7 +80,7 @@ export function worldMat(opts = {}) {
     #endif
     ${opts.vert || ''}w=modelMatrix*w;vP=w.xyz;vN=mat3(modelMatrix)*nn;gl_Position=projectionMatrix*viewMatrix*w;}`,
     fragmentShader: `uniform vec3 uSun,uCool,uWarm,uGlowC,uHaze;uniform vec4 uGlow;uniform float uTime,uHz;varying vec3 vC,vN,vP;varying vec4 vQ;
-    ${NOISE}${NOCHE}
+    ${NOISE}${NOCHE}${opts.decl || ''}
     void main(){vec3 n=normalize(vN),v=normalize(cameraPosition-vP),c=vC;if(!gl_FrontFacing)n=-n;float dst=length(cameraPosition-vP);
     if(vQ.y>.5){gl_FragColor=vec4(c,vQ.x/255.);return;}
     float L=max(0.,dot(n,uSun)),q=.30+.62*L+.12*max(0.,n.y);
@@ -95,10 +95,10 @@ export const NOISE = `float hs(vec2 p){p=fract(p*vec2(123.34,456.21));p+=dot(p,p
 export class Post {
   constructor(r) {
     this.r = r; this.w = 0; this.flash = 0; this.wipe = 0;
-    this.U = { tC: { value: null }, tP: { value: null }, tQ: { value: null }, uMz: { value: 0 }, uS: { value: new THREE.Vector2(1, 1) }, uFl: { value: 0 }, uFc: { value: new THREE.Color('#fff0cf') }, uSp: { value: 0 }, uTk: { value: 0 }, uTc: { value: new THREE.Color('#fff') }, uTime: { value: 0 }, uInk: { value: new THREE.Color(INKC) }, uOk: { value: 0 }, uO1: { value: new THREE.Vector3(0, 0, 1) }, uO2: { value: new THREE.Vector3(0, 0, 1) }, uOc: { value: new THREE.Color('#0c0a24') }, uIv: { value: 0 }, uIc: { value: new THREE.Color('#ffd23a') } };
-    this.m = new THREE.ShaderMaterial({ uniforms: this.U, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D tC,tP,tQ;uniform float uMz;uniform vec2 uS;uniform float uFl,uSp,uTk,uTime;uniform vec3 uFc,uTc,uInk,uOc,uO1,uO2;uniform float uOk,uIv;uniform vec3 uIc;${BAY}
+    this.U = { tC: { value: null }, tP: { value: null }, tQ: { value: null }, uMz: { value: 0 }, uS: { value: new THREE.Vector2(1, 1) }, uFl: { value: 0 }, uFc: { value: new THREE.Color('#fff0cf') }, uSp: { value: 0 }, uTk: { value: 0 }, uTc: { value: new THREE.Color('#fff') }, uTime: { value: 0 }, uInk: { value: new THREE.Color(INKC) }, uOk: { value: 0 }, uO1: { value: new THREE.Vector3(0, 0, 1) }, uO2: { value: new THREE.Vector3(0, 0, 1) }, uOc: { value: new THREE.Color('#0c0a24') }, uIv: { value: 0 }, uNh: { value: 0 }, uIc: { value: new THREE.Color('#ffd23a') } };
+    this.m = new THREE.ShaderMaterial({ uniforms: this.U, depthTest: false, depthWrite: false, vertexShader: 'void main(){gl_Position=vec4(position.xy,0.,1.);}', fragmentShader: `uniform sampler2D tC,tP,tQ;uniform float uMz;uniform vec2 uS;uniform float uFl,uSp,uTk,uTime;uniform vec3 uFc,uTc,uInk,uOc,uO1,uO2;uniform float uOk,uIv,uNh;uniform vec3 uIc;${BAY}
       vec3 osc(vec3 o,vec2 p,float B){if(uOk<=0.)return o;float d=min(length(p-uO1.xy)/uO1.z,length(p-uO2.xy)/uO2.z);return mix(o,uOc,uOk*smoothstep(.72,1.22,d+(B-.5)*.22));}
-      vec4 T(ivec2 p){return texelFetch(tC,clamp(p,ivec2(0),ivec2(uS)-1),0);}
+      vec4 T(ivec2 p){vec4 c=texelFetch(tC,clamp(p,ivec2(0),ivec2(uS)-1),0);if(uNh>0.){float k=smoothstep(.20,.46,c.r-c.b)*smoothstep(.70,.95,c.r);c.rgb=mix(c.rgb,mix(c.rgb*vec3(.34,.38,.66)+vec3(.010,.012,.05),c.rgb*vec3(1.,.93,.86),k),uNh);}return c;}
       void main(){
       ivec2 p=ivec2(gl_FragCoord.xy);vec2 P=vec2(p);vec4 c=T(p);float id=floor(c.a*255.+.5);
       vec4 a=T(p+ivec2(1,0)),b=T(p-ivec2(1,0)),d=T(p+ivec2(0,1)),e=T(p-ivec2(0,1));vec4 I=floor(vec4(a.a,b.a,d.a,e.a)*255.+.5);

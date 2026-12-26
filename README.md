@@ -4,7 +4,7 @@ Tenis arcade en pixel art 3D para navegador: 63 personajes, 12 estadios, siete c
 
 ## Modo historia
 
-«El Anillo de las Tres Diosas». Jugables el prólogo y el capítulo uno: Peñalta, la ciudadela de Altacorona, dos jornadas del torneo, misiones y el primer sello. El guion y lo que falta están en `docs/historia.md`.
+«El Anillo de las Tres Diosas». Jugables el prólogo y los capítulos uno y dos: el pueblo nómada de Andaluna, la ciudad redonda de Altacorona, el Coliseo por dentro, cinco jornadas del torneo, misiones, secretos y tres sellos. El guion completo, con destripes, está en `docs/historia.md`.
 
 ## Jugar en local
 

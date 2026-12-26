@@ -42,10 +42,12 @@ export class View {
     this.rec = { n: 480, i: 0, len: 0, t: new Float32Array(480), b: new Float32Array(480 * 3), p: new Float32Array(480 * POSE_N * 4) }; this.replay = null; this._p = new Float32Array(POSE_N);
   }
   applyQuality() { const s = this.set(); this.q = Q[s.quality]; this.resize(); }
+  /** La historia se ve más de cerca: píxel más gordo al pasear y más aún en las escenas */
+  pixel(m) { if (this.pxm === m) return; this.pxm = m; this.resize(); }
   /** Un solo tamaño de píxel para toda la imagen, igual en todos los mapas y modos. Solo depende de la pantalla y de la calidad elegida */
   resize() {
     const w = innerWidth, h = innerHeight, dpr = Math.max(1, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr), rows = (matchMedia('(pointer:coarse)').matches ? [420, 640, 900] : [540, 900, 1300])[this.q];
-    const k = Math.max(1, Math.round(Math.min(W, H) / rows)), lw = Math.ceil(W / k), lh = Math.ceil(H / k); this.px = k / dpr; this.r.setPixelRatio(1); this.r.setSize(lw, lh, false); this.canvas.style.width = lw * k / dpr + 'px'; this.canvas.style.height = lh * k / dpr + 'px'; this.cam.aspect = lw / lh; this.cam.updateProjectionMatrix(); this.w = w; this.h = h; this.lh = lh; this.post.size(lw, lh);
+    const co = matchMedia('(pointer:coarse)').matches, fi = this.pxm === 'cine' ? (co ? 270 : 480) : this.pxm === 'paseo' ? (co ? 400 : 640) : 0, k = this.kk || Math.max(1, Math.round(Math.min(W, H) / (fi ? fi * [.8, 1, 1.15][this.q] : rows))), lw = Math.ceil(W / k), lh = Math.ceil(H / k); this.px = k / dpr; this.r.setPixelRatio(1); this.r.setSize(lw, lh, false); this.canvas.style.width = lw * k / dpr + 'px'; this.canvas.style.height = lh * k / dpr + 'px'; this.cam.aspect = lw / lh; this.cam.updateProjectionMatrix(); this.w = w; this.h = h; this.lh = lh; this.post.size(lw, lh);
   }
   /** Fotograma de impacto a dos tintas: un parpadeo, solo en los golpes grandes */
   impacto(col, n = .055) { if (!this.set().effects) return; this.ivT = n * 2; this.ivN = n; this.post.U.uIc.value.set(col); }
