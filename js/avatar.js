@@ -169,7 +169,17 @@ const c = this.c = buildCharacter(this.d, this.opts.skin), sk = this.opts.racket
     }
     P[1] = face; P[J.fR * 3 + 2] = s.z;
     { const k = s.mood ? s.mood.k : '', e = this.c.expr, hit = s.swing && Math.abs(s.now - s.swing.tc) < .16; this.bl = (this.bl ?? 2) - dt; if (this.bl < -.13) this.bl = 1.6 + Math.random() * 3.4; e.value = k === 'happy' || k === 'win' || k === 'trophy' ? (k === 'win' ? 3 : 2) : hit ? 3 : this.bl < 0 || (k === 'sad' && this.t % 3 < 1.6) ? 1 : k === 'sad' || (sp > 5.5 && s.pose === 'ready') ? 4 : 0; }
-    this.animate(dt, s, sp, dl, lun, lift, slide); this.inercia(dt, s, sp, lx, lz, lift); this.gesto(dt, s, sp); this.acel(dt, s); this.apply(P);
+    this.animate(dt, s, sp, dl, lun, lift, slide); this.inercia(dt, s, sp, lx, lz, lift); this.gesto(dt, s, sp); this.acel(dt, s); this.funde(dt, s); this.apply(P);
+  }
+  /** Enlace entre animaciones: si una parte del cuerpo da un salto que nadie podría dar, lo que falta se guarda y se reparte en unas décimas. Los brazos en pleno golpe ya llevan su propio muelle */
+  funde(dt, s) {
+    const P = this.P, R0 = this.fp0, O = this.fo || (this.fo = new Float32Array(POSE_N)); if (!R0 || this.fuera || Math.hypot(P[0] - R0[0], P[53] - R0[53]) > 1.4) { this.fp0 = Float32Array.from(P); O.fill(0); this.fuera = false; return; }
+    const w = s.swing && Math.abs(s.now - s.swing.tc) < .34, k = Math.exp(-(w ? 24 : 13) * dt);
+    for (let i = 1; i < POSE_N; i++) {
+      if (i === 2 || i === 53) continue; const j = (i / 3) | 0, brazo = j >= 9 && j <= 14 || j === 21 || j === 22; let d = P[i] - R0[i]; if (i === 1) { d = Math.atan2(Math.sin(d), Math.cos(d)); } const L = (i === 1 ? 16 : brazo ? 15 : j === 6 || j === 3 || j === 4 ? 10 : j >= 15 && j <= 20 ? 7.5 : j === 5 || j === 7 || j === 8 ? 4.6 : 3.2) * dt + .002;
+      R0[i] = P[i]; if (Math.abs(d) > L && !(brazo && w)) O[i] -= d - Math.sign(d) * L; O[i] *= k; if (brazo && w) O[i] *= k; if (O[i] < 1e-4 && O[i] > -1e-4) O[i] = 0; else P[i] += O[i];
+    }
+    R0[0] = P[0]; R0[53] = P[53];
   }
   /** Los brazos van con muelle: arrancan, se pasan un poco y asientan. Al empezar un golpe, lo que faltaba se reparte hasta el contacto en vez de saltar */
   sigueB(c, t, rate, dt, s) {

@@ -1,0 +1,20 @@
+// Mandos de los minijuegos: teclado (las mismas teclas que el tenis) y táctil (palanca a la izquierda, botones a la derecha). Se crea al empezar y se quita al acabar.
+import { store } from '../store.js';
+const coarse = () => document.documentElement.classList.contains('coarse');
+export class Mandos {
+  /** B: [[acción, nombre]…] botones que se enseñan */
+  constructor(c, B) {
+    this.on = new Set(); this.pul = new Set(); this.sol = new Set(); this.x = 0; this.y = 0; const K = store.d.settings.keys, inv = {}; for (const k in K) inv[K[k]] = k; Object.assign(inv, { ArrowUp: 'up', ArrowDown: 'down', ArrowLeft: 'left', ArrowRight: 'right', ShiftRight: 'dash' }); c.juego = this;
+    this.kd = (e) => { if (e.ctrlKey || e.metaKey || e.altKey) return; const a = inv[e.code]; if (e.code === 'Escape' || e.code === 'KeyP') { e.preventDefault(); e.stopImmediatePropagation(); if (!e.repeat) this.fuera = 1; return; } if (!a) return; e.preventDefault(); e.stopImmediatePropagation(); if (e.repeat) return; this.on.add(a); this.pul.add(a); }; this.ku = (e) => { const a = inv[e.code]; if (!a) return; e.stopImmediatePropagation(); this.on.delete(a); this.sol.add(a); };
+    window.addEventListener('keydown', this.kd, true); window.addEventListener('keyup', this.ku, true); this.bl = () => { this.on.clear(); }; window.addEventListener('blur', this.bl);
+    const e = this.e = document.createElement('div'); e.className = 'mand' + (coarse() ? ' tac' : ''); const nom = (k) => (K[k] || '').replace('Key', '').replace('ShiftLeft', 'Mayús').replace('Space', 'Espacio'); e.innerHTML = `<div class="mb">${B.map(([k, n], i) => `<button data-k="${k}" style="--i:${i}">${coarse() ? '' : `<kbd>${nom(k)}</kbd>`}<span>${n}</span></button>`).join('')}</div>${coarse() ? '<div class="mj"><i></i></div>' : ''}<button class="ms">Salir</button>`; document.body.append(e);
+    e.querySelector('.ms').onclick = (v) => { v.stopPropagation(); this.fuera = 1; }; for (const b of e.querySelectorAll('[data-k]')) { const k = b.dataset.k; b.onpointerdown = (v) => { v.preventDefault(); v.stopPropagation(); this.on.add(k); this.pul.add(k); }; b.onpointerup = b.onpointercancel = b.onpointerleave = () => { if (this.on.delete(k)) this.sol.add(k); }; b.onclick = (v) => v.stopPropagation(); }
+    const j = e.querySelector('.mj'); if (j) { let id = null, x0 = 0, y0 = 0; const i = j.firstChild, mu = (v) => { if (v.pointerId !== id) return; let a = (v.clientX - x0) / 46, b = (v.clientY - y0) / 46; const l = Math.hypot(a, b); if (l > 1) { a /= l; b /= l; } this.x = a; this.y = b; i.style.transform = `translate(${a * 40}px,${b * 40}px)`; }; j.onpointerdown = (v) => { v.preventDefault(); v.stopPropagation(); id = v.pointerId; const r = j.getBoundingClientRect(); x0 = r.left + r.width / 2; y0 = r.top + r.height / 2; j.setPointerCapture(id); mu(v); }; j.onpointermove = mu; j.onpointerup = j.onpointercancel = () => { id = null; this.x = this.y = 0; i.style.transform = ''; }; }
+  }
+  /** Dirección pedida: x derecha, y hacia el fondo */
+  dir() { const o = this.on; let x = (o.has('right') ? 1 : 0) - (o.has('left') ? 1 : 0) + this.x, y = (o.has('up') ? 1 : 0) - (o.has('down') ? 1 : 0) - this.y; const l = Math.hypot(x, y); if (l > 1) { x /= l; y /= l; } return [x, y]; }
+  fin() { this.pul.clear(); this.sol.clear(); }
+  quita() { window.removeEventListener('keydown', this.kd, true); window.removeEventListener('keyup', this.ku, true); window.removeEventListener('blur', this.bl); this.e.remove(); }
+}
+/** Marcador de los minijuegos */
+export function marcador(c, a, b, img) { const e = document.createElement('div'); e.className = 'mmar'; e.innerHTML = `<div class="a"><img src="${img[0]}" alt=""><b>${a}</b><i>0</i></div><div class="z"></div><div class="b"><i>0</i><b>${b}</b><img src="${img[1]}" alt=""></div>`; document.body.append(e); const I = e.querySelectorAll('i'); return { e, pon(p, z = '', s = -1) { I[0].textContent = p[0]; I[1].textContent = p[1]; e.querySelector('.z').textContent = z; e.classList.toggle('s0', s === 0); e.classList.toggle('s1', s === 1); }, quita() { e.remove(); } }; }

@@ -51,7 +51,7 @@ export class Score {
     res.swap = total % 2 === 1;
     if (level !== 'game') {
       this.tbs.push(tbs); this.won[i]++;
-      if (level === 'match') { this.winner = i; res.swap = false; return res; }
+      if (level === 'match') { this.winner = i; res.swap = false; if (this.king) this.pts = [...this.fin]; return res; }
       this.sets.push([0, 0]);
     } else if (this.cur[0] === this.games && this.cur[1] === this.games) { this.tb = true; this.tbFirst = this.server; res.tbStart = true; }
     if (res.swap) this.swapped = !this.swapped;
@@ -73,6 +73,7 @@ export class Score {
     return null;
   }
   text(i = 0) {
+    if (this.king) { const f = this.fin || this.pts; return `${f[i]}-${f[1 - i]}`; }
     return this.sets.filter((s) => s[0] + s[1] > 0).map((s, k) => `${s[i]}-${s[1 - i]}${this.tbs[k] ? `(${Math.min(...this.tbs[k])})` : ''}`).join('  ');
   }
 }

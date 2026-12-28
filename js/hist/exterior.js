@@ -28,7 +28,7 @@ const lim = (t) => t.replace(/\*/g, '');
 export const exteriorUI = {
   /** Puntos de la Umbría según lo que esté en marcha */
   hUmbria(Z, add, on, tarde) {
-    const h = H(), sm = h.sm; add({ x: 0, z: -57.4, r: 2.1, t: 'Volver a la ciudad', s: 'Altacorona', ic: 'viaje', f: () => this.hIr('ciudadela', [0, 36.0, 0]) }); if (Z.puente) Z.puente(!!h.f.puente); if (!on) return;
+    const h = H(), sm = h.sm; add({ x: 0, z: -57.4, r: 2.1, t: 'Volver a la ciudad', s: 'Altacorona', ic: 'viaje', f: () => this.hIr('ciudadela', [0, 122.0, 0]) }); if (Z.puente) Z.puente(!!h.f.puente); if (!on) return;
     if (sm.peaje === 'on' && h.f.peaje1) TABLON.forEach(([x, z, a, t], i) => { if (!li('tab').includes(i)) add({ x, z, r: 1.8, br: 1, cosa: 'tablon', t: 'Coger el tablón', s: 'Para el puente de Peaje', ic: 'encargo', f: () => this.hHalla('tab', i, a, t, TABLON.length, () => this.hPinta(1)) }); });
     if (sm.setas === 'on' && h.f.setas) SETAS.forEach(([x, z], i) => { if (!li('set').includes(i)) add({ x, z, r: 1.6, br: 1, cosa: 'seta', t: 'Coger la seta', s: 'Late', ic: 'encargo', f: () => { li('set').push(i); store.save(); this.audio.ring(Math.min(6, h.set.length), true); this.game.view.pz.F.sparks(x, .5, z, 14, [.5, 1, .8], 3, 0, .5, 0, 5, .06, .8); this.cartel(`${h.set.length} de 6 setas`, h.set.length === 6 ? 'Llévaselas a Chinche' : 'Sigue latiendo en el bolsillo', '#8affd0'); this.hPrepara(Z); } }); });
     if (sm.pan === 'on' && h.f.pan) PAN.forEach(([x, z, a, t], i) => { if (!li('pan').includes(i)) add({ x, z, r: 1.8, t: 'Entregar el pan', s: a, ic: 'encargo', f: () => this.hHalla('pan', i, a, t, 3, () => { if (h.pan.length === 3) this.hMision('pan'); }) }); });

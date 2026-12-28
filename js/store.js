@@ -3,7 +3,7 @@ import { isPlayer } from './data/players.js';
 const KEY = 'raketazo.v1';
 export const DEFAULTS = {
   settings: {
-    quality: 'media', scale: 1, fps: 60, master: .8, sfx: .9, amb: .6, music: .35, musicOn: true, difficulty: 'normal', pace: 'normal', assist: 'soft', intro: true, supers: true,
+    quality: 'media', gente: 'normal', dist: 'normal', scale: 1, fps: 60, master: .8, sfx: .9, amb: .6, music: .35, musicOn: true, difficulty: 'normal', pace: 'normal', assist: 'soft', intro: true, supers: true,
     effects: true, clima: 'cambia', reticle: true, aros: true, vivo: true, replays: true, shake: true,
     keys: { up: 'KeyW', down: 'KeyS', left: 'KeyA', right: 'KeyD', top: 'KeyJ', flat: 'KeyK', slice: 'KeyL', drop: 'KeyI', lob: 'KeyO', dash: 'ShiftLeft', tech: 'KeyE', super: 'Space', pause: 'Escape' },
   },

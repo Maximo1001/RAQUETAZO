@@ -157,7 +157,7 @@ export class Match {
     const hs = this.lastShot && this.lastShot.sup; if (hs) req.errMul = (req.errMul || 1) * (this.P[1 - p.idx].arcade ? 1.7 : 1.35);
     if (req.sup) { p.sup = p.keep; p.supOn = false; } if (p.edge && Math.abs(req.tu) > .5) { req.errMul = (req.errMul || 1) * .45; req.k = (req.k || 1) * 1.06; }
     if (req.tech && p.sup < p.tc) req.tech = null; if (hs === undefined && this.lastShot && this.lastShot.tech && !p.arcade) req.errMul = (req.errMul || 1) * 1.25;
-    const L0 = this.lastShot, weak = this.broken === p.idx && !req.sup, fin = this.chance === p.idx && !weak && !dive && (req.sup || (req.type !== 'drop' && req.type !== 'lob')); if (weak) { req.tech = null; req.errMul = .1; }
+    const L0 = this.lastShot, weak = this.broken === p.idx && !req.sup, fin = this.chance === p.idx && !weak && !dive && (req.sup || ((req.type === 'flat' || req.type === 'top' || req.type === 'smash') && (!p.arcade || b.y > 1.55))); if (this.chance === p.idx && !weak && !fin && !dive) { req.errMul = (req.errMul || 1) * .5; req.k = (req.k || 1) * 1.1; } if (weak) { req.tech = null; req.errMul = .1; }
     let type = req.sup ? 'flat' : resolveType(req.type, { air, y: b.y, stretch }); if (dive && !req.sup) type = b.y < 1.9 ? (req.type === 'lob' || req.type === 'drop' ? req.type : 'def') : type; if (weak) type = 'lob'; else if (fin && !req.sup) { type = 'smash'; req.errMul = (req.errMul || 1) * .45; }
     const counter = !air && !weak && !dive && L0 && BEATS[type] === L0.type;
     const pace = speedOf(b);

@@ -1,5 +1,6 @@
 // Altacorona: una ciudad amurallada en anillo alrededor del castillo, con plaza, mercado, fraguas, jardín, coliseo, tabernas, barrio viejo y callejones por detrás.
-import { areasA, SUELO_A, arrabal, genteA, porton, PORTONES } from './arrabal.js';
+import { SUELO_E1, SUELO_E2, ensanche, genteE, MURO2 } from './ensanche.js';
+import { areasA, SUELO_A, arrabal, genteA, porton, PORTONES, MURO } from './arrabal.js';
 import { MT } from './obra.js';
 import { Gentio } from './aldeanos.js';
 import { casa, puesto, GEN, barril, caja, saco, cesta, farol, antorcha, pendon, guirnalda, banco, arbol, mata, flores, letrero, puerta, ventana, aire, azar, W, G, K, MA, MA2, LU, VI, PI1, PI2, PI3, HO, FL } from './piezas.js';
@@ -35,16 +36,13 @@ function torreC(S, b, x, y, z, r, h, c, c2, tj, g = 0, puro) {
   b.rev(x, y, z, [[0, r * 1.15], [h * .1, r], [h * .82, r * .96], [h * .86, r * 1.26], [h, r * 1.26]], (a, i) => (i > 1 ? c2 : c), MT.sillar, { n: 14 }); for (let i = 0; i < 8; i++) { const a = i / 8 * 2 * PI; b.en(x + Math.sin(a) * r * 1.16, y + h, z + Math.cos(a) * r * 1.16, a, () => { b.c(0, 0, 0, r * .52, .7, .3, c2); b.c(0, -h * .17, -r * .06, r * .24, .5, .3, c2, 0, {}); }); } b.rev(x, y + h - .1, z, [[0, r * 1.05], [.3, r * 1.12], [r * 1.3, r * .62], [r * 3.1, .05]], tj, MT.teja, { n: 14 }); b.rev(x, y + h + r * 3.0, z, [[0, .06], [.12, .16], [.24, .06], [1.1, .02]], G, MT.oro, { n: 6 }); { const k = b.n, X = x, Y = y + h + r * 3.0 + .5; b.pl(X, Y, z, [[0, .35], [1.3, .18], [.95, .02], [1.3, -.22], [0, -.12]], .03, tj === VI ? G : '#ffcf70', 0); const p = b.pt(X, Y, z); b.viento(k, (u, v, w) => Math.hypot(u - p.x, w - p.z) * .8); }
   for (let i = 0; i < 6; i++) { const a = i / 6 * 2 * PI + .3 + g * RAD, yy = y + h * (.26 + (i % 3) * .19); b.en(x + Math.sin(a) * r * .985, yy, z + Math.cos(a) * r * .985, a, () => { b.pl(0, 0, 0, [[-.17, 0], [.17, 0], [.17, .8], [0, 1.1], [-.17, .8]], .10, i % 2 ? LU : '#3a2a50', 0, { k: i % 2 ? 4 : 0 }); }); } if (!puro) return;
 }
-/** Muralla exterior con adarve de madera, torres y almenas */
-function muralla(S, b, r) {
-  const C1 = '#a88c98', C2 = '#c8a8a8', R = 42.6, N = 30; for (let i = 0; i < N; i++) { const g = (i + .5) * 12, [x, z] = pol(g, R); const pta = g < 7 || g > 353; if (PORTONES.includes(g)) { porton(S, b, g, R); continue; } b.en(x, 0, z, hacia(g), () => { const w = 2 * R * Math.tan(6 * RAD) + .1; b.c(0, 0, 0, w, 7.4, 1.6, C1, MT.sillar); b.c(0, 5.4, 1.1, w, .16, 1.1, MA, MT.tablaH); b.c(0, 6.2, 1.6, w, .10, .10, MA2); for (let k = 0; k < 4; k++) { const X = -w / 2 + (k + .5) * w / 4; b.c(X, 5.56, 1.6, .10, .7, .10, MA2); b.palo([X, 4.4, .8], [X, 5.4, 1.5], .07, MA2, MT.viga, 4); b.c(X, 7.4, -.3, w / 7, .9, .7, C2, MT.sillar); } if (i % 3 === 1) mata(b, (r() - .5) * w * .7, 1.2, .9, .7, HO[i % 3]); for (let k = 0; k < 6; k++) if (i % 4 === 2) mata(b, w * .3, .6 + k * .7, .86, .5, HO[k % 3], { n: 2 }); }); S.mur(x, z, 9.2, 1.8, 7.4, hacia(g)); void pta; }
-  for (let i = 0; i < 10; i++) { const g = 18 + i * 36, [x, z] = pol(g, R + .4); torreC(S, b, x, 0, z, 2.3, 10.4, C1, C2, i % 2 ? '#4c4c8c' : '#a83c44', g); S.pil(x, z, 2.5, 10); }
-}
+/** Lo que queda de la muralla vieja: los seis arcos por los que se salía al campo cuando la ciudad acababa ahí */
+function muralla(S, b) { for (const g of PORTONES) porton(S, b, g, 42.6); void MURO; }
 export const ciudadela = {
-  hist: 1, obra: 1, id: 'ciudadela', n: 'Altacorona', sub: 'Todo se vende, menos la salida', pal: 'zcorona', pano: 'corona', seed: 83, lim: [80, 80], plano: 88, lejos: 58, start: [0, 36, 0], col: '#ffb060', arena: 'tierra', surf: 'tierra', mapa: ['#b88a78', '#3a2450'], camd: 5.0, hz: .004,
+  hist: 1, obra: 1, id: 'ciudadela', n: 'Altacorona', sub: 'Todo se vende, menos la salida', pal: 'zcorona', pano: 'corona', seed: 83, lim: [131, 131], plano: 150, lejos: 56, start: [0, 122, 0], reja: { L: 132, R: 128.4, agua: (x, z) => { const r = Math.hypot(x, z); if (r < 19.2) return true; const g = (Math.atan2(x, z) * 57.29578 + 360) % 360; return Math.abs(r - 60) < 1.6 && g > 27 && g < 77 && [34, 43, 52, 62, 72].every((p) => Math.abs(p - g) > 1.55); } }, col: '#ffb060', arena: 'tierra', surf: 'tierra', mapa: ['#b88a78', '#3a2450'], camd: 5.0, hz: .004,
   area: areas(),
-  suelo: `float r=length(p),a=atan(p.x,p.y)*57.29578;if(a<0.)a+=360.;
-    if(r<19.3&&!(abs(p.y)<2.1&&p.x<0.)){vec2 u=p*.8+vec2(uTime*.10,uTime*.06);float n=vn(u*1.3+vn(u*2.)*1.4);c=mix(vec3(.16,.22,.42),vec3(.28,.46,.62),n);q=.56+(n-.5)*.5;if(abs(n-.62)<.03){c=vec3(.86,.94,.98);q=.8;}sm=.3;}
+suelo: 'float r=length(p),a=atan(p.x,p.y)*57.29578;if(a<0.)a+=360.;',
+  coronas: [[0, 41.6, `if(r<19.3&&!(abs(p.y)<2.1&&p.x<0.)){vec2 u=p*.8+vec2(uTime*.10,uTime*.06);float n=vn(u*1.3+vn(u*2.)*1.4);c=mix(vec3(.16,.22,.42),vec3(.28,.46,.62),n);q=.56+(n-.5)*.5;if(abs(n-.62)<.03){c=vec3(.86,.94,.98);q=.8;}sm=.3;}
     else if(r<19.3){tabl(p.yx,vec3(.44,.28,.22),vec3(.60,.40,.28),c,q);}
     else if(r<27.6){canto(p,vec3(.52,.40,.48),vec3(.78,.62,.60),c,q);float d=abs(r-23.4);if(d<1.5){vec2 t=vec2(a*.41,r);losa(vec2(a*.4084,r-21.9),vec2(1.35,.75),vec3(.74,.60,.58),vec3(.90,.76,.68),c,q);}if(abs(d-1.62)<.12){c=vec3(.44,.32,.44);q=.44;}if(r<20.2||r>27.){q-=.1;}}
     else canto(p*1.15,vec3(.44,.36,.46),vec3(.66,.52,.54),c,q);
@@ -52,9 +50,9 @@ export const ciudadela = {
     if(r>27.6&&r<41.){float n=vn(p*.7+9.);if(n>.60&&vn(p*3.)>.45){c=mix(c,vec3(.40,.50,.34),.55);}if(abs(r-37.)<.16){c*=.62;q-=.1;}}
     // Plaza de las diosas
     vec2 oo=p-vec2(0.,31.);float R=length(oo);if(R<8.6){float g=atan(oo.x,oo.y),s=mod(floor(g*3.8197+.5),2.);losa(vec2(g*R,R),vec2(1.2,.8),s<1.?vec3(.86,.72,.60):vec3(.60,.26,.34),s<1.?vec3(.96,.86,.70):vec3(.72,.34,.38),c,q);if(abs(R-6.6)<.18||abs(R-8.4)<.16||abs(R-4.3)<.10){c=vec3(.98,.80,.42);q=.7;}}
-    if(abs(p.x)<2.2&&p.y>38.){tabl(p,vec3(.46,.30,.24),vec3(.62,.42,.30),c,q);}
+    
     // Mercado: tierra pisada, paja y lonas
-    if(a>33.&&a<73.&&r>27.4&&r<37.8){float n=vn(p*.6);vec3 c2;float q2;arena(p,vec3(.62,.46,.38),vec3(.80,.64,.48),c2,q2);if(n>.30){c=c2;q=q2;}if(hs(floor(p*vec2(9.,22.)))>.93){c=vec3(.94,.78,.42);q=.74;}}
+    if(a>33.&&a<73.&&r>27.4&&r<37.8){float n=vn(p*.6);if(n>.30)arena(p,vec3(.62,.46,.38),vec3(.80,.64,.48),c,q);if(hs(floor(p*vec2(9.,22.)))>.93){c=vec3(.94,.78,.42);q=.74;}}
     // Fragua: hollín
     {float d=length(p-vec2(29.6,.4));if(d<5.2){float n=vn(p*1.3);c=mix(c,vec3(.26,.20,.28),smoothstep(5.2,2.4,d)*(.35+.5*n));}}
     // Jardín: hierba, senda de losas y arena rastrillada
@@ -63,9 +61,10 @@ export const ciudadela = {
     if(a>158.&&a<202.&&r>25.6&&r<36.){losa(p,vec2(1.5,1.5),vec3(.80,.68,.66),vec3(.94,.84,.76),c,q);vec2 k=abs(fract(p/3.)-.5);if(k.x+k.y<.16){c=vec3(.62,.26,.34);q=.6;}if(abs(p.x)<1.7){c=vec3(.62,.10,.24);q=.6+(vn(p*vec2(7.,3.))-.5)*.16;if(abs(p.x)>1.42){c=vec3(.98,.78,.36);q=.7;}}}
     // Barrio viejo: barro, tablas y charcos
     if(a>296.&&a<336.&&r>27.6&&r<41.){float n=vn(p*.9+2.);if(n>.42)arena(p,vec3(.50,.38,.38),vec3(.66,.52,.46),c,q);if(vn(p*.55+30.)>.73){c=mix(vec3(.44,.40,.62),vec3(.92,.66,.56),vn(p*1.2+uTime*.05));q=.7;}}
-    ${SUELO_A}`,
+    
+    `], [41.6, 77.8, SUELO_A], [77.8, 99.6, SUELO_E1], [99.6, 150, SUELO_E2]],
   build(S, b, r) {
-    S.hum = []; S.fue = []; S.luz = []; this.alto(S); castillo(S, b, r); muralla(S, b, r); arrabal(S, b, r);
+    S.hum = []; S.fue = []; S.luz = []; this.alto(S); castillo(S, b, r); muralla(S, b, r); arrabal(S, b, r); ensanche(S, b, r); void MURO2;
     // Pretil del foso, con bolardos y macetas
     for (let g = 3; g < 360; g += 6) { if (Math.abs(g - 270) < 7) continue; const [x, z] = pol(g, 19.45); b.en(x, 0, z, fuera(g), () => { b.c(0, 0, 0, 2.08, .74, .42, PI2, MT.sillar); b.c(0, .74, 0, 2.12, .12, .58, PI1, MT.marmol); if (g % 12 === 3) { b.c(1.02, 0, 0, .56, 1.12, .62, PI1, MT.sillar); b.aguja(1.02, 1.12, 0, .56, .28, .62, PI1, { mt: 0, al: .05 }); } if (g % 24 === 9) { b.c(0, .86, 0, .9, .26, .36, '#b8604a', MT.tablaH); for (let i = 0; i < 3; i++) { mata(b, -.28 + i * .28, 1.18, 0, .16, HO[i], { n: 1 }); flores(b, -.28 + i * .28, 1.28, .04, .2, .2, 3, [FL[(g + i) % 5]], r); } } }); S.mur(x, z, 2.2, .5, .9, fuera(g)); }
     // Puente levadizo
@@ -81,7 +80,6 @@ export const ciudadela = {
     for (const [g, w, n, o] of [[44, 3.6, 1, {}], [56, 4, 2, { pin: 1 }], [68, 3.4, 1, { b: 'tabla', bc: '#8a5a44' }], [80, 4, 2, {}], [92, 4.4, 1, { b: 'ladrillo', bc: '#a85a50' }], [116, 4, 1, {}], [224, 4.2, 1, {}], [240, 3.6, 2, {}], [250, 4, 1, { b: 'tabla', bc: '#8a5a44' }], [277, 3.8, 1, {}], [290, 4, 2, {}], [301, 3.6, 1, { b: 'tabla', bc: '#7a5040' }], [311, 3.6, 2, { pin: 1, b: 'yeso' }], [321, 3.6, 1, {}]]) casa(S, b, ...pol(g, 40.2), hacia(g), { w, d: 2.8, n, c: Y[(g + 2) % 6], t: TJ[(g >> 2) % 5], bu: 0, tr: 0, h0: 2.7, hr: 1.5, v: '#4a3038', fl: g % 3 ? FL[g % 5] : 0, ...o });
 
     // ---- Puerta sur y plaza de las Diosas ----
-    { const C = '#c8a89c', C2 = '#e0c4b0'; b.en(0, 0, 41.2, PI, () => { dos((s) => { torreC(S, b, s * 4.6, 0, -.6, 2.1, 11.5, C, C2, VI, 0); pendon(b, s * 4.6, 8.0, 1.66, 1.3, 3.4, VI); antorcha(S, b, s * 2.5, 2.9, .9); }); b.c(0, 5.0, -.6, 6.4, 3.8, 2.6, C, MT.sillar); b.c(0, 8.8, -.6, 6.8, .3, 3.0, C2, MT.marmol); for (let i = 0; i < 5; i++) b.c(-2.6 + i * 1.3, 9.1, .5, .75, .9, .5, C2, MT.sillar); b.arco(0, 0, .3, 3.8, 3.0, .6, 1.6, C2, 0, { c2: C, n: 11 }); for (let i = 0; i < 7; i++) b.c(-1.65 + i * .55, 3.4, -.4, .1, 1.5, .1, '#5a5478', MT.metal); b.pl(0, 7.0, .76, [[-1.1, -.6], [-1.3, .8], [-.55, .2], [0, 1.2], [.55, .2], [1.3, .8], [1.1, -.6]], .14, G, MT.oro); }); dos((s) => S.pil(s * 4.6, 41.4, 2.4, 11)); S.mur(0, 43.0, 6, 1, 8); }
     diosas(S, b, 0, 31, W, PI1); for (const [g, q] of [[40, 6.9], [140, 6.9], [220, 6.9], [320, 6.9]]) { const x = Math.sin(g * RAD) * q, z = 31 + Math.cos(g * RAD) * q; banco(S, b, x, z, g * RAD + PI); }
     for (const [x, z] of [[-10.8, 33.6], [10.8, 33.6]]) { arbol(S, b, x, z, 1.25, { c: ['#c86a4a', '#e8944a', '#f0b85a'] }); b.rev(x, 0, z, [[0, 1.3], [.4, 1.3], [.42, 1.05]], PI2, MT.sillar, { n: 8, tapa: '#6a4a40' }); }
     dos((s) => { farol(S, b, s * 5.6, 3.1, 24.9 + .5, { pie: 1 }); farol(S, b, s * 6.4, 3.1, 36.2, { pie: 1 }); });
@@ -128,7 +126,7 @@ export const ciudadela = {
     // Plaza, coliseo y taberna
     for (const [g, q, n] of [[8, 25.4, 2], [352, 26, 3], [346, 33.6, 2], [14.4, 34.4, 3], [20, 28.6, 2], [172, 27.6, 3], [189, 29.6, 3], [193, 33.2, 2], [186, 25.2, 2], [175, 32.6, 2], [226, 27.2, 3], [234.6, 27.0, 3], [220, 29.4, 2], [96, 27.6, 2], [84, 28.6, 2], [252, 27.4, 2], [288, 27.4, 3], [340.4, 27.4, 3], [131, 26.8, 2], [304.6, 30.4, 2], [314.6, 35.4, 2], [109.6, 33, 2]]) par(g, q, n, r() < .25 ? 1 : 5);
     const aro = (R, n, an, v) => ({ f: (u) => pol(u * 360, R), largo: 2 * PI * R, n, an, v }), atras = (a, b, n) => ({ f: (u) => pol(a + (b - a) * u, 37), largo: (b - a) * RAD * 37, n, an: .8, v: 1.1, abierta: 1 });
-    const GA = genteA(); F.push(...GA.F); this.g3 = S.g3 = new Gentio(S, F, [...GA.R, aro(21.8, 20, .8, 1.3), aro(25.6, 24, 1.0, 1.15), atras(34, 152, 7), atras(206, 330, 9)], 23, { tipos: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 0, 1, 13] });
+    const GA = genteA(), GE = genteE(); F.push(...GA.F, ...GE.F); this.g3 = S.g3 = new Gentio(S, F, [...GA.R, ...GE.R, aro(21.8, 20, .8, 1.3), aro(25.6, 24, 1.0, 1.15), atras(34, 152, 7), atras(206, 330, 9)], 23, { tipos: [0, 1, 2, 3, 4, 5, 6, 7, 9, 10, 11, 12, 13, 14, 15, 0, 1, 13] });
   },
   sim: { p: [[...pol(131.6, 30.0), '#ff7a5a'], [...pol(136.7, 29.6), '#ffd24a'], [...pol(134.0, 32.9), '#5ad8c8'], [...pol(141.8, 30.2), '#8ac0ff']], c: pol(134, 31.6) },
   zones: [], sits: [], secretos: [], tesoros: [], npcs: [['butacon', ...pol(14, 24.6), 0, {}], ['currito', ...pol(47, 26.4), 2.4, {}], ['yoru', ...pol(304.6, 34), 1.2, {}], ['candado', ...pol(222, 24.4), .8, { w: 1 }], ['kagura', ...pol(238, 25.2), -.6, { w: 1 }], ['cometa', ...pol(190, 26.4), .4, { w: 1 }]], murm: ['Dicen que el anillo te pide a ti primero.', '¡Empanadas! ¡Calientes no, pero empanadas!', 'El rey me ha mirado. Me he comprado un sombrero para la próxima vez.', 'En esta calle se perdió un campeón. Aún pregunta por la salida.', 'El castillo no tiene puerta de servicio. Qué raro.', '¿Eres el de la cinta roja? Sigue andando.'], bichoC: ['#6a5a80', '#ffb8a8', '#2a2040'],

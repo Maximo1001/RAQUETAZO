@@ -19,7 +19,7 @@ export function ligera(g, c, som = false) {
   const k = g.uuid + c + som; let q = LIG.get(k); if (q) return q; q = new THREE.BufferGeometry(); for (const a in g.attributes) q.setAttribute(a, g.attributes[a]); q.setIndex(indice(g, c, som)); q.boundingSphere = g.boundingSphere; q.boundingBox = g.boundingBox; LIG.set(k, q); g.addEventListener('dispose', () => { q.dispose(); LIG.delete(k); }); return q;
 }
 /** Desde dónde se mira y cuántos píxeles ocupa un metro a un metro de distancia */
-export const OJO = { x: 0, y: 0, z: 0, k: 1e9, n: 0 };
+export const OJO = { x: 0, y: 0, z: 0, k: 1e9, n: 0, b: 0, d: 1, g: 1 };
 export const mide = (cam, alto) => { OJO.x = cam.position.x; OJO.y = cam.position.y; OJO.z = cam.position.z; OJO.k = alto / 2 / Math.tan(cam.fov * Math.PI / 360) * [1, .8, .62, .5][OJO.n]; };
 /** Píxeles por metro en un punto */
 export const nitidez = (x, y, z) => OJO.k / Math.max(.5, Math.hypot(x - OJO.x, y - OJO.y, z - OJO.z));
@@ -34,5 +34,5 @@ export function parte(S, geo, mat, G, lado = 16, c = .06) {
 }
 /** Cambia las casillas lejanas a su versión ligera; como mucho prepara una por fotograma para no dar tirones */
 export function afina(S) {
-  const L = S.trz; if (!L || !L.length) return; let hecho = 0; const Z = S.zo, lej = Z && Z.lejos && !S.cine ? Z.lejos * [1, .9, .8, .7][OJO.n] : 0; for (const o of L) { const u = o.userData; if (Z && Z.lejos) { const q = u.g.boundingSphere, c = q.center; o.visible = !lej || c.y + q.radius > 17 || Math.hypot(c.x - OJO.x, c.z - OJO.z) - q.radius < lej; if (!o.visible) continue; } if (u.n < 1500) continue; const s = u.g.boundingSphere, d = Math.max(1, Math.hypot(s.center.x - OJO.x, s.center.y - OJO.y, s.center.z - OJO.z) - s.radius), f = OJO.k / d * u.c < (o.geometry === u.g ? .95 : 1.05); if (f && !u.l) { if (hecho || !u.g.attributes.aC) continue; hecho = 1; u.l = ligera(u.g, u.c); } o.geometry = f && u.l ? u.l : u.g; }
+  const L = S.trz; if (!L || !L.length) return; let hecho = 0; const Z = S.zo, lej = Z && Z.lejos && !(S.cine && OJO.y > 9) ? Z.lejos * (S.cine ? 1.25 : 1) * ([1, .9, .8, .7][OJO.n] || .6) * OJO.d : 0; for (const o of L) { const u = o.userData; if (Z && Z.lejos) { const q = u.g.boundingSphere, c = q.center; o.visible = !lej || c.y + q.radius > 17 || Math.hypot(c.x - OJO.x, c.z - OJO.z) - q.radius < lej; if (!o.visible) continue; } if (u.n < 1500) continue; const s = u.g.boundingSphere, d = Math.max(1, Math.hypot(s.center.x - OJO.x, s.center.y - OJO.y, s.center.z - OJO.z) - s.radius), f = OJO.k / d * u.c < (o.geometry === u.g ? .95 : 1.05); if (f && !u.l) { if (hecho || !u.g.attributes.aC) continue; hecho = 1; u.l = ligera(u.g, u.c); } o.geometry = f && u.l ? u.l : u.g; }
 }

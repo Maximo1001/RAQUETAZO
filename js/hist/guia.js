@@ -1,0 +1,61 @@
+// Textos del Diario: la historia contada en claro hasta donde vas, y para cada misión dónde es, qué hay que hacer y cómo se acaba.
+/** [paso desde el que se ve, título, texto] */
+export const RESUMEN = [
+  ['campo', 'La fuente se cierra', 'Andaluna es un pueblo que viaja de fuente en fuente. Kairós, tu maestro y el único que conocía el camino, se fue hace diez años. Hoy un cristal negro ha tapado la última fuente, y dentro del cristal alguien ha dicho tu nombre.'],
+  ['baja', 'La invitación', 'Kairós se fue a jugar el torneo de Altacorona y nadie recuerda cómo acabó. Ahora el rey, Lucian Véspero, te invita a ti. El sello de la carta es del mismo cristal negro: es una trampa. Vas igual, porque quien gana recibe un anillo que concede tres deseos y tú necesitas el agua.'],
+  ['registro', 'Rumi', 'Nada más llegar chocas con Rumi, modelo y tenista. Le ofreces queso. Desde ese momento dice que es tu novia.'],
+  ['j1', 'El torneo', 'Sois 64 participantes. Hay ocho jornadas y los dieciséis mejores pasan a las eliminatorias. El premio es el Anillo de las Tres Diosas.'],
+  ['inter1', 'Nadie se acuerda de Kairós', 'Preguntas por tu maestro y nadie recuerda la última final. Ni Rumi, que estaba allí.'],
+  ['j2', 'No ganes la final', 'Fragua, la herrera, tenía una llave tuya sin saber por qué. Abre la taquilla trece, que nadie más puede ver. Dentro hay una libreta de Kairós que solo dice: «No ganes la final, Maximo».'],
+  ['dia2', 'Los que se vacían', 'Cometa pierde un partido y deja de saber jugar. El rey lo llama agotamiento. En el Coliseo hay un retrato raspado, y Véspero reconoce tu revés.'],
+  ['absorbe', 'El primer sello', 'De noche sigues al Barón Cuervo, que recoge las raquetas de los que pierden. Una bestia de piedra, Peñón, guarda la puerta del castillo. La vences y te quedas su sello.'],
+  ['tejado', 'Lo que hace el rey', 'El anillo se alimenta de tenis: a quien pierde le quita todo lo que ha practicado. Con 64 campeones despertará, y el rey pedirá que le devuelva a alguien. En su pared está la raqueta de Kairós. Fue él quien cerró tu fuente para traerte.'],
+  ['vacios', 'El plan', 'Si pierdes, te vacía. Si ganas la final, pasa algo peor. Pero el anillo tiene siete cerrojos guardados por siete bestias: con los siete sellos se abre sin que nadie gane. De día juegas. De noche buscas sellos.'],
+  ['j4', 'Tres testigos', 'Forte recuerda un olor a queso de cabra: Kairós estaba allí. Trufo vio la última bola pararse en el aire. Minuta sabe que en la ciudad falta un minuto, el de las 7:43. Alguien se lo llevó.'],
+  ['dia5', 'El segundo sello', 'Lo guardaba Duna, dentro de la taquilla trece. La libreta te descubre que Kairós tuvo otro alumno antes que tú. Uno que tiene tu mismo revés.'],
+  ['rabia', 'Rumi pierde', 'Rumi pierde contra el Barón y el anillo le quita su tenis. A ti no te olvida: el anillo se lleva lo que se practica, y a ti no te ha practicado, te quiere.'],
+  ['beso', 'El minuto que faltaba', 'Vences a Vendaval, que guardaba el minuto perdido. Todos recuerdan la final: Kairós jugaba contra Véspero, a quien llamó «hijo». Paró la última bola y se encerró en el anillo para que nadie lo ganara. Rumi recupera su derecha. Y os besáis.'],
+  ['j6', 'Fuera de la ciudad', 'El cuarto sello no está en Altacorona. La puerta sur lleva diez años cerrada, pero quien gana seis jornadas seguidas puede salir.'],
+  ['aldea', 'La Umbría', 'Fuera viven orcos, goblins, enanos y elfas. Ilmara recuerda a un niño de siete años que llegó solo, de noche, contando para no tener miedo.'],
+  ['j7', 'El niño del farolillo', 'Era Véspero. Las elfas de la seda lo acogieron y desde entonces no apagan sus luces, porque se lo prometieron. Luego lo encontró Kairós.'],
+  ['inter4', 'El cuarto sello', 'Leviatán, el monstruo del lago, solo quería que alguien le devolviera la bola. Kairós encontró allí a Véspero, jugando contra el agua: decía que mientras no parara de jugar, nadie se iría.'],
+  ['tequiero', 'El revés remendado', 'Syrra cose con tres hilos el revés de Rumi. Funciona. Pero son más de cincuenta personas: para salvarlas a todas hay que abrir el anillo.'],
+  ['dia8', 'Te quiero', 'Se lo dices. Siete veces.'],
+  ['verde', 'El quinto sello', 'La abuela de Dorna forjó el anillo y le puso siete cierres por si alguien lo usaba para no perder nunca. El quinto lo guardaba Ignívoro, el dragón del horno.'],
+  ['fin3', 'El rey cuenta luces', 'Véspero baja solo a la aldea a comprobar que sus luces siguen encendidas. Le ofreces un sitio en tu casa. No contesta. Quedan dos sellos.']
+];
+/** [dónde está, qué hay que hacer] */
+export const GUIA = {
+  fragua: ['Altacorona, al este del castillo, junto al foso. Busca el humo.', 'Habla con la Tía Fragua y enséñale la raqueta.'],
+  taquilla: ['Coliseo, vestuario: primera sala a la izquierda del túnel.', 'Acércate a la última taquilla, la que no debería estar, y ábrela.'],
+  baobab: ['Altacorona, al noreste del castillo, en el jardín del arco rojo.', 'Habla con Baobab y barre 8 hojas de 12: corre al círculo amarillo y barre cuando se cierre el aro blanco.'],
+  primera: ['Coliseo, gradas de la izquierda, en primera fila.', 'Sal por el túnel, sube a la grada con Rumi y ponte en la barandilla.'],
+  carteles: ['Por las calles de Altacorona, en las paredes del centro.', 'Lee los cinco carteles rasgados. Brillan un poco cuando pasas cerca.'],
+  llavec: ['Callejones del centro de Altacorona.', 'Encuentra una llave pequeña en el suelo, de día o de noche, y llévasela a Candado, junto a la taberna.'],
+  empanada: ['Del mercado de Altacorona al Coliseo.', 'Pide la empanada en el puesto rojo del mercado y llévasela a Minuta, en el pasillo del Coliseo, antes de que se acabe el tiempo.'],
+  lunas: ['Callejones de Altacorona.', 'Busca las ocho lunas de tiza pintadas en suelos y muros. Cada una es un recuerdo de Kairós.'],
+  testigos: ['Forte en la taberna de los Faroles, Trufo en el barrio viejo y Minuta en el pasillo del Coliseo.', 'Habla con los tres. El orden da igual.'],
+  vuelta: ['Altacorona, jardín de Baobab.', 'Habla con Baobab o con Rita y da la vuelta al castillo pasando por todos los aros antes de que acabe el tiempo.'],
+  olvidados: ['Calles de Altacorona. Llevan ropa buena y mirada perdida.', 'Acércate a los tres antiguos campeones y déjales tocar tu raqueta.'],
+  ramo: ['Altacorona, puesto de flores de la calle de los Faroles.', 'Compra el ramo por 25 coronas y luego habla con Rumi.'],
+  ilmara: ['La Umbría, bosque del oeste, en el árbol más grande.', 'Habla con Ilmara y gánale un partido corto a siete puntos.'],
+  peaje: ['La Umbría. El puente está al sur; los tablones, en el molino, el campamento y la forja.', 'Habla con Peaje, recoge los tres tablones y vuelve con él.'],
+  hilos: ['La Umbría: Dorna en la forja, Gasha en el campamento y Rácano en el mercadillo.', 'Habla con los tres. Gasha te pedirá un partido y Rácano una carrera.'],
+  pan: ['La Umbría, campamento de los orcos.', 'Habla con Morrok y reparte sus tres panes a la gente del bosque, la aldea y el puente.'],
+  setas: ['La Umbría, bosque y alrededores de la aldea.', 'Recoge seis setas que brillan y llévaselas a Chinche, en el mercadillo.'],
+  runas: ['Repartidas por toda la Umbría.', 'Lee las siete piedras escritas. Una está en la isla del lago: hay que ir en barca.'],
+  pesca: ['La Umbría, embarcadero del lago.', 'Lanza la caña y pulsa cuando la marca pase por la zona clara. Hacen falta cinco capturas distintas.'],
+  clanes: ['Toda la Umbría.', 'Habla con los ocho vecinos que te retan y gánales.'],
+  citas: ['Altacorona, la Umbría y Andaluna.', 'Con Rumi al lado, acércate a los corazones del mapa. Se van abriendo con la historia.'],
+  gatos: ['Altacorona, barrios de fuera de la muralla vieja.', 'Llama a los siete gatos. Suelen estar en rincones y patios.'],
+  cartas: ['Tizne está en la puerta vieja del mercado. Las cartas van a los Canales, los Tintes, los Huertos, los Nobles y la Maraña.', 'Habla con Tizne y entrega las cinco cartas. Al acabar podrás usar sus atajos por los tejados.'],
+  entreno: ['Altacorona, Campo de Entrenamiento, detrás del Coliseo.', 'Elige pista y gana a seis participantes distintos.'],
+  pistas: ['Aldaba está en el cuartel. La casa del Barón, en la zona noble, al oeste.', 'Habla con la capitana, registra los cuatro sitios que brillan junto a la casa del Barón y vuelve con ella.'],
+  tintes: ['Pigmentos en los Tintes, la Maraña y los Canales.', 'Recoge los tres frascos y llévalos a la casa de los Tintes.'],
+  cabritas: ['Andaluna, todo el valle.', 'Encuentra las cinco cabritas y cógelas. Tola las cuenta en el corral.'],
+  camino: ['Andaluna, círculo de carromatos al sur.', 'Lee las cinco placas.'],
+  familia: ['Desde la Umbría, camino de la luna, al oeste. Lleva a Andaluna.', 'Ve con Rumi y habla con la Yaya.'],
+  liren: ['La Umbría, aldea de las luces.', 'Habla con Lirén. Cuando avance la historia, vuelve a verla.']
+};
+/** Cuentas de la historia: se rellena por capítulos */
+export const CAPITULOS = [['prologo', 'Prólogo', 'El Anillo de las Tres Diosas'], ['llegada', 'Capítulo uno', 'Los que juegan'], ['vacios', 'Capítulo dos', 'Los que se vacían'], ['cuatro', 'Capítulo tres', 'Los de fuera']];

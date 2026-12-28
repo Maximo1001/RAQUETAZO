@@ -1,13 +1,14 @@
 // Guion de «El Anillo de las Tres Diosas»: pasos de la historia, misiones, objetos, tienda, secretos y lo que dice cada vecino según el momento. Las escenas están en cap1.js, cap2.js y cap3.js.
+import { CASA } from './casa.js';
 import { CAP1 } from './cap1.js';
 import { CAP2 } from './cap2.js';
 import { CAP3 } from './cap3.js';
 import { AMOR } from './amor.js';
 import { pol, PI } from './atrezo.js';
-export const ESCENAS = { ...CAP1, ...CAP2, ...CAP3, ...AMOR };
+export const ESCENAS = { ...CAP1, ...CAP2, ...CAP3, ...AMOR, ...CASA };
 const W = -PI / 2, E = PI / 2, en = (g, r, k = {}) => { const [x, z] = pol(g, r); return { zona: 'ciudadela', x, z, ...k }; }, gente = (i, g, r, f, z = 'ciudadela') => [i, ...pol(g, r), f, z];
 /** Sitios fijos */
-export const SITIO = { coliseo: [0, -33.2], tablon: pol(167.5, 29.6), empanada: pol(58, 27.0), flores: pol(252.4, 27.5), taberna: pol(230, 27.4), tunel: [0, -5.2], salida: [0, 12.4], t13: [-13.44, -12.6], galeria: [22.6, -12.8], puertaR: pol(270, 20.6), baobab: pol(134, 33.4), fragua: [29.2, .9], sur: [0, 38.6] };
+export const SITIO = { coliseo: [0, -33.2], tablon: pol(167.5, 29.6), empanada: pol(58, 27.0), flores: pol(252.4, 27.5), taberna: pol(230, 27.4), tunel: [0, -5.2], salida: [0, 12.4], t13: [-13.44, -12.6], galeria: [22.6, -12.8], puertaR: pol(270, 20.6), baobab: pol(134, 33.4), fragua: [29.2, .9], sur: [0, 124.8] };
 
 /** Objetos que se pueden llevar */
 export const COSAS = {
@@ -49,8 +50,8 @@ export const PASOS = [
   { id: 'campo', zona: 'cumbre', pos: [.6, -12.4, PI], obj: ['Antes de la hoguera', 'Visita la tienda del maestro, cuenta las cabras y pelotea con Nono'], tar: { yurta: { x: -17.2, z: -12.4 }, cabras: { n: 'borrego' }, nono: { n: 'nono' } }, pts: [{ k2: 'yurta', x: -17.4, z: -12.6, r: 2.0, t: 'La tienda del maestro', s: 'Cerrada desde hace diez años', ic: 'h_pista', f: (H) => H.escena('yurta', () => H.tarea('yurta')) }], accs: { borrego: (H, u, n) => (H.hecha('cabras') ? null : u.hDice(n, 'A ver… una, dos… *siete.* Ayer también eran siete. ¡Qué alivio! Toma un queso, por testigo.', () => H.tarea('cabras'))), nono: (H) => (H.hecha('nono') ? null : (H.partido({ rival: 'nono', venue: 'hielo', format: 'duel', difficulty: 'easy', head: 'Andaluna', sub: 'Un peloteo entre vecinos', flojo: 16, seguro: 1, tarea: 'nono' }), 1)) } },
   { id: 'hoguera', zona: 'cumbre', pos: [2.4, 5.4, .4], noche: 1, cine: 'hoguera' },
   { id: 'baja', zona: 'cumbre', pos: [-14.6, 3.0, E], obj: ['Sube a la nave', 'Despídete de quien quieras antes de zarpar'], nave: 1, ve: { x: -29.6, z: 1 }, pts: [{ x: -29.4, z: 1, r: 2.4, t: 'Subir a la nave negra', s: 'No hay vuelta hasta que acabe el torneo', ic: 'viaje', f: (H) => H.escena('adios', () => H.sigue()) }] },
-  { id: 'llegada', zona: 'ciudadela', pos: [0, 38, 0], cine: 'llegada' },
-  { id: 'registro', zona: 'ciudadela', pos: [.8, 35.4, 0], amiga: 1, obj: ['Apúntate al torneo', 'Rodea el castillo hasta el Coliseo. Rumi va contigo'], ve: { x: 0, z: -32.4 }, gente: [['bombarda', 0, -33.2, PI]], acc: { n: 'bombarda', f: (H) => H.escena('registro', () => H.sigue()) } },
+  { id: 'llegada', zona: 'ciudadela', pos: [0, 124.4, 0], cine: 'llegada' },
+  { id: 'registro', zona: 'ciudadela', pos: [.8, 121.6, 0], amiga: 1, obj: ['Apúntate al torneo', 'Rodea el castillo hasta el Coliseo. Rumi va contigo'], ve: { x: 0, z: -32.4 }, gente: [['bombarda', 0, -33.2, PI]], acc: { n: 'bombarda', f: (H) => H.escena('registro', () => H.sigue()) } },
   { id: 'ceremonia', zona: 'estadio', pos: [0, 9.6, 0], cine: 'ceremonia', tras: (H) => H.ranking(() => H.sigue(), 'Jornada 1. Eres el 64 de 64') },
   { id: 'j1', zona: 'estadio', pos: [0, 10.4, 0], amiga: 1, obj: ['Jornada 1: Butacón', 'Baja por el túnel hasta la pista'], ve: { x: 0, z: -4.6 }, pts: [pista(1, 'Butacón', 'antes1', 'butacon', 'easy', 13, 'Butacón es grande y mullido: tarda en ir hacia delante. Una dejada (I) cuando esté atrás vale oro.')] },
   { id: 'tras1', zona: 'estadio', pos: [-4.6, 6.0, W], cine: 'tras1' },
@@ -87,7 +88,7 @@ export const PASOS = [
   // ---- Capítulo tres ----
   { id: 'cuatro', zona: 'estadio', pos: [18.8, 1.6, PI], cine: 'cuatro', cap: 3 },
   { id: 'j6', zona: 'estadio', pos: [18.8, -1.6, W], libre: 1, amiga: 1, cap: 3, obj: ['Jornada 6: Tintero', 'Si ganas, podrás salir de la ciudad'], ve: { zona: 'estadio', x: 0, z: -4.6 }, ptz: 'estadio', pts: [pista(6, 'Tintero', 'antes6', 'tintero', 'normal', 11, 'Tintero tiene ocho brazos y una sola cabeza: cambia de ritmo. Alterna liftada y cortada (K) y se hará un nudo.')] },
-  { id: 'salvo', zona: 'ciudadela', pos: [0, 34, 0], cine: 'salvo', cap: 3 },
+  { id: 'salvo', zona: 'ciudadela', pos: [0, 120.4, 0], cine: 'salvo', cap: 3 },
   { id: 'fuera', zona: 'umbria', pos: [0, -56, PI], cine: 'fuera', cap: 3 },
   { id: 'inter3', zona: 'umbria', pos: [0, -46, PI], libre: 1, amiga: 1, cap: 3, req: ['ilmara', 'peaje'], da: ['ilmara', 'peaje', 'pan', 'runas', 'pesca'], obj: ['Llega a la aldea de las luces', 'Habla con Ilmara en el bosque y con Peaje en el puente'] },
   { id: 'aldea', zona: 'umbria', pos: [0, 21, PI], libre: 1, amiga: 1, cap: 3, da: ['setas'], obj: ['La luz verde', 'Cruza el puente y busca a Syrra en la aldea de las setas'], ve: { zona: 'umbria', n: 'syrra' }, ptz: 'umbria', acc: { n: 'syrra', f: (H) => H.escena('aldea', () => H.sigue()) } },
@@ -95,7 +96,7 @@ export const PASOS = [
   { id: 'dia7', zona: 'estadio', pos: [0, 10, 0], libre: 1, amiga: 1, cap: 3, obj: ['Lo que duerme en el lago', 'Ve al embarcadero de la Umbría y espera a la noche'], ve: { zona: 'umbria', x: 21.4, z: 10 }, ptz: 'umbria', pts: [{ x: 21.8, z: 10.0, r: 1.7, t: 'Esperar a la noche', s: 'El agua está quieta', ic: 'h_pista', f: (H) => H.pregunta('¿Esperamos aquí?', 'Cuando anochezca no podrás irte hasta que acabe.', 'Que anochezca', () => H.sigue()) }] },
   { id: 'lago', zona: 'umbria', pos: [20, 10, W], noche: 1, cap: 3, cine: 'lago', tras: (H) => H.partido({ rival: 'leviatan', venue: 'agua', jefe: 'leviatan', format: 'jefe', difficulty: 'easy', flojo: 0, vivo: false, aros: true, head: 'El que espera su bola', sub: 'Cuarto sello', consejo: 'Cuando el agua suba por un lado, juega por el otro. Y cuando abra la boca, remata: es lo que está esperando.' }) },
   { id: 'lago2', zona: 'umbria', pos: [20, 10, W], noche: 1, cap: 3, cine: 'lago2' },
-  { id: 'inter4', zona: 'umbria', pos: [16, 9.6, 0], libre: 1, amiga: 1, cap: 3, req: ['hilos'], da: ['hilos', 'clanes', 'setas'], obj: ['Tres hilos para un revés', 'Pide el oro a Dorna, el rojo a Gasha y el que no existe a Rácano'] },
+  { id: 'inter4', zona: 'umbria', pos: [16, 9.6, 0], libre: 1, amiga: 1, cap: 3, req: ['hilos'], da: ['hilos', 'clanes', 'setas'], obj: ['Tres hilos para un revés', 'Syrra necesita tres: oro (Dorna, en la forja), rojo (Gasha, en el campamento) y sombra (Rácano, en el mercadillo)'] },
   { id: 'tela', zona: 'umbria', pos: [-6.4, 46, PI], libre: 1, amiga: 1, cap: 3, obj: ['Remendar un revés', 'Lleva los tres hilos a Syrra'], ve: { zona: 'umbria', n: 'syrra' }, ptz: 'umbria', acc: { n: 'syrra', f: (H) => H.escena('tela', () => H.sigue()) } },
   { id: 'tequiero', zona: 'umbria', pos: [21.2, 10.3, 0], cap: 3, cine: 'tequiero' },
   { id: 'j8', zona: 'umbria', pos: [-6.4, 47, 0], libre: 1, amiga: 1, cap: 3, obj: ['Jornada 8: Yoru', 'La última de la liga. Vuelve al Coliseo'], ve: { zona: 'estadio', x: 0, z: -4.6 }, ptz: 'estadio', pts: [pista(8, 'Yoru', 'antes8', 'yoru', 'normal', 6, 'Yoru es zurdo: su derecha está en tu derecha. Mándale la bola a tu izquierda y tendrá que jugar de revés.')] },

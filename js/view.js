@@ -31,7 +31,7 @@ import { SHOTS, TECHS, SPIN_COL } from './shots.js';
 import { clamp, damp, smooth, lerp } from './util.js';
 const QUIETO = { x: 0, z: 0, run: false };
 
-const Q = { baja: 0, media: 1, alta: 2 };
+const Q = { minima: 0, baja: 0, media: 1, alta: 2 };
 const V = (x, y, z) => new THREE.Vector3(x, y, z);
 const h0 = (m) => { const b = m.yo.br; return b.in && b.ic && b.ic.ok ? b.ic : null; };
 export class View {
@@ -43,13 +43,13 @@ export class View {
     this.ballParts(); this.showroom(); this.applyQuality(); this.resize(); addEventListener('resize', () => this.resize());
     this.rec = { n: 480, i: 0, len: 0, t: new Float32Array(480), b: new Float32Array(480 * 3), p: new Float32Array(480 * POSE_N * 4) }; this.replay = null; this._p = new Float32Array(POSE_N);
   }
-  applyQuality() { const s = this.set(); this.q = Q[s.quality]; this.resize(); }
+  applyQuality() { const s = this.set(); this.q = Q[s.quality] ?? 1; this.min = s.quality === 'minima'; OJO.b = this.min ? 3 : s.quality === 'baja' ? 1 : 0; OJO.n = Math.max(OJO.n, OJO.b); if (!OJO.b) OJO.n = 0; OJO.d = { corta: .62, normal: 1, larga: 1.5 }[s.dist] || 1; OJO.g = { poca: .4, normal: 1, mucha: 1.4 }[s.gente] || 1; if (this.min) { OJO.d *= .8; OJO.g *= .5; } this.resize(); }
   /** La historia se ve más de cerca: píxel más gordo al pasear y más aún en las escenas */
   pixel(m) { if (this.pxm === m) return; this.pxm = m; this.resize(); }
   /** Un solo tamaño de píxel para toda la imagen, igual en todos los mapas y modos. Solo depende de la pantalla y de la calidad elegida */
   resize() {
-    const w = innerWidth, h = innerHeight, dpr = Math.max(1, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr), rows = (matchMedia('(pointer:coarse)').matches ? [420, 640, 900] : [540, 900, 1300])[this.q];
-    const co = matchMedia('(pointer:coarse)').matches, fi = this.pxm === 'cine' ? (co ? 270 : 480) : this.pxm === 'paseo' ? (co ? 400 : 640) : 0, k = this.kk || Math.max(1, Math.round(Math.min(W, H) / (fi ? fi * [.8, 1, 1.15][this.q] : rows))), lw = Math.ceil(W / k), lh = Math.ceil(H / k); this.px = k / dpr; this.r.setPixelRatio(1); this.r.setSize(lw, lh, false); this.canvas.style.width = lw * k / dpr + 'px'; this.canvas.style.height = lh * k / dpr + 'px'; this.cam.aspect = lw / lh; this.cam.updateProjectionMatrix(); this.w = w; this.h = h; this.lh = lh; this.post.size(lw, lh);
+    const w = innerWidth, h = innerHeight, dpr = Math.max(1, devicePixelRatio || 1), W = Math.round(w * dpr), H = Math.round(h * dpr), rows = (matchMedia('(pointer:coarse)').matches ? [420, 640, 900] : [540, 900, 1300])[this.q] * (this.min ? .76 : 1);
+    const co = matchMedia('(pointer:coarse)').matches, fi = this.pxm === 'cine' ? (co ? 270 : 480) : this.pxm === 'paseo' ? (co ? 400 : 640) : 0, k = this.kk || Math.max(1, Math.round(Math.min(W, H) / (fi ? fi * [.8, 1, 1.15][this.q] * (this.min ? .84 : 1) : rows))), lw = Math.ceil(W / k), lh = Math.ceil(H / k); this.px = k / dpr; this.r.setPixelRatio(1); this.r.setSize(lw, lh, false); this.canvas.style.width = lw * k / dpr + 'px'; this.canvas.style.height = lh * k / dpr + 'px'; this.cam.aspect = lw / lh; this.cam.updateProjectionMatrix(); this.w = w; this.h = h; this.lh = lh; this.post.size(lw, lh);
   }
   /** Fotograma de impacto a dos tintas: un parpadeo, solo en los golpes grandes */
   impacto(col, n = .055) { if (!this.set().effects) return; this.ivT = n * 2; this.ivN = n; this.post.U.uIc.value.set(col); }
@@ -182,14 +182,15 @@ export class View {
         const back = Math.min(38, Math.max(a.v, 11.2) + 16.2); p.set((u * .64) * s, 6.7 + portrait * 5 + Math.max(0, a.v - 12) * .12, (back + portrait * 6) * s); l.set((u * .40 + bu * .08) * s, 1.05 - portrait * 1.2, 1.5 * s); k = 5; const ht = m.phase === 'rally' ? m.heat : 0; p.y -= ht * .4; fov = (m.doble ? 29.4 : 27.4) + portrait * 20 - ht * 1.2 - (m.slow > 0 ? 4 : 0); this.nr = 11.4 + portrait * 6; this.rollT = clamp(a.vx * s, -7, 7) * -.0045 * (1 + ht); if (m.slow > 0) { k = 9; this.rollT += (m.lastShot && m.lastShot.target.x > 0 ? 1 : -1) * .05; } if (m.jefe) { p.y += .3; p.z += 1.1 * s; l.y += 2.2; fov += 10.2 - portrait * 5; } break;
       }
       case "menu": { const a = t * .045 + .55; const q = P[0]; void a; p.set(q.x + 1.2 + Math.sin(t * .2) * .5, 1.7 + Math.sin(t * .13) * .25, q.z - 4.6 + Math.sin(t * .17) * .4); l.set(q.x + (asp > 1 ? 1.15 : 0), 1.25, q.z + .3); fov = 40; k = 3.2; break; }
-      case 'fly': { const f = smooth(t / (o.dur || 4)); p.set(lerp(-17, 1, f), lerp(13, 5.4, f), lerp(40, 21, f)); l.set(lerp(3, 0, f), lerp(3, 1.6, f), lerp(-20, -6, f)); fov = 52; k = 40; break; }
+      case 'fly': { this.nr = 1; const f = smooth(t / (o.dur || 4)); p.set(lerp(-17, 1, f), lerp(13, 5.4, f), lerp(40, 21, f)); l.set(lerp(3, 0, f), lerp(3, 1.6, f), lerp(-20, -6, f)); fov = 52; k = 40; break; }
       case 'face': { const a = P[o.i], s = a.side; const q = t * .1; p.set(a.x + Math.sin(.42 + q) * 3.5 * s, 1.55, a.z - Math.cos(.42 + q) * 3.7 * s); l.set(a.x - (asp > 1 ? .55 * s : 0), 1.18, a.z); fov = 36; k = 40; break; }
       case 'vs': { const f = t * .16; p.set(4.6 - f, 1.35 + f * .2, -2.6 + f); l.set(0, 1.2, 0); fov = 46; k = 40; break; }
       case 'gig': { const f = smooth(clamp(t / (o.dur || 2.6), 0, 1)), G = this.av[1]; p.set(lerp(5.5, 3.2, f), lerp(1.6, 3.2, f), lerp(1.5, -1.5, f)); l.set(G.x || 0, lerp(3, 10.2, f), -21); fov = 56; k = 40; break; }
       case 'coin': { p.set(4.6 - t * .08, 1.75, 6.6); l.set(0, 1.15, 0); fov = 38; k = 40; break; }
-      case 'change': { const f = t / 6; p.set(lerp(4.5, 6.2, f), 1.5 + f * .5, lerp(9.5, 6.5, f)); l.set(-3.4, 1, lerp(-1, 1, f)); fov = 40; k = 40; break; }
-      case 'win': { if (o.i === 1 && this.av[1] && this.av[1].gig) { p.set(4 - t * .3, 2.4, 2); l.set(this.av[1].x, 9, -21); fov = 54; k = 40; break; } const a = P[o.i], n = o.near, q = n ? Math.sin(t * .35) * .6 : .5 + t * .24, D = n ? 4.3 : 4.9; p.set(a.x + Math.sin(q) * D, (n ? .75 : 1.1) + Math.sin(t * .3) * .2, a.z - Math.cos(q) * D * a.side); l.set(a.x, n ? 1.5 : 1.75, a.z); fov = n ? 52 : 48; k = 40; break; }
-      case 'replay': { const s = o.side || 1; p.set(6.8 * (o.alt ? -1 : 1), 2.1, 9.5 * s); const b = this.ball.position; l.set(clamp(b.x, -4, 4) * .5, .9, clamp(b.z, -12, 12) * .75); fov = 42; k = 7; break; }
+      case 'change': { this.nr = .6; const f = t / 6; p.set(lerp(4.5, 6.2, f), 1.5 + f * .5, lerp(9.5, 6.5, f)); l.set(-3.4, 1, lerp(-1, 1, f)); fov = 40; k = 40; break; }
+      case 'win': { this.nr = .6; if (o.i === 1 && this.av[1] && this.av[1].gig) { p.set(4 - t * .3, 2.4, 2); l.set(this.av[1].x, 9, -21); fov = 54; k = 40; break; } const a = P[o.i], n = o.near, q = n ? Math.sin(t * .35) * .6 : .5 + t * .24, D = n ? 4.3 : 4.9; p.set(a.x + Math.sin(q) * D, (n ? .75 : 1.1) + Math.sin(t * .3) * .2, a.z - Math.cos(q) * D * a.side); l.set(a.x, n ? 1.5 : 1.75, a.z); fov = n ? 52 : 48; k = 40; break; }
+      case 'replay': { // Esquina alta detrás de quien gana el punto: entran la pista entera, los dos jugadores y la bola; en el golpe final se acerca un poco
+        const b = this.ball.position, q = this.replay, e = q ? smooth(clamp(1 - (q.end - q.t - .4) / 1.4, 0, 1)) : 1, bz = clamp(b.z, -13, 13), bx = clamp(b.x, -5, 5), port = clamp(1.25 - asp, 0, .7), sg = -Math.sign(o.side || -1); if (!o.t0) { o.t0 = 1; this._ra = bz; this._rx = bx; const g = m && m.P[sg > 0 ? 0 : 1]; o.sx = g && g.x * 1 > 1.2 ? -1 : 1; } const sx = o.sx || 1; this._ra = damp(this._ra, bz, 3, dt); this._rx = damp(this._rx, bx, 3, dt); const y = this._ra * sg; p.set(sx * lerp(8.6, 7.2, e), lerp(6.4, 4.7, e) + port * 4, sg * (lerp(18.6, 16.4, e) + port * 8)); l.set(this._rx * .3 - sx * .9, lerp(.4, .9, e), sg * lerp(2.2, y * .34 + .8, .32)); fov = lerp(42, 37, e) + port * 12; k = 7; this.nr = .8; break; }
     }
     if (this.camCut) { this.cp.copy(p); this.cl.copy(l); this.fov = fov; this.camCut = false; } else { const e = 1 - Math.exp(-k * dt); this.cp.lerp(p, e); this.cl.lerp(l, e); this.fov = damp(this.fov, fov, 5, dt); }
     this.shakeK *= Math.exp(-dt * 9); this.cam.position.copy(this.cp); if (this.kv) { const k = this.kv, o = this.ko || (this.ko = V()); for (const a of ['x', 'y', 'z']) { k[a] += (-o[a] * 260 - k[a] * 20) * Math.min(dt, .03); o[a] += k[a] * Math.min(dt, .03); } this.cam.position.add(o); } if (this.shakeK > .001) { this.cam.position.x += Math.sin(this.t * 71) * this.shakeK; this.cam.position.y += Math.sin(this.t * 89) * this.shakeK; }
@@ -202,7 +203,7 @@ export class View {
   /** Si el equipo no llega al ritmo pedido se quita trabajo por pasos: menos gente y detalle a lo lejos, menos partículas y, si no basta, 30 imágenes por segundo. La nitidez no se toca nunca */
   tune(ms, goal = 17) { if (ms > 250 || this.lento) return; this.ta = this.ta ? this.ta * .96 + ms * .04 : ms; this.tn = (this.tn || 0) + 1; if (this.tn < 120) return; this.tn = 0; if (this.ta > goal * 1.22) { if (OJO.n < 3) OJO.n++; else if (this.ta > goal * 1.5) this.lento = true; } this.ta = 0; }
   /** Al cambiar de sitio se vuelve a probar con más detalle */
-  alivia() { OJO.n = Math.max(0, OJO.n - 1); this.lento = false; this.tn = -60; this.ta = 0; }
+  alivia() { OJO.n = Math.max(OJO.b || 0, OJO.n - 1); this.lento = false; this.tn = -60; this.ta = 0; }
   // ---------- Fotograma ----------
   frame(dt, m, ui) {
     this.t += dt; tickRackets(this.t); if (this.stadium) { this.stadium.update(dt, this.t); if (dt > 0 && this.set().effects) this.stadium.spawn(this.F, dt, KF); if (this.esc) this.esc.update(dt); if (this.clima) this.clima.update(dt, m); if (m && m.ball) this.stadium.bz = m.ball.z; }
@@ -294,13 +295,13 @@ export class View {
 
   // ---------- Repetición ----------
   record(b) { const R = this.rec, i = R.i; if (this.t - (this.recT || 0) < 1 / 62) return; this.recT = this.t; R.t[i] = this.t; R.b[i * 3] = b.x; R.b[i * 3 + 1] = b.y; R.b[i * 3 + 2] = b.z; for (let j = 0; j < this.av.length; j++) R.p.set((this.av[j].activo || this.av[j]).P, (i * 4 + j) * POSE_N); R.i = (i + 1) % R.n; R.len = Math.min(R.n, R.len + 1); }
-  startReplay(sec, side, alt) { const R = this.rec; if (R.len < 60) return false; const last = (R.i - 1 + R.n) % R.n, end = R.t[last]; let k = 1; while (k < R.len && end - R.t[(last - k + R.n) % R.n] < sec) k++; this.replay = { i: (last - k + 1 + R.n) % R.n, left: k - 1, t: R.t[(last - k + 1 + R.n) % R.n], end }; this.prevMode = [this.mode, this.camO]; this.setCam('replay', { side, alt }); this.ringM.visible = this.aim.visible = this.aim2.visible = this.land.visible = this.star.visible = false; return true; }
+  startReplay(sec, side, alt) { const R = this.rec; if (R.len < 60) return false; let last = (R.i - 1 + R.n) % R.n, len = R.len; const fin = Math.min(R.t[last], (this.recEnd || R.t[last]) + .7); while (len > 60 && R.t[last] > fin) { last = (last - 1 + R.n) % R.n; len--; } const end = R.t[last]; if (len < 45) return false; let k = 1; while (k < len && end - R.t[(last - k + R.n) % R.n] < sec) k++; this.replay = { i: (last - k + 1 + R.n) % R.n, left: k - 1, t: R.t[(last - k + 1 + R.n) % R.n], end }; this.prevMode = [this.mode, this.camO]; this.setCam('replay', { side, alt }); document.body.classList.add('repe'); this.ringM.visible = this.aim.visible = this.aim2.visible = this.land.visible = this.star.visible = false; return true; }
   playReplay(dt) {
-    const R = this.rec, q = this.replay; q.t += dt * .55; while (q.left > 1 && R.t[(q.i + 1) % R.n] < q.t) { q.i = (q.i + 1) % R.n; q.left--; } const a = q.i, b = (a + 1) % R.n, f = clamp((q.t - R.t[a]) / (R.t[b] - R.t[a] || 1), 0, 1);
-    this.setBall(lerp(R.b[a * 3], R.b[b * 3], f), lerp(R.b[a * 3 + 1], R.b[b * 3 + 1], f), lerp(R.b[a * 3 + 2], R.b[b * 3 + 2], f), null, dt);
-    for (let k = 0; k < this.av.length; k++) { const A = (a * 4 + k) * POSE_N, B = (b * 4 + k) * POSE_N; for (let i = 0; i < POSE_N; i++) this._p[i] = lerp(R.p[A + i], R.p[B + i], f); this.av[k].apply(this._p); if (this.av[k].par) this.av[k].sigue(this._p); } if (q.left <= 1) this.endReplay();
+    const R = this.rec, q = this.replay; q.t += dt * (q.end - q.t < 1.3 ? .42 : .85); while (q.left > 1 && R.t[(q.i + 1) % R.n] < q.t) { q.i = (q.i + 1) % R.n; q.left--; } const a = q.i, b = (a + 1) % R.n, f = clamp((q.t - R.t[a]) / (R.t[b] - R.t[a] || 1), 0, 1);
+    this.setBall(lerp(R.b[a * 3], R.b[b * 3], f), lerp(R.b[a * 3 + 1], R.b[b * 3 + 1], f), lerp(R.b[a * 3 + 2], R.b[b * 3 + 2], f), null, dt); this.ball.scale.multiplyScalar(1.35);
+    for (let k = 0; k < this.av.length; k++) { const A = (a * 4 + k) * POSE_N, B = (b * 4 + k) * POSE_N; for (let i = 0; i < POSE_N; i++) this._p[i] = lerp(R.p[A + i], R.p[B + i], f); { const g = R.p[A + 1], d = R.p[B + 1] - g; this._p[1] = g + Math.atan2(Math.sin(d), Math.cos(d)) * f; } this.av[k].apply(this._p); if (this.av[k].par) this.av[k].sigue(this._p); } if (q.left <= 1) this.endReplay();
   }
-  endReplay() { if (!this.replay) return; this.replay = null; this.setCam(this.prevMode[0], this.prevMode[1]); if (this.onReplayEnd) this.onReplayEnd(); }
+  endReplay() { document.body.classList.remove('repe'); if (!this.replay) return; this.replay = null; this.setCam(this.prevMode[0], this.prevMode[1]); if (this.onReplayEnd) this.onReplayEnd(); }
 
   // ---------- Sala de selección ----------
   showroom() {

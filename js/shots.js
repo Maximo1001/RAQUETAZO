@@ -89,7 +89,7 @@ export function strike(p, ball, req) {
   // Timing: temprano cruza la bola, tarde la abre y resta potencia
   const dn = clamp(req.dev / .2, -1, 1);
   if (tq === 'perfect') speed *= 1.1; else if (tq === 'late') speed *= .84; else if (tq === 'early') speed *= .9;
-  if (req.fin) { speed = (45 + s.srv * .04) * (p.arcade ? 1 : .84); top = 70; angle = undefined; }
+  if (req.fin) { speed = (40 + s.srv * .05) * (p.arcade ? 1 : .86); top = 70; angle = undefined; }
   const heat = req.heat || 0; if (type !== 'lob' && type !== 'drop') speed *= 1 + .34 * heat; // el peloteo largo calienta la bola
   speed *= (1 - .16 * req.stretch * req.stretch) * (req.k || 1) * (1 + .13 * (req.chg || 0)); if (req.tech) speed *= req.tech === 'fuego' ? 1.1 : req.tech === 'tierra' ? .97 : 1.04;
   // Tiro con rosca: cargado del todo y abierto, la bola sale por fuera y vuelve a entrar
@@ -101,15 +101,17 @@ export function strike(p, ball, req) {
   if (type === 'volley' && p.v > 7) depth = Math.max(depth, 7);
   if (type === 'lob' && req.oppV !== undefined) depth = Math.max(depth, Math.min(10.6, req.oppV + 5));
   // Bola entregada: el que ha perdido el dominio solo puede levantarla, corta y centrada
-  if (req.weak) { angle = 1.02; top = 30; side = 0; tu *= .35; depth = 5; }
+  if (req.weak) { angle = .80; top = 50; side = 0; tu *= .5; depth = 6.2; }
   const to = { x: tu * p.side, z: -depth * p.side };
-  const sol = solveShot(ball, to, { speed, angle, top, side, minClear: S.clear * (p.v < 8 ? .6 : 1) });
+  let sol = solveShot(ball, to, { speed, angle, top, side, minClear: S.clear * (p.v < 8 ? .6 : 1) });
+  // Con cualquier gravedad y desde cualquier sitio, el tiro que has pedido tiene que poder pasar la red
+  for (let a = angle ?? .12, n = 0; sol.clear < (type === 'drop' ? .20 : .09) && n < 12; n++) sol = solveShot(ball, to, { angle: a += .06, top, side, minClear: S.clear });
   // Dispersión física: se aplica a la salida, así la bola puede irse larga, ancha o a la red
   const A = accuracy(p, req.kind, type);
   let sg = (.5 + (100 - A) * .021) * S.err * TM[tq] * (1 + 1.25 * req.stretch * req.stretch) * (1 + .3 * req.run) * (1 + .4 * (1 - p.energy));
   sg *= (1 + .7 * Math.max(0, pw - .5)) * (req.errMul || 1) * (1 + clamp((req.pace - 13) / 26, 0, .5)) * (1 + .95 * heat);
   const D = Math.PI / 180;
-  sol.az += gaussT() * sg * D; sol.el += (gaussT() * sg * .7 + (tq === 'early' ? .35 : tq === 'late' ? -.25 : 0)) * D; sol.speed *= 1 + gaussT() * sg * .013;
+  if (p.arcade && type === 'drop') sg *= .5; sol.az += gaussT() * sg * D; sol.el += (gaussT() * sg * .7 + (tq === 'early' ? .35 : tq === 'late' ? -.25 : 0)) * D; sol.speed *= 1 + gaussT() * sg * .013;
   applyShot(ball, sol, top, side);
   return { rosca, type, kind: req.kind, timing: tq, speed: sol.speed, top, target: to, sigma: sg, clear: sol.clear, flight: sol.t };
 }

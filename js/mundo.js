@@ -13,6 +13,7 @@ import { gentesDe, sitios, elige } from './puertas.js';
 import { poda, FRONTERA, frontera } from './sendas.js';
 import { VECINOS } from './data/vecinos.js';
 import { PAREJAS, MURMULLOS } from './data/charla.js';
+import { Rejilla } from './hist/rejilla.js';
 import { Obra, matObra, pisoObra, obras } from './hist/obra.js';
 const PI = Math.PI, C = (c) => new THREE.Color(c), R = Math.random, p0 = 'pelvis';
 export const hoy = () => { const d = new Date(); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
@@ -23,10 +24,11 @@ export const mundo = {
     this.pos = { x: Z.start[0], z: Z.start[1], vx: 0, vz: 0, face: Z.start[2] || 0, a: 0 }; this.zones = Z.zones; this.HX = Z.lim[0]; this.HZ = Z.lim[1]; this.som = []; this.tap = []; const b = this.b = Z.obra ? new Obra() : new Build(); if (Z.obra) this.wm = matObra(this, Z); this.rn = rng(Z.seed || 7); if (Z.antes) Z.antes(this); Z.build(this, b, this.rn);
     this.sm = this.own_(charMat({ skinned: false, side: THREE.DoubleSide })); this.sg = Z.zones.map((z) => { const o = new THREE.Mesh(emblem(z.ic || z.id), this.sm); o.scale.setScalar(z.k || 1.5); o.position.set(z.ex ?? z.bx, z.y, z.ez ?? z.bz); o.userData.y = z.y; this.g.add(o); return o; });
     if (Z.gente) this.gentio(Z.gente, Z.asientos); this.pts.push(...(Z.sits || []).map((s) => ({ k: 'sit', r: 1.6, t: 'Sentarse', s: 'Descansar y mirar', ic: 'duo', ...s }))); (Z.secretos || []).forEach((s, i) => this.pts.push({ k: 'secreto', i, x: s[0], z: s[1], r: 1.5, t: 'Examinar', s: '¿Qué es esto?', ic: 'encargo', txt: s[2], n: s[3] })); const D = hoy(), T = Z.tesoros || []; for (let i = 0; i < Math.min(3, T.length); i++) { const q = T[(D * 7 + i * 5) % T.length]; if (!this.pts.some((k) => k.k === 'tesoro' && k.x === q[0])) this.pts.push({ k: 'tesoro', i: q[0] + ',' + q[1], x: q[0], z: q[1], r: 1.4, t: Z.cava || 'Escarbar', s: 'Algo brilla aquí', ic: 'caza' }); }
-    elige(this); if (!Z.obra) poda(this, b); this.piso(Z); if (Z.obra) { b.trozos(this); if (Z.fin) Z.fin(this); } else parte(this, b.mesh(this.wm).geometry, this.wm, this.g);
+    elige(this); if (!Z.obra) poda(this, b); this.piso(Z); if (Z.obra) { if (Z.reja) { this.reja = new Rejilla(b.d, Z.reja.L, [Z.start, ...(Z.reja.ini || [])], Z.reja.R, Z.reja.agua, this.tap.filter((q) => q[4] !== 1 || q[5] !== 0 || q[2] !== q[3])); this.col = this.col.filter((c) => c.vivo); } b.trozos(this); if (Z.fin) Z.fin(this); } else parte(this, b.mesh(this.wm).geometry, this.wm, this.g);
     this.evT = 22 + R() * 18;
   },
   dentroZ(x, z) {
+    if (this.reja) return this.reja.cerca(x, z);
     let X = 0, Y = 0, bd = 1e12; for (const a of this.ar ? this.zo.area.concat(this.ar) : this.zo.area) { let u, v; if (a.length === 3) { const dx = x - a[0], dz = z - a[1], l = Math.hypot(dx, dz), k = l > a[2] ? a[2] / l : 1; u = a[0] + dx * k; v = a[1] + dz * k; } else { u = Math.max(a[0], Math.min(a[1], x)); v = Math.max(a[2], Math.min(a[3], z)); } const q = (u - x) ** 2 + (v - z) ** 2; if (q < 1e-9) return [x, z]; if (q < bd) { bd = q; X = u; Y = v; } } return [X, Y];
   },
   /** Suelo entero de la zona en un sombreador: la zona pone el color c y el tono q en cada punto p */
