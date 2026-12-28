@@ -12,7 +12,8 @@ import * as M1 from './arenas.js';
 import { SUELO } from './escenas.js';
 import * as M2 from './arenas2.js';
 import * as M3 from './hist/coliseo.js';
-const MAS = { ...M1, ...M2, corona: M3.corona, FLOOR: { ...M1.FLOOR, ...M2.FLOOR, ...M3.FLOOR }, SITIO: { ...M1.SITIO, ...M2.SITIO, ...M3.SITIO }, VIDA: { ...M1.VIDA, ...M2.VIDA }, spawn: (S, F, K) => (M2.VIDA[S.id] ? M2 : M1).spawn(S, F, K) };
+import * as M4 from './arenas3.js';
+const MAS = { ...M1, ...M2, corona: M3.corona, templo: M4.templo, FLOOR: { ...M4.FLOOR, ...M1.FLOOR, ...M2.FLOOR, ...M3.FLOOR }, SITIO: { ...M4.SITIO, ...M1.SITIO, ...M2.SITIO, ...M3.SITIO }, VIDA: { ...M4.VIDA, ...M1.VIDA, ...M2.VIDA }, spawn: (S, F, K) => (M2.VIDA[S.id] ? M2 : M4.VIDA[S.id] ? M4 : M1).spawn(S, F, K) };
 export { THEME };
 const PI = Math.PI, V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), C = (c) => new THREE.Color(c), IMG = new Map();
 const image = (u) => { if (!IMG.has(u)) IMG.set(u, new Promise((ok, no) => { const i = new Image(); i.onload = () => ok(i); i.onerror = () => { IMG.delete(u); no(new Error('Falta ' + u)); }; i.src = u; })); return IMG.get(u); };
@@ -44,7 +45,16 @@ export class Build extends Sculpt {
 }
 const SITIO = { agua: 'Lago Rojo', aire: 'Monasterio del Viento', fuego: 'La Caldera', tierra: 'Claro del Zigurat', cosmos: 'Altar del Eclipse', ...MAS.SITIO };
 /** Filas del público (assets/crowd.png) que llenan cada arena */
-const GENTE = { agua: [0], aire: [1], fuego: [2], tierra: [3], cosmos: [4], hielo: [5], neon: [4, 0, 2, 1], desierto: [6], piramides: [6, 6, 3], coloso: [6, 6, 2], setas: [3, 4, 0], arrecife: [0, 0, 5], corona: [3, 1, 0, 6, 2] };
+const GENTE = { agua: [0], aire: [1], fuego: [2], tierra: [3], cosmos: [4], hielo: [5], neon: [4, 0, 2, 1], desierto: [6], piramides: [6, 6, 3], coloso: [6, 6, 2], setas: [3, 4, 0], arrecife: [0, 0, 5], templo: [1, 0, 3], corona: [3, 1, 0, 6, 2] };
+/** Dibujo propio en el centro de cada pista: se ve al fondo de cada punto sin comerse las líneas. r radio, g ángulo, k cuánto pinta */
+const MOTIVO = {
+  agua: `vec2 t=p/vec2(1.5,.75);t.x+=mod(floor(t.y),2.)*.5;vec2 f=vec2(fract(t.x)-.5,fract(t.y));float d=length(vec2(f.x,f.y*.5)),o=min(abs(d-.46),min(abs(d-.32),abs(d-.18)));if(d<.5&&o<.022)k=.16*smoothstep(4.6,1.5,abs(a.y-6.));if(abs(r-2.4)<.05||abs(r-2.62)<.03)k=.5;if(r<2.3){float s=fract(g/6.2832*3.+r*.55);k=max(k,s<.34?.34:0.);if(r<.3)k=.5;}`,
+  aire: `if(r<2.9){for(int i=0;i<3;i++){float q0=g+float(i)*2.0944,sp=abs(fract((q0-log(r+.25)*2.6)/6.2832)-.5);if(sp>.455&&r>.35)k=.48;}if(abs(r-2.85)<.045||r<.24)k=.52;}if(abs(r-3.15)<.03)k=.4;`,
+  fuego: `float n=vn(p*1.1)*.6;if(r<3.0){float f=1.7+1.0*pow(abs(fract(g/6.2832*8.)-.5)*2.,1.8);if(r<f&&r>f-.16)k=.62;if(abs(r-1.15)<.05||r<.35)k=.6;if(r<f-.3&&r>1.25&&abs(fract(g/6.2832*8.)-.5)<.05)k=.5;}if(abs(r-3.0)<.05)k=.55;float cr=abs(vn(p*.9+n)-.5)*2.;if(cr<.035&&fb(p*.5)>.52){c=mix(c,vec3(1.,.55,.20),.7);q=.66;}`,
+  tierra: `if(r<3.0){if(abs(r-2.95)<.05||abs(r-2.2)<.04||abs(r-1.0)<.04)k=.42;float s=fract(g/6.2832*16.);if(r>2.3&&r<2.85&&(s<.12||(s<.62&&abs(r-2.72)<.05)||(s>.5&&s<.62&&r>2.45)))k=.42;if(r>1.1&&r<2.1&&abs(fract(g/6.2832*4.+.125)-.5)*r*1.55<.30*(2.15-r))k=.36;if(r<.4)k=.42;}`,
+  cosmos: `for(int i=0;i<4;i++){float R=.8+.72*float(i),o=uTime*(.32-.06*float(i))+float(i)*1.9;if(abs(r-R)<.028)k=.42;if(length(p-R*vec2(sin(o),cos(o)))<.10+.03*float(i)){k=.9;glow=1.;}}if(r<.34)k=.75;`,
+  hielo: `float s=abs(fract(g/1.0472+.5)-.5)*1.0472*r,x=r*cos((fract(g/1.0472+.5)-.5)*1.0472);if(r<2.8&&s<.05)k=.55;for(int i=0;i<3;i++){float X=.7+.62*float(i);if(s<.52&&abs(x-s*.8-X)<.05)k=.55;}if(r<.22||abs(r-3.0)<.04)k=.5;`,
+};
 const FLOOR = {
   ...MAS.FLOOR,
   // Dibujo del suelo: recibe p (metros), e (dentro de la pista), y modifica q (tono) y c (color)
@@ -68,7 +78,11 @@ export class Stadium {
       fragmentShader: `uniform vec3 uSun,uCool,uWarm,cIn,cOut,cL,uGlowC,uMC;uniform vec4 uGlow,uMech[4];uniform float uTime,uTide;uniform vec2 uJ;varying vec3 w;uniform float uMoj,uTipo;${NOISE}${PANO}${BAY}${NOCHE}
       void main(){vec2 p=w.xz,a=abs(p);bool e=a.x<5.485&&a.y<11.885;float q=.62,glow=0.;vec3 c=e?cIn:cOut;
       {${FLOOR[this.id]}}
+      ${MOTIVO[this.id] ? `if(e){float r=length(p),g=atan(p.x,p.y),k=0.;{${MOTIVO[this.id]}}if(k>0.&&glow<.5){c=mix(c,cL,k*.62);q+=.03;}else if(k>0.){c=cL;q=.72;}}` : ''}
       ${SUELO[this.id] ? `if(uJ.x>0.){float rr=p.y+24.+(vn(p*.6)-.5)*6.,F=uJ.y;if(rr<uJ.x){q=.62;c=e?cIn:cOut;${SUELO[this.id]}}if(uJ.x<61.&&abs(rr-uJ.x)<.35){c=vec3(1.,.97,.86);glow=1.;}}` : ''}
+      // Vida de la pista: desgaste donde se pisa, rozaduras de zapatilla, polvo en el pasillo y la sombra de la red
+      if(e&&glow<.5){float de=length(vec2(p.x*.30,(a.y-11.3)*.75)),wr=smoothstep(1.,.15,de)*smoothstep(.30,.62,fb(p*vec2(1.6,2.6)+3.));q+=wr*.13;float sc=vn(vec2(p.x*2.2+p.y*3.4,p.y*1.1-p.x*2.))*smoothstep(.75,.35,de);if(sc>.70)q-=.09;float t2=length(vec2(p.x,a.y-6.4)*vec2(.45,.9));q+=.06*smoothstep(1.,.2,t2)*vn(p*3.);}
+      float nz=-uSun.z/max(uSun.y,.35)*.98;if(a.x<5.6&&p.y*nz>0.&&a.y<abs(nz)&&glow<.5)q-=a.y>abs(nz)-.10?.15:.075;
       if(e&&a.x>4.115)q-=.07;if(!e){float r=max(a.x-5.485,a.y-11.885);if(r<.34&&r>.0)q-=.20;}
       q-=.30*smoothstep(1.6,.0,min(${HX.toFixed(2)}-a.x,${HZ.toFixed(2)}-a.y));
       float s=dot(normalize(p+vec2(.001)),normalize(uSun.xz));q+=.10*s*smoothstep(3.,16.,length(p));
@@ -171,7 +185,7 @@ float ph=aP.w*40.,w=uTime*(2.6+uEx*4.)+ph,t=sin(w)*(.18+uEx*.42);vec3 p=vec3(0.,
   }
   /** Palcos con toldo, focos, megafonía y torre de cámara */
   extras(b) {
-    const P = this.P, A = this.T.acc, W = P.roof[1], W2 = P.roof[3], N = { corona: ['#8e1238', '#ffc83a'], agua: ['#d8433c', '#fff0cf'], aire: ['#36988f', '#fff4e0'], fuego: ['#c23a34', '#ffa132'], tierra: ['#efb860', '#a85a44'], cosmos: ['#5c44a0', '#a6e2dc'], hielo: ['#d8433c', '#ffffff'], neon: ['#ff3ca0', '#14122a'], desierto: ['#28a0a0', '#fff0cf'], piramides: ['#3c8ca4', '#ffd48c'], coloso: ['#dc5044', '#fff0cf'], setas: ['#cc3c84', '#e8f4e8'], arrecife: ['#ff8c84', '#e0faf0'] }[this.id], JV = this.id === 'hielo' ? P.tD[2] : this.id === 'neon' ? P.tD[3] : this.id === 'setas' ? P.tD[4] : P.tA[3], p = 'pelvis';
+    const P = this.P, A = this.T.acc, W = P.roof[1], W2 = P.roof[3], N = { corona: ['#8e1238', '#ffc83a'], agua: ['#d8433c', '#fff0cf'], aire: ['#36988f', '#fff4e0'], fuego: ['#c23a34', '#ffa132'], tierra: ['#efb860', '#a85a44'], cosmos: ['#5c44a0', '#a6e2dc'], hielo: ['#d8433c', '#ffffff'], neon: ['#ff3ca0', '#14122a'], desierto: ['#28a0a0', '#fff0cf'], piramides: ['#3c8ca4', '#ffd48c'], coloso: ['#dc5044', '#fff0cf'], setas: ['#cc3c84', '#e8f4e8'], arrecife: ['#ff8c84', '#e0faf0'], templo: ['#c03038', '#f2bc48'] }[this.id], JV = this.id === 'hielo' ? P.tD[2] : this.id === 'neon' ? P.tD[3] : this.id === 'setas' ? P.tD[4] : P.tA[3], p = 'pelvis';
     for (const s of [-1, 1]) { const x = s * 17.6; b.bx(x, 4.55, 0, 3.0, .24, 9.4, W2); b.bx(s * 16.15, 5.0, 0, .12, .75, 9.4, W); b.bx(s * 16.10, 5.42, 0, .22, .10, 9.5, P.roof[4]); for (const z of [-4.5, 0, 4.5]) { b.post(s * 16.3, 4.6, z, 3.1, .08, W); b.post(s * 19.0, 4.6, z, 3.7, .08, W); } for (let i = 0; i < 10; i++) { const z = -4.5 + i; b.bx(x, 7.95, z, 3.6, .10, 1.0, N[i % 2], { r: [0, 0, s * .20] }); b.plate(p, [[-.5, 0], [.5, 0], [.5, -.30], [0, -.55], [-.5, -.30]], .05, N[i % 2], { at: [s * 15.86, 7.62, z], r: [0, PI / 2, 0] }); } for (const z of [-3, 0, 3]) { b.lathe(p, [x, 7.0, z], [[0, .16], [.10, .24], [.34, .22], [.40, .06]], '#ffe9a0', { k: 4, sides: 8 }); b.tube(p, [[x, 7.4, z], [x, 7.8, z]], .02, W, { sides: 3, n: 1 }); } for (let i = 0; i < 9; i++) this.seats.push([s * 16.75, 4.72, -4 + i, s, 7]);
       // Focos y altavoces en las cuatro esquinas del graderío
       for (const z of [-17.6, 17.6]) { b.post(s * 19.6, 4.4, z, 6.8, .13, W, { sides: 6 }); b.bx(s * 19.2, 11.2, z, 1.0, 1.1, 2.0, P.rock[1], { r: [0, 0, s * .25] }); for (let i = 0; i < 6; i++) b.ell(p, [s * 18.70, 10.95 + (i % 2) * .5, z - .6 + Math.floor(i / 2) * .6], [.10, .20, .22], '#fff6d0', { k: 4, sides: 7, n: 4 }); b.bx(s * 19.2, 9.2, z, .6, 1.3, .8, P.rock[0]); for (const y of [8.9, 9.5]) b.ell(p, [s * 18.9, y, z], [.05, .22, .22], A, { sides: 8, n: 4 }); }

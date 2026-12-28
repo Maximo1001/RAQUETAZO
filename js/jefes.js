@@ -33,6 +33,12 @@ export const JEFES = {
     { n: 'Manotazos', d: 'Cuando veas la sombra de una mano, corre.', m: { mano: 1 } },
     { n: 'Tormenta de arena', d: 'La pista se ladea y las manos caen de dos en dos.', m: { inclina: 1, mano: 2 } }] },
 };
+/** Cataclismo: el ataque enorme de cada jefe. Avisa en el suelo, cae por turnos y siempre deja un hueco. s: orden de caída */
+export const CATA = {
+  leviatan: { n: 'La gran marea', d: 'Una muralla de agua. Busca el hueco.', s: 'muro' }, vendaval: { n: 'Mil plumas', d: 'Caen en corro a tu alrededor. No te muevas de donde estás.', s: 'corro' },
+  penon: { n: 'Media montaña', d: 'Una sí y una no. Colócate entre las sombras.', s: 'dama' }, dragon: { n: 'Lluvia de fuego', d: 'Barre la pista de lado a lado.', s: 'barre' },
+  ojo: { n: 'La mirada', d: 'Un rayo cruza la pista. Sal de la línea.', s: 'raya' }, mamut: { n: 'Alud', d: 'Baja por el centro y se abre. Vete a una esquina.', s: 'abre' }, duna: { n: 'Las manos del desierto', d: 'Se cierran sobre ti. Al centro.', s: 'cierra' },
+};
 export const JEFE_IDS = Object.keys(JEFES);
 const HP = { easy: 9, normal: 12, hard: 15, expert: 18 }, CO = { easy: 6, normal: 6, hard: 5, expert: 5 };
 export class Jefe {
@@ -48,7 +54,7 @@ export class Jefe {
   }
   /** Tras cada punto: ¿cambia de fase? */
   check() { const s = this.m.score; if (this.f < 2 && s.hp[1] > 0 && s.hp[1] <= this.corte(this.f)) { this.f++; this.M = this.fase.m; s.hp[0] = Math.min(s.max[0], s.hp[0] + 1); const g = this.m.surf.g; setGravity(g * (this.M.luna ? .6 : 1)); this.m.mod = this.M.turbo ? 'turbo' : 'normal'; this.m.brain[1].L = { ...this.m.brain[1].L, err: this.m.brain[1].L.err * .93 }; return true; } return false; }
-  point() { this.haz = []; this.golpes = 0; this.t = 0; this.next = 1.1; AIRE.x = 0; AIRE.pozo = null; this.lk = 0; this.muros = []; this.n++; }
+  point() { this.haz = []; this.golpes = 0; this.t = 0; this.next = 1.1; this.cataOk = 5 + Math.floor(Math.random() * 3); AIRE.x = 0; AIRE.pozo = null; this.lk = 0; this.muros = []; this.n++; }
   end() { this.haz = []; this.muros = []; AIRE.x = 0; AIRE.pozo = null; this.lk = 0; }
   /** Justo antes de cada golpe: las fuerzas cambian aquí, así cada vuelo es coherente de principio a fin */
   pre(p, serve) {
@@ -66,7 +72,7 @@ export class Jefe {
     const m = this.m, M = this.M, p = m.P[0], now = m.now; this.t += dt;
     if (AIRE.x && m.rally > 1) p.x = clamp(p.x + AIRE.x * dt * .20, -9.8, 9.8);
     if (M.mueve) for (const q of this.muros) q.x = clamp(q.x0 + Math.sin((now - q.t) * 1.1 + q.ph) * 1.2, -4, 4);
-    if (this.t > this.next && m.rally > 1) this.spawn();
+    if (this.cataOk && m.rally >= this.cataOk && m.lastHitter === 1 && this.t > 2) { this.cataOk = 0; this.cataclismo(); } else if (this.t > this.next && m.rally > 1) this.spawn();
     for (const h of this.haz) {
       if (h.k === 'ola') { h.x += h.v * dt; if (!h.hit && Math.abs(h.x - p.x) < .7) { h.hit = 1; if (p.dashT > 0) m.emit('esquiva', { p }); else { p.slowT = Math.max(p.slowT, .55); h.push = .45; m.emit('jefeDa', { k: 'ola', x: p.x, z: p.z }); } } if (h.push > 0) { h.push -= dt; p.x = clamp(p.x + h.v * .62 * dt, -9.8, 9.8); } if (Math.abs(h.x) > 11) h.off = 1; }
       else if (h.k === 'nieve') { h.z += h.v * dt; h.x += (h.d || 0) * dt; const d = Math.hypot(h.x - p.x, h.z - p.z); if (!h.hit && d < h.r + .42) { h.hit = 1; if (p.dashT > 0) { h.off = 1; m.emit('esquiva', { p, roto: 1, x: h.x, z: h.z }); } else { h.off = 1; this.golpea('nieve', h); } } if (Math.abs(h.z) > 19) h.off = 1; }
@@ -74,6 +80,17 @@ export class Jefe {
       else if (!h.done && now >= h.at) { h.done = 1; m.emit('jefeBum', { k: h.k, x: h.x, z: h.z, r: h.r }); if (Math.hypot(h.x - p.x, h.z - p.z) < h.r + .15 && !(p.dashT > 0)) this.golpea(h.k, h); } else if (h.done && now > h.at + .55) h.off = 1;
     }
     if (this.haz.some((h) => h.off)) this.haz = this.haz.filter((h) => !h.off);
+  }
+  cataclismo() {
+    const m = this.m, p = m.P[0], s = p.side, C = CATA[this.id], L = [], X = [-4.8, -2.4, 0, 2.4, 4.8], v0 = clamp(p.v, 5, 13.2), add = (x, dv, t) => L.push([x, clamp(v0 + dv, 1.8, 15.6), t]); let g = X.map((x, i) => [Math.abs(x - p.x) + Math.random() * 2.4, i]).filter((q) => Math.abs(X[q[1]] - p.x) > .9).sort((a, b) => a[0] - b[0])[0][1];
+    if (C.s === 'muro') X.forEach((x, i) => { if (i !== g) { add(x, -1.2, 0); add(x, 1.2, .08); } });
+    else if (C.s === 'barre') { const d = g > 2 ? 1 : -1; X.forEach((x, i) => { if (i !== g) { const q = d > 0 ? i : 4 - i; add(x, -1.0, q * .17); add(x, 1.4, q * .17 + .08); } }); }
+    else if (C.s === 'dama') X.forEach((x, i) => { add(x, i % 2 ? -1.3 : 1.3, (i % 2) * .4); if (i % 2 === 0) add(x, -3.6, .2); });
+    else if (C.s === 'corro') for (let i = 0; i < 8; i++) { const a = i / 8 * 6.283; L.push([clamp(p.x + Math.sin(a) * 2.7, -7, 7), clamp(v0 + Math.cos(a) * 2.7, 1.8, 16), i % 2 * .22]); }
+    else if (C.s === 'raya') { const d = Math.random() < .5 ? 1 : -1; for (let i = 0; i < 8; i++) L.push([(-6.3 + i * 1.8) * d, clamp(v0 + (i - 3.5 - p.x * d / 1.8 * .5) * .55, 1.8, 16), i * .07]); }
+    else if (C.s === 'abre') { add(0, -1.2, 0); add(0, 1.2, .06); for (const q of [-1, 1]) { add(q * 2.3, -1.2, .20); add(q * 2.3, 1.2, .26); } }
+    else for (const q of [-1, 1]) { add(q * 6.6, 0, 0); add(q * 4.5, -1.3, .22); add(q * 4.5, 1.3, .28); add(q * 2.5, 0, .5); }
+    const lag = 1.5 / (.8 + this.hard * .2); for (const [x, v, t] of L) this.haz.push({ k: 'cata', x, z: v * s, r: 1.18, t: m.now, at: m.now + lag + t }); this.next = Math.max(this.next, this.t + lag + 2); m.emit('cata', { n: C.n, d: C.d, id: this.id });
   }
   /** Una trampa te alcanza: te frena, te quita dominio y te corta la carga */
   golpea(k, h) { const m = this.m, p = m.P[0]; this.hurtN++; p.slowT = Math.max(p.slowT, k === 'tornado' ? .8 : .7); p.downT = Math.max(p.downT, .28); p.chg = 0; p.hurt = m.now; m.dom = clamp(m.dom - .16, -1, 1); m.emit('jefeDa', { k, x: p.x, z: p.z }); void h; }

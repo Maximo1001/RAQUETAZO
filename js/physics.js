@@ -17,22 +17,33 @@ export function makeBall() {
 export const speedOf = (b) => Math.hypot(b.vx, b.vy, b.vz);
 
 /** Técnicas elementales: alteran el vuelo de la bola hasta su primer bote */
-export const TECH = { agua: { w: 7.4, a: 1.15 }, aire: { t: .42, up: .15, down: 2.15 }, cosmos: { a: .26, b: .62, k: .28 }, glam: { t: .34, a: .58, b: 1.42 } };
+export const TECH = { agua: { w: 7.4, a: 1.15 }, aire: { t: .42, up: .15, down: 2.15 }, cosmos: { a: .26, b: .62, k: .28 }, glam: { t: .34, a: .58, b: 1.42 }, loto: { t: .30, a: .70, b: 1.30 } };
 /** Fuerzas de los jefes: viento lateral y pozo de gravedad */
 export const AIRE = { x: 0, pozo: null };
+/** Salto lateral de la bola: un portal la saca d metros a la derecha de su marcha */
+const salta = (b, d) => { const h = Math.hypot(b.vx, b.vz) || 1; b.x += b.vz / h * d; b.z -= b.vx / h * d; };
 export function integrate(b, dt) {
   let gk = 1, lat = 0;
   if (b.tech) {
-    b.tt += dt; const t = b.tt;
+    b.tt += dt; const t = b.tt; if (b.tm === 'doble') dt *= t < .16 ? 1.25 : t < .34 ? .55 : t < .5 ? 1.35 : t < .66 ? .7 : 1.25;
     if (b.tech === 'agua') lat = TECH.agua.w ** 2 * TECH.agua.a * Math.cos(TECH.agua.w * t) * b.ts;
     else if (b.tech === 'aire') gk = t < TECH.aire.t ? TECH.aire.up : TECH.aire.down;
-    else if (b.tech === 'cosmos' && t > TECH.cosmos.a && t < TECH.cosmos.b) dt *= TECH.cosmos.k; else if (b.tech === 'glam') dt *= t < TECH.glam.t ? TECH.glam.a : TECH.glam.b;
+    else if (b.tech === 'cosmos' && t > TECH.cosmos.a && t < TECH.cosmos.b) dt *= TECH.cosmos.k; else if (b.tech === 'loto') { dt *= t < TECH.loto.t ? TECH.loto.a : TECH.loto.b; if (t > TECH.loto.t && t < .55) gk = .3; } else if (b.tech === 'glam') dt *= t < TECH.glam.t ? TECH.glam.a : TECH.glam.b;
   }
   if (b.sup) {
-    b.tt += dt; const t = b.tt, h = Math.hypot(b.vx, b.vz);
+    const t0 = b.tt; b.tt += dt; const t = b.tt, h = Math.hypot(b.vx, b.vz), ya = b.z * b.vz > 0, pasa = (q) => t0 < q && t >= q;
     if (b.sup === 'reloj') { if (t > .20) dt *= t < 1.05 ? .10 : 2.1; }
     else if (b.sup === 'zigzag') { if (h > 14 || t < .8) lat = 128 * (Math.cos(12.6 * t) > 0 ? 1 : -1) * b.ts; }
     else if (b.sup === 'canguro') gk = 1 + 3.6 * Math.cos(13.5 * t);
+    else if (b.sup === 'eco') dt *= t < .28 ? .62 : t < .56 ? 1 : 1.75;
+    else if (b.sup === 'doble') dt *= (t > .18 && t < .46) || (t > .62 && t < .92) ? .10 : 1.7;
+    else if (b.sup === 'portal') { if (pasa(.40)) salta(b, 2.7 * b.ts); if (t > .40 && t < .50) dt *= .3; }
+    else if (b.sup === 'espiral') { lat = 96 * Math.cos(14 * t) * b.ts; gk = 1 + 6.5 * Math.sin(14 * t); }
+    else if (b.sup === 'guillotina') { if (ya && Math.abs(b.z) > 2.6) gk = 8; }
+    else if (b.sup === 'quiebro') { if (ya) lat = 40 * b.ts; }
+    else if (b.sup === 'columpio') lat = 52 * Math.cos(5.6 * t) * b.ts;
+    else if (b.sup === 'dosmil') dt *= t < .20 ? 1 : t < .34 ? .16 : t < .60 ? 1.25 : 2.0;
+    else if (b.sup === 'anillo') { if (pasa(.62)) salta(b, 2.4 * b.ts); dt *= t > .20 && t < .62 ? .06 : 1.55; }
     else if (b.sup === 'meteoro') { if (t > .34) gk = b.vy > 0 ? 2.4 : 6.5; }
   }
   const v = Math.hypot(b.vx, b.vy, b.vz), w = Math.hypot(b.wx, b.wy, b.wz);
@@ -64,7 +75,7 @@ export const ZONES = { el: null, list: [] };
 export const inZone = (x, z) => (ZONES.el ? ZONES.list.find((q) => (x - q.x) ** 2 + (z - q.z) ** 2 < q.r * q.r) : null);
 function zone(b, q) {
   const h = (k, v) => { b.vx *= k; b.vz *= k; b.vy *= v; };
-  switch (ZONES.el) { case 'agua': h(1.16, .56); break; case 'aire': h(.80, 1); b.vy = Math.max(b.vy * 1.25, 6.9); break; case 'fuego': h(1.30, 1.02); break; case 'tierra': h(.86, 1); b.vy = Math.max(b.vy, 4.6); b.vx += q.s * 3.4; break; case 'hielo': h(1.34, .52); break; case 'neon': h(1.04, 1.06); b.vx = -b.vx * 1.15 + q.s * 1.2; break; case 'piramides': h(.86, 1); b.vy = Math.max(b.vy * 1.3, 7.9); break; case 'coloso': h(.96, 1); b.vy = Math.max(b.vy, 4.4); b.vx += q.s * 4.2; break; case 'setas': h(.95, 1); b.vy = Math.max(b.vy * 1.35, 8.6); break; case 'arrecife': h(.62, 1); b.vy = Math.max(b.vy * 1.25, 6.2); break; case 'desierto': h(.52, 1); b.vy = Math.max(3.4, b.vy * .8); break; default: h(.66, 1); b.vy = Math.max(b.vy * 1.2, 5.6); }
+  switch (ZONES.el) { case 'agua': h(1.16, .56); break; case 'aire': h(.80, 1); b.vy = Math.max(b.vy * 1.25, 6.9); break; case 'fuego': h(1.30, 1.02); break; case 'tierra': h(.86, 1); b.vy = Math.max(b.vy, 4.6); b.vx += q.s * 3.4; break; case 'hielo': h(1.34, .52); break; case 'neon': h(1.04, 1.06); b.vx = -b.vx * 1.15 + q.s * 1.2; break; case 'piramides': h(.86, 1); b.vy = Math.max(b.vy * 1.3, 7.9); break; case 'coloso': h(.96, 1); b.vy = Math.max(b.vy, 4.4); b.vx += q.s * 4.2; break; case 'setas': h(.95, 1); b.vy = Math.max(b.vy * 1.35, 8.6); break; case 'templo': h(1.12, 1); b.vy = Math.max(b.vy * 1.18, 6.6); break; case 'arrecife': h(.62, 1); b.vy = Math.max(b.vy * 1.25, 6.2); break; case 'desierto': h(.52, 1); b.vy = Math.max(3.4, b.vy * .8); break; default: h(.66, 1); b.vy = Math.max(b.vy * 1.2, 5.6); }
 }
 export function bounce(b, surf) {
   const top = topOf(b), vyIn = -b.vy;
@@ -93,13 +104,19 @@ export function bounce(b, surf) {
     case 'bumeran': b.vx *= -.25; b.vz *= -.34; b.vy = 5.2; b.wx = b.wz = 0; break;
     case 'petardo': b.vy = 5.8; b.vx = b.vx * .8 + b.ts * 7.4; b.vz *= .94; break;
     case 'patin': b.vy = 2.35; b.vx *= 1.12; b.vz *= 1.12; b.wx = b.wz = 0; break;
+    case 'topo': { const h = Math.hypot(b.vx, b.vz) || 1; b.x += b.vx / h * 1.9 + b.vz / h * .9 * b.ts; b.z += b.vz / h * 1.9 - b.vx / h * .9 * b.ts; b.vx *= .46; b.vz *= .46; b.vy = 7.6; b.wx = b.wz = 0; break; }
+    case 'muelle': b.vy = 7.9; b.vx = b.vx * .78 + b.ts * 5.2; b.vz *= .8; break;
+    case 'guillotina': b.vy = Math.min(b.vy, 3.4); b.vx *= .8; b.vz *= .8; break;
+    case 'dosmil': b.vx *= 1.26; b.vz *= 1.26; b.vy = Math.max(4.4, b.vy); break;
+    case 'anillo': b.vx *= 1.08; b.vz *= 1.08; b.vy *= .9; break;
     case 'onda': b.vx *= 1.12; b.vz *= 1.12; break;
     case 'sombra': b.vy *= .88; break;
   }
   if (b.tech) {
     const t = b.tech; b.tech = null;
     if (t === 'agua') { b.vy *= .74; b.vx *= 1.06; b.vz *= 1.06; } else if (t === 'aire') b.vy = Math.max(b.vy, 6.4); else if (t === 'fuego') { b.vx *= 1.34; b.vz *= 1.34; b.vy *= .94; }
-    else if (t === 'tierra') { b.vy = Math.max(b.vy * 1.1, 8.1); b.vx *= .74; b.vz *= .74; } else if (t === 'cosmos' || t === 'glam') { b.vx *= 1.16; b.vz *= 1.16; } else if (t === 'runa') { b.vx *= .46; b.vz *= .46; b.vy = Math.min(5, Math.max(3.9, b.vy)); } else if (t === 'desierto') { b.vx *= .72; b.vz *= .72; b.vy = Math.max(3.6, b.vy); } else if (t === 'hielo') { b.vy = Math.max(2.7, b.vy * .5); b.vx *= 1.1; b.vz *= 1.1; }
+    else if (t === 'tierra') { b.vy = Math.max(b.vy * 1.1, 8.1); b.vx *= .74; b.vz *= .74; } else if (t === 'cosmos' || t === 'glam') { b.vx *= 1.16; b.vz *= 1.16; } else if (t === 'loto') { b.vx *= 1.24; b.vz *= 1.24; b.vy = Math.max(3.4, b.vy * .86); } else if (t === 'runa') { b.vx *= .46; b.vz *= .46; b.vy = Math.min(5, Math.max(3.9, b.vy)); } else if (t === 'desierto') { b.vx *= .72; b.vz *= .72; b.vy = Math.max(3.6, b.vy); } else if (t === 'hielo') { b.vy = Math.max(2.7, b.vy * .5); b.vx *= 1.1; b.vz *= 1.1; }
+    switch (b.tm) { case 'raso': b.vy = Math.max(2.6, b.vy * .80); break; case 'alto': b.vy = Math.max(b.vy * 1.14, 5.6); break; case 'lado': b.vx += b.ts * 3.0; break; case 'veloz': b.vx *= 1.13; b.vz *= 1.13; break; case 'corto': b.vx *= .80; b.vz *= .80; break; } b.tm = null;
   }
   if (vyIn > 1.4 && b.live !== 0) { const q = inZone(b.x, b.z); if (q) zone(b, q); }
   b.y = R + (R - b.y) * .5;
@@ -143,7 +160,7 @@ export function step(b, dt, surf) {
 export const TRAJ_DT = 1 / 60, TRAJ_N = 260;
 export function makeTraj() { return { n: 0, t0: 0, b1: -1, b2: -1, p: new Float32Array(TRAJ_N * 3), top: 0 }; }
 const T = makeBall();
-const copy = (a, b) => { a.x = b.x; a.y = b.y; a.z = b.z; a.vx = b.vx; a.vy = b.vy; a.vz = b.vz; a.wx = b.wx; a.wy = b.wy; a.wz = b.wz; a.sup = b.sup; a.tech = b.tech; a.tt = b.tt; a.ts = b.ts; };
+const copy = (a, b) => { a.x = b.x; a.y = b.y; a.z = b.z; a.vx = b.vx; a.vy = b.vy; a.vz = b.vz; a.wx = b.wx; a.wy = b.wy; a.wz = b.wz; a.sup = b.sup; a.tech = b.tech; a.tt = b.tt; a.ts = b.ts; a.tm = b.tm; };
 export { copy as copyBall };
 
 export function predict(ball, surf, out, now) {
@@ -171,7 +188,7 @@ function launch(b, speed, el, az, top, side) {
   b.wx = top * dz; b.wz = -top * dx; b.wy = side;
 }
 function fly(from, speed, el, az, top, side) {
-  S.tech = from.tech || null; S.sup = from.sup && from.sup !== 'reloj' ? from.sup : null; S.tt = 0; S.ts = from.ts || 1; S.x = from.x; S.y = from.y; S.z = from.z; launch(S, speed, el, az, top, side);
+  S.tech = from.tech || null; S.tm = from.tm || null; S.sup = from.sup && from.sup !== 'reloj' ? from.sup : null; S.tt = 0; S.ts = from.ts || 1; S.x = from.x; S.y = from.y; S.z = from.z; launch(S, speed, el, az, top, side);
   L.clear = 9; let t = 0; const dt = 1 / 100;
   for (let i = 0; i < 500; i++) {
     integrate(S, dt); t += dt;

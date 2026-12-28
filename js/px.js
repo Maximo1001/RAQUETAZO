@@ -49,14 +49,15 @@ export function charMat({ skinned = true, face = null, ex = { value: 0 }, side =
     if(vF.x>=0.){float e=floor(uEx+.5);vec4 f=texture2D(tF,vec2((clamp(vF.x,.01,.99)+e)/6.,vF.y));vec3 q=f.rgb/max(f.a,.01);c=mix(c,q,f.a>.42?1.:f.a>.05?f.a:0.);if(f.a>.42)k=5.;}
     if(k==4.){tono(c,vO,vP,gl_FragCoord.xy,id);gl_FragColor=vec4(c,(128.+id)/255.);return;}
     // Arrugas de tela y vetas: tuercen la normal y la sombra sale a pinceladas
-    float fi=fwidth(vO.x)+fwidth(vO.y)+fwidth(vO.z);if(k==0.&&vK.w<.05&&fi<.055){vec3 p=vO*vec3(1.,.55,1.);float a=wv(p*21.+vK.x*3.1),b=wv(p.zyx*34.+7.3);n=normalize(n+(vec3(a-.5,(b-.5)*.8,a*.6+b*.4-.5))*.44);}
+    float fi=fwidth(vO.x)+fwidth(vO.y)+fwidth(vO.z);if(k==0.&&vK.w<.05&&fi<.055){// pliegues: estirados y en diagonal, como tela que tira
+      float w=wv(vO*6.+vK.x*3.1),a=wv(vec3(vO.x*7.+vO.y*4.+w*1.6,vO.y*30.-vO.x*15.,vO.z*9.+vK.x)),b=wv(vec3(vO.x*22.,vO.y*8.+w*2.,vO.z*22.+7.3));n=normalize(n+vec3((b-.5)*.5,(a-.5)*.75,(b-.5)*.35)*.52);}
     else if(k==1.&&fi<.09){float a=wv(vO*11.+2.);n=normalize(n+vec3(a-.5)*.16);}
     float d=dot(n,uSun),L=(d*.5+.5)*mix(.55,1.,vK.z)+(n.y*.07);L+=(bay(gl_FragCoord.xy)-.5)*.05;
-    if(vF.x>=0.)L=mix(L,.67,.28);float lm=smoothstep(.12,.55,dot(c,vec3(.3,.59,.11)));vec3 cw=c*c*1.02+c*.10,sh=k==1.||k==5.?mix(c*vec3(.78,.50,.54),c*uCool*1.6,.22)+vec3(.02,0.,.02):mix(cw*.62,c*uCool*1.7,.50)+uCool*.055,dp=sh*.56+uCool*.055,li=mix(c,uWarm,.03+.14*lm)*(1.06+.07*lm)+uWarm*(.012+.03*lm),hi=mix(c,uWarm,.60)*1.15;
-    vec3 o=L>.815?li:L>.535?c:L>.27?sh:dp;if(k==5.&&L<=.535)o=mix(c,sh,.55);
+    if(vF.x>=0.)L=mix(L,.70,.46);float lm=smoothstep(.12,.55,dot(c,vec3(.3,.59,.11)));vec3 cw=c*c*1.02+c*.10,sh=k==1.||k==5.?mix(c*vec3(.84,.60,.60),c*uCool*1.6,.16)+vec3(.022,.004,.016):k==3.?mix(c*vec3(.80,.63,.62),c*uCool*1.6,.20)+uCool*.02:mix(cw*.62,c*uCool*1.7,.50)+uCool*.055,dp=k==1.||k==5.||k==3.?sh*.70+uCool*.03:sh*.56+uCool*.055,li=mix(c,uWarm,.03+.14*lm)*(1.06+.07*lm)+uWarm*(.012+.03*lm),hi=mix(c,uWarm,.60)*1.15;
+    vec3 o=L>.815?li:L>.535?c:L>.27?sh:dp;if(k==1.&&L<=.60&&L>.505)o=mix(c*vec3(.97,.76,.70),o,.12);if(k==5.&&L<=.535)o=mix(c,sh,.55);
     float nv=max(0.,dot(n,v));vec3 h=normalize(uSun+v);float nh=max(0.,dot(n,h));
     if(k==2.){float q=reflect(-v,n).y;o=q>.55?mix(c,vec3(1.),.62):q>.18?li:q>-.10?c*.56+uCool*.04:q>-.45?c*.84:dp;if(nh>.955)o=vec3(1.,.98,.92);}
-    else if(k==3.){float w=sin(atan(vO.x,vO.z)*17.+vO.y*9.),b=n.y-.40+w*.10;if(abs(b)<.10&&L>.40&&nv>.30)o=hi;else if(w>.72&&L>.3)o=mix(o,L>.535?sh:dp,.55);}
+    else if(k==3.){float w=sin(atan(vO.x,vO.z)*17.+vO.y*9.),b=n.y-.40+w*.10;if(abs(b)<.10&&L>.40&&nv>.30)o=hi;else if(w>.72&&L>.3)o=mix(o,L>.535?sh:dp,.55);if(fi<.05){float t=atan(vO.x,vO.z),m=wv(vec3(t*13.,vO.y*3.2,2.)),q=sin(t*58.+vO.y*13.+m*7.);if(q>.80&&nv>.25)o=mix(o,L>.535?li:c,.30);else if(q<-.86)o=mix(o,L>.535?sh:dp,.26);}}
     else if(nh>1.-vK.w*.10&&vK.w>.05&&L>.5)o=hi;
     // Contraluz: filo cálido del lado del sol y filo frío en la sombra
     float ed=1.-nv;if(k!=5.){if(ed>.56&&dot(n,uSun)>.02)o=mix(o,mix(c,uWarm,.40+.26*lm)*1.18,.88);else if(ed>.66&&dot(n,uSun)<-.15)o=mix(o,c*.5+uCool*.75,.55);}

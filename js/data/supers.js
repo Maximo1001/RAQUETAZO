@@ -15,6 +15,17 @@ export const SUPERS = {
   petardo: { name: 'Petardo', col: '#ff4a6a', desc: 'Explota al botar y sale hacia un lado', v: 32, vp: .05, top: 190, d: 9 },
   patin: { name: 'Patín', col: '#aef0ff', desc: 'No bota: resbala a un palmo del suelo', v: 32, vp: .05, top: 60, d: 8.6 },
   clones: { name: 'Clones', col: '#ff8ae0', desc: 'Salen tres bolas. Solo una es de verdad', v: 32, vp: .05, top: 180, d: 9.4 },
+  eco: { name: 'Tres tiempos', col: '#ffb84a', desc: 'Acelera tres veces por el camino', v: 25, vp: .04, top: 190, d: 9.4 },
+  doble: { name: 'Dos pausas', col: '#7ad8ff', desc: 'Se para dos veces en el aire', v: 31, vp: .05, top: 190, d: 9.4 },
+  portal: { name: 'Portal', col: '#b08aff', desc: 'Desaparece y sale por otro lado', v: 29, vp: .05, top: 190, d: 9 },
+  espiral: { name: 'Sacacorchos', col: '#ffc84a', desc: 'Va dando vueltas sobre sí misma', v: 29, vp: .04, top: 170, min: .3, d: 9 },
+  guillotina: { name: 'Guillotina', col: '#ff9a5a', desc: 'Al cruzar la red cae a plomo', v: 27, vp: .04, top: 60, d: 6.6 },
+  quiebro: { name: 'Quiebro', col: '#ff6a5a', desc: 'Se tuerce de golpe al pasar la red', v: 30, vp: .05, top: 190, d: 9 },
+  columpio: { name: 'Columpio', col: '#ffd86a', desc: 'Se mece de lado a lado', v: 26, vp: .03, top: 150, d: 8.8 },
+  topo: { name: 'Topo', col: '#d8a06a', desc: 'Se mete bajo la pista y sale más allá', v: 29, vp: .04, top: 120, d: 6.6 },
+  muelle: { name: 'Muelle', col: '#8af0a0', desc: 'Bota altísimo y hacia fuera', v: 30, vp: .04, top: 170, d: 8.8 },
+  dosmil: { name: '2411', col: '#ff6a4a', desc: 'Rebota contra la pared de su infancia y vuelve el doble de fuerte', v: 27, vp: .05, top: 200, d: 9.6 },
+  anillo: { name: 'El anillo', col: '#c84aff', desc: 'El anillo la detiene, la esconde y te roba lo practicado', v: 32, vp: .05, top: 190, d: 9.4 },
   onda: { name: 'Onda', col: '#6ab8ff', desc: 'Empuja al rival hacia atrás cuando bota', v: 35, vp: .05, top: 160, d: 9.8 },
 };
 /** Figura con la que cada personaje firma su súper: dibujo de partículas y cuántas vueltas o puntas lleva */

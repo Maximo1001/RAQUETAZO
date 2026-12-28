@@ -114,6 +114,7 @@ export function spawn(S, F, KF) {
     [pilar, viga, paño, tejado, luz, remate, alto] */
 const FA = {
   agua: ['#7e5348', '#d8433c', '#fff0dc', '#3a2a55', '#ffd978', 'pagoda', 8], aire: ['#c9503f', '#eec46a', '#fff4e0', '#36988f', '#fff0b8', 'pagoda', 9], fuego: ['#3c2a3c', '#5a4048', '#74294a', '#c23a34', '#ffa132', 'pua', 9], tierra: ['#cdb890', '#e6d8a8', '#4f9448', '#a88e74', '#ffe9a0', 'escalon', 7.4], cosmos: ['#403e70', '#ffe6a0', '#2a2a68', '#5c44a0', '#a6e2dc', 'cristal', 9],
+  templo: ['#c03038', '#f2bc48', '#fff0d8', '#2c5c64', '#ffd880', 'pagoda', 8.6],
   hielo: ['#5d3c4a', '#ffffff', '#5684b4', '#d8433c', '#ffd978', 'pico', 8.4], neon: ['#242048', '#ff3ca0', '#382c6c', '#4ce0e8', '#ffd23c', 'antena', 9.4], desierto: ['#d08454', '#f0c890', '#28a0a0', '#d8433c', '#ffd978', 'cupula', 7.6], piramides: ['#b46c68', '#ffc868', '#3c8ca4', '#e8a46c', '#ffc868', 'piramide', 8.4], coloso: ['#b84c40', '#ffc868', '#268080', '#e07c50', '#ffecb0', 'disco', 9], setas: ['#7c5464', '#a0ffd0', '#184c50', '#cc3c84', '#ffec94', 'seta', 7.6], arrecife: ['#5ca0b4', '#ffc8b0', '#306494', '#ff8c84', '#c8f8f0', 'concha', 7.8],
 };
 export function fachada(b) {

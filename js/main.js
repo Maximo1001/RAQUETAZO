@@ -1,4 +1,5 @@
 // Arranque: crea vista, audio, entrada, interfaz y bucle principal.
+import { Musica } from './hist/musica.js';
 import { View } from './view.js';
 import { UI } from './ui.js';
 import { AudioFX } from './audio.js';
@@ -13,7 +14,7 @@ if (matchMedia('(pointer:coarse)').matches) { document.documentElement.classList
 async function boot() {
   try { await Promise.race([Promise.all([document.fonts.load('400 40px "Jersey 10"'), document.fonts.load('400 14px "DM Mono"')]), new Promise((r) => setTimeout(r, 1500))]).catch(() => {}); } catch (e) { CARGA.mal('No se han podido cargar los personajes. Recarga la página.'); console.error(e); return; }
   let view; try { view = new View($('gl'), S); } catch (e) { CARGA.mal('Tu navegador no puede iniciar gráficos 3D (WebGL). Activa la aceleración por hardware o prueba con otro.'); console.error(e); return; }
-  const audio = new AudioFX(), ui = new UI(audio), input = new Controls($('gl'), S), input2 = new Controls($('gl'), S, true), game = new Game(view, ui, audio, input); game.input2 = input2; ui.game = game; ui.applySettings();
+  const audio = new AudioFX(); audio.mus9 = new Musica(audio); const ui = new UI(audio), input = new Controls($('gl'), S), input2 = new Controls($('gl'), S, true), game = new Game(view, ui, audio, input); game.input2 = input2; ui.game = game; ui.applySettings();
   const unlock = () => audio.unlock(); addEventListener('pointerdown', (e) => { if (e.pointerType === 'touch' && !input.usedTouch) { input.usedTouch = true; if (game.match && !game.demo) ui.touch(); } unlock(); }, true); addEventListener('keydown', unlock, true);
   input.onPause = () => { if (ui.title) return false; if (ui.hubOn && ui.modal.hidden) return false; if (!ui.modal.hidden && !game.paused) { if (!ui.tut) ui.close(); return true; } return ui.pause(); };
   // Espacio, Intro o clic saltan presentaciones y repeticiones

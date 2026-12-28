@@ -12,6 +12,7 @@ export const SURFACES = {
   coloso: { id: 'coloso', like: 'clay', name: 'Arenisca roja', e: .8, mu: .82, kick: .12, keep: 1.0, slide: .5, g: 1, desc: 'El liftado muerde y salta alto. Se derrapa en cada esquina.', viva: 'Remolinos: si bota dentro, la bola se va girando hacia un lado.', bars: { Velocidad: 42, Bote: 86, Efecto: 96 } },
   corona: { id: 'corona', like: 'hard', name: 'Azul real', e: .78, mu: .66, kick: .07, keep: 1.04, slide: .6, g: 1, desc: 'Bote franco y sin trampas. Las trampas las pone el dueño.', viva: '', bars: { Velocidad: 60, Bote: 66, Efecto: 66 } },
   setas: { id: 'setas', like: 'grass', name: 'Musgo elástico', e: .9, mu: .5, kick: .04, keep: 1.02, slide: .75, g: .92, desc: 'La bola rebota como en una cama elástica. Prepárate para rematar.', viva: 'Setas saltarinas: si bota dentro, bote gigante.', bars: { Velocidad: 48, Bote: 100, Efecto: 40 } },
+  templo: { id: 'templo', like: 'hard', name: 'Laca de maestros', e: .77, mu: .5, kick: .06, keep: 1.08, slide: .65, g: 1, desc: 'Madera lacada que devuelve lo que le das: bote limpio, vivo y sin trampas.', viva: 'Losas de gong: si bota dentro, la bola sale alta y con más fuerza.', bars: { Velocidad: 74, Bote: 72, Efecto: 78 } },
   arrecife: { id: 'arrecife', like: 'hard', name: 'Arena dorada', e: .74, mu: .6, kick: .05, keep: 1.08, slide: .6, g: .68, desc: 'Bajo el agua todo flota: la bola va despacio y cae sin prisa.', viva: 'Burbujas: si bota dentro, la bola sube como un globo.', bars: { Velocidad: 38, Bote: 80, Efecto: 62 } },
 };
 export const SLAMS = {
@@ -27,10 +28,11 @@ export const SLAMS = {
   coloso: { id: 'coloso', name: 'Garganta del Coloso', place: 'Garganta del Coloso', surface: 'coloso', race: 'Caravanas del Sol', css: ['#b84c40', '#ffdc9c', '#381c40'], text: 'El dios de la arena lleva mil años con el mismo reloj en las manos. Nadie sabe qué pasa cuando se vacíe.' },
   corona: { id: 'corona', name: 'Torneo de Altacorona', place: 'Coliseo de la Corona', surface: 'corona', race: 'Altacorona', css: ['#8e1238', '#ffc83a', '#201a38'], text: 'Veinte mil gargantas y un palco vacío hasta la noche.' },
   setas: { id: 'setas', name: 'Bosque Farol', place: 'Bosque Farol', surface: 'setas', race: 'La Noche', css: ['#1c6058', '#a0ffd0', '#0c1c2c'], text: 'Aquí nunca se hace de día. Las setas dan luz de sobra y los caracoles no protestan.' },
+  templo: { id: 'templo', name: 'Templo de las Mil Gradas', place: 'Templo de las Mil Gradas', surface: 'templo', race: 'El Loto', css: ['#c03038', '#f2bc48', '#2a1a28'], text: 'Un patio de entrenamiento por encima de las nubes. Se sube a pie, se barre antes de jugar y se baja sabiendo algo.' },
   arrecife: { id: 'arrecife', name: 'Arrecife Hundido', place: 'Arrecife Hundido', surface: 'arrecife', race: 'El Fondo', css: ['#2474a4', '#ffc8b0', '#081c44'], text: 'Una burbuja de aire, un templo a treinta metros de profundidad y una ballena que siempre llega tarde.' },
 };
 export const SLAM_ORDER = ['agua', 'aire', 'fuego', 'tierra', 'cosmos', 'hielo', 'desierto'];
 /** Todas las pistas donde se puede jugar; las demás se eligen en partido libre, arcade y retos */
-export const ARENAS = [...SLAM_ORDER, 'piramides', 'coloso', 'neon', 'setas', 'arrecife'];
+export const ARENAS = [...SLAM_ORDER, 'piramides', 'coloso', 'neon', 'setas', 'arrecife', 'templo'];
 /** Nombre corto y color de cada pista */
-export const SITE = { agua: ['Agua', '#3d7f9b'], aire: ['Aire', '#dc9334'], fuego: ['Fuego', '#c0283a'], tierra: ['Tierra', '#4f9448'], cosmos: ['Eclipse', '#5c44a0'], hielo: ['Escarcha', '#5a9cc4'], neon: ['Neón', '#d83c94'], desierto: ['Dunas', '#c87840'], piramides: ['Pirámides', '#a05c8c'], coloso: ['Coloso', '#c85a44'], setas: ['Setas', '#2c8c78'], arrecife: ['Arrecife', '#3098b8'] };
+export const SITE = { agua: ['Agua', '#3d7f9b'], aire: ['Aire', '#dc9334'], fuego: ['Fuego', '#c0283a'], tierra: ['Tierra', '#4f9448'], cosmos: ['Eclipse', '#5c44a0'], hielo: ['Escarcha', '#5a9cc4'], neon: ['Neón', '#d83c94'], desierto: ['Dunas', '#c87840'], piramides: ['Pirámides', '#a05c8c'], coloso: ['Coloso', '#c85a44'], setas: ['Setas', '#2c8c78'], arrecife: ['Arrecife', '#3098b8'], templo: ['Templo', '#b83a44'] };

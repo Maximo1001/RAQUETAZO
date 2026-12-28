@@ -1,4 +1,5 @@
 // Motor de partido: fases, reglas del punto, saque, faltas y estadísticas. No depende de gráficos ni de DOM.
+import { ULTI } from './data/ultis.js';
 import { AIRE, setGravity, makeBall, makeTraj, predict, step, SURFACES, SUB, inSingles, inBox, COURT, speedOf, R, ZONES, inZone } from './physics.js';
 import { Player } from './player.js';
 import { Score } from './scoring.js';
@@ -155,7 +156,7 @@ export class Match {
     if (this.mod === 'luna') req.errMul = (req.errMul || 1) * .55; const stretch = clamp((a - 1.05 - p.alc) / .9 + jam * .6 + Math.max(0, .35 - b.y) * .6, 0, 1);
     const kind = du * p.hand >= 0 ? 'fh' : 'bh', air = this.bounces === 0;
     const hs = this.lastShot && this.lastShot.sup; if (hs) req.errMul = (req.errMul || 1) * (this.P[1 - p.idx].arcade ? 1.7 : 1.35);
-    if (req.sup) { p.sup = p.keep; p.supOn = false; } if (p.edge && Math.abs(req.tu) > .5) { req.errMul = (req.errMul || 1) * .45; req.k = (req.k || 1) * 1.06; }
+    if (p.nerv) { req.errMul = (req.errMul || 1) * (1 + p.nerv); p.nerv = 0; } if (req.sup) { p.sup = p.keep; p.supOn = false; } if (p.edge && Math.abs(req.tu) > .5) { req.errMul = (req.errMul || 1) * .45; req.k = (req.k || 1) * 1.06; }
     if (req.tech && p.sup < p.tc) req.tech = null; if (hs === undefined && this.lastShot && this.lastShot.tech && !p.arcade) req.errMul = (req.errMul || 1) * 1.25;
     const L0 = this.lastShot, weak = this.broken === p.idx && !req.sup, fin = this.chance === p.idx && !weak && !dive && (req.sup || ((req.type === 'flat' || req.type === 'top' || req.type === 'smash') && (!p.arcade || b.y > 1.55))); if (this.chance === p.idx && !weak && !fin && !dive) { req.errMul = (req.errMul || 1) * .5; req.k = (req.k || 1) * 1.1; } if (weak) { req.tech = null; req.errMul = .1; }
     let type = req.sup ? 'flat' : resolveType(req.type, { air, y: b.y, stretch }); if (dive && !req.sup) type = b.y < 1.9 ? (req.type === 'lob' || req.type === 'drop' ? req.type : 'def') : type; if (weak) type = 'lob'; else if (fin && !req.sup) { type = 'smash'; req.errMul = (req.errMul || 1) * .45; }
@@ -193,10 +194,15 @@ export class Match {
     const G = this.ring, p = this.P[G.p], sg = p.idx ? -1 : 1; p.rn++; this.ring = null; this.dom = clamp(this.dom + sg * (.09 + .04 * Math.min(3, p.rn)), -.97, .97); if (this.supers && p.charge((G.gold ? .5 : .1 + .04 * Math.min(3, p.rn)) * p.ringK)) this.emit('superReady', { p }); if (this.debil === 'aro') this.hitWeak(p); this.emit('ring', { p, n: p.rn, gold: G.gold, type: G.type, x: G.x, y: G.y });
   }
 
+  /** Lo que el súper de cada uno le hace al rival, o a sí mismo, cuando bota */
+  efecto(u, p, L) {
+    if (!u) return; const s = p.idx ? -1 : 1, lento = (t) => L.forEach((q) => { q.slowT = Math.max(q.slowT, t); });
+    switch (u.e) { case 'empuja': L.forEach((q) => { q.v = Math.min(17, q.v + 1.1); }); lento(.22); break; case 'pega': lento(.85); break; case 'hiela': lento(.7); break; case 'aturde': lento(.5); L.forEach((q) => { q.nerv = .2; }); break; case 'drena': L.forEach((q) => { const r = Math.min(.25, q.sup); q.sup -= r; p.charge(r * .8 / (p.gain || 1)); }); break; case 'corre': p.dashN = p.dashM; break; case 'aire': p.energy = Math.min(1, p.energy + .45); break; case 'dom': this.dom = clamp(this.dom + s * .16, -.97, .97); break; case 'racha': p.charge(.22 / (p.gain || 1)); break; case 'nervio': L.forEach((q) => { q.nerv = .55; }); break; }
+  }
   onBounce() {
     const b = this.ball, h = this.lastHitter, hp = this.P[h], op = this.P[1 - h];
-    this.bounces++; if (this.bounces === 1 && this.phase === 'rally' && this.lastShot && this.lastShot.tech) { if (this.lastShot.tech === 'tierra') op.slowT = .5; else if (this.lastShot.tech === 'hielo') op.slowT = .32; this.emit('techBounce', { el: this.lastShot.tech, x: b.x, z: b.z }); }
-    if (this.bounces === 1 && this.phase === 'rally' && this.lastShot && this.lastShot.sup) { const k = this.lastShot.sup, L = this.all.filter((q) => q.idx !== h); if (k === 'miel') L.forEach((q) => { q.slowT = Math.max(q.slowT, .8); }); else if (k === 'onda' || k === 'gigante') L.forEach((q) => { q.v = Math.min(17, q.v + (k === 'onda' ? 1.1 : .5)); q.slowT = Math.max(q.slowT, .25); }); this.emit('superBounce', { kind: k, x: b.x, z: b.z }); }
+    this.bounces++; if (this.bounces === 1 && this.phase === 'rally' && this.lastShot && this.lastShot.tech) { if (this.lastShot.tech === 'tierra') op.slowT = .5; else if (this.lastShot.tech === 'hielo') op.slowT = .32; this.emit('techBounce', { el: this.lastShot.tech, x: b.x, z: b.z, p: hp }); }
+    if (this.bounces === 1 && this.phase === 'rally' && this.lastShot && this.lastShot.sup) { const k = this.lastShot.sup, L = this.all.filter((q) => q.idx !== h); if (k === 'miel') L.forEach((q) => { q.slowT = Math.max(q.slowT, .8); }); else if (k === 'onda' || k === 'gigante') L.forEach((q) => { q.v = Math.min(17, q.v + (k === 'onda' ? 1.1 : .5)); q.slowT = Math.max(q.slowT, .25); }); this.efecto(ULTI[hp.data.id], hp, L); this.emit('superBounce', { kind: k, x: b.x, z: b.z, p: hp }); }
     if (this.bounces === 1 && this.phase === 'rally' && this.vivo && inZone(b.x, b.z) && Math.sign(b.z) !== hp.side && inSingles(b.x, b.z, op.side) && (this.debil !== 'zona' || (this.hitWeak(hp), 1))) this.emit('zone', { p: hp, el: ZONES.el, x: b.x, z: b.z });
     this.emit('bounce', { x: b.x, z: b.z, v: Math.abs(b.vy), n: this.bounces, sx: b.vx, sz: b.vz });
     if (this.phase !== 'rally') return;

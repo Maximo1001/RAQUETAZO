@@ -11,6 +11,7 @@ export const THEME = {
   piramides: { sun: [0.40, 0.42, -0.85], cool: '#3c2468', warm: '#ffc070', haze: '#a86c90', line: '#fff4d8', wy: -1.1, water: 1, acc: '#ffc868', air: ['#ffc868', '#ff9c5c', '#fff4d8'], fall: -.25, dust: '#ecbca0', net: '#fff4d8', tag: ['FARAÓN', 'NILO'] },
   coloso: { sun: [-0.40, 0.78, -0.60], cool: '#5a2850', warm: '#ffe4a8', haze: '#f0c090', line: '#fff4dc', wy: -.95, water: 4, acc: '#268080', air: ['#ffdc9c', '#f8b480', '#ffffff'], fall: .15, dust: '#ffdc9c', net: '#fff4dc', tag: ['COLOSO', 'ARENA'] },
   setas: { sun: [-0.38, 0.72, -0.70], cool: '#14305c', warm: '#c0ffe0', haze: '#286c6c', line: '#f0fff4', wy: -.95, water: 4, gr: 'meadow', acc: '#a0ffd0', air: ['#a0ffd0', '#ffec94', '#f470a4'], fall: -.2, dust: '#8cb4b8', net: '#e8f4e8', tag: ['ESPORA', 'FAROL'] },
+  templo: { sun: [-0.40, 0.52, -0.80], cool: '#3c4478', warm: '#ffe0a8', haze: '#e8b8a8', line: '#fff4dc', wy: -99, water: 0, acc: '#f2bc48', air: ['#ffb0bc', '#ffd8dc', '#ffffff'], fall: .7, dust: '#f0d8c8', net: '#fff4dc', tag: ['GRULLA', 'TIGRE'] },
   arrecife: { sun: [0.25, 0.90, -0.40], cool: '#184078', warm: '#f0fff0', haze: '#4c9cc0', line: '#ffffff', wy: -.95, water: 4, acc: '#ff8c84', air: ['#e0faf0', '#a0dcd8', '#ffffff'], fall: -1.1, dust: '#d0ece4', net: '#ffffff', tag: ['BURBUJA', 'CORAL'] },
   plaza: { sun: [-0.55, 0.72, 0.52], cool: '#4a4488', warm: '#ffe0a0', haze: '#d8a0a0', line: '#fff4dc', wy: -1.6, water: 1, acc: '#ffd978', air: ['#ee8a38', '#f0c24a', '#f7b0b8'], fall: .8, dust: '#f0dcc0', net: '#fff4dc', tag: ['', ''] },
 };

@@ -1,4 +1,5 @@
 // Soles, maestría, bazar y logros.
+import { SECRETO } from './secretos.js';
 import { store } from '../store.js';
 import { ARENAS } from './venues.js';
 import { PLAYERS, playerById } from './players.js';
@@ -72,7 +73,7 @@ export const ACHS = [
 ];
 export const METAL = [['Bronce', '#d98a4a', 30], ['Plata', '#d8dcec', 60], ['Oro', '#ffd23a', 120], ['Diamante', '#8ff0ff', 250]];
 /** Comprueba logros: apunta los nuevos, paga y los devuelve */
-export function check() { const d = store.d, L = []; for (const id in SKINS) if (!d.bag['skin2:' + id] && ganada(id)) { const p = playerById(id); if (p) L.push({ skin: id, n: SKINS[id][1].n, t: 'Skin nueva de ' + p.short, i: id }); } for (const a of ACHS) if (!d.ach[a.id] && a.f(d) >= a.g) { d.ach[a.id] = 1; d.soles += METAL[a.m][2]; L.push(a); } if (L.length) store.save(); return L; }
+export function check(sec) { const d = store.d, L = []; if (sec) for (const id in SECRETO) if (!d.bag['sec:' + id] && sec(id).ok) { d.bag['sec:' + id] = 1; const p = playerById(id); L.push({ n: p.name, t: '¡Personaje secreto conseguido!', i: id, skin: id }); store.save(); } for (const id in SKINS) if (!d.bag['skin2:' + id] && ganada(id)) { const p = playerById(id); if (p) L.push({ skin: id, n: SKINS[id][1].n, t: 'Skin nueva de ' + p.short, i: id }); } for (const a of ACHS) if (!d.ach[a.id] && a.f(d) >= a.g) { d.ach[a.id] = 1; d.soles += METAL[a.m][2]; L.push(a); } if (L.length) store.save(); return L; }
 const BASE = { easy: 10, normal: 16, hard: 24, expert: 36 };
 /** Paga un partido. r: resumen del partido. Devuelve lo ganado para enseñarlo */
 export function pay(r, lvl, extra = 0) {

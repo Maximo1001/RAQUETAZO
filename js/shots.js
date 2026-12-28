@@ -2,6 +2,7 @@
 import { solveShot, applyShot, COURT } from './physics.js';
 import { clamp, gaussT } from './util.js';
 import { SUPERS } from './data/supers.js';
+import { ULTI } from './data/ultis.js';
 
 export const SHOTS = {
   top: { name: 'Liftado', err: .95, clear: .5, depth: [7.2, 10.7] },
@@ -20,6 +21,7 @@ export const SERVES = {
 };
 /** Técnicas de cada nación: se gastan con la barra de chi y se suman a cualquier golpe */
 export const TECHS = {
+  loto: { name: 'Palma de hierro', col: '#ffb05a', desc: 'La bola sale lenta, se endereza a mitad de camino y al botar clava un golpe seco hacia delante' },
   runa: { name: 'Enredadera', col: '#b4e84a', desc: 'La bola echa raíces al botar y se queda corta: hay que correr hacia la red a por ella' },
   glam: { name: 'Purpurina', col: '#ff9ad0', desc: 'La bola sale despacio, posando para la foto, y a mitad de camino pega un tirón' },
   desierto: { name: 'Espejismo', col: '#ffe49c', desc: 'La bola se desvanece en el aire y reaparece al botar, corta y pesada' },
@@ -71,7 +73,7 @@ export function resolveType(type, ctx) {
  */
 export function strike(p, ball, req) {
   if (req.sup) { ball.tech = null; return strikeSuper(p, ball, req); }
-  const s = p.st, type = req.type, S = SHOTS[type], tq = judge(req.dev, p), fh = req.kind === 'fh'; ball.sup = null; ball.tech = req.tech || null; ball.tt = 0; ball.ts = Math.random() < .5 ? 1 : -1;
+  const s = p.st, type = req.type, S = SHOTS[type], tq = judge(req.dev, p), fh = req.kind === 'fh'; ball.sup = null; ball.tech = req.tech || null; ball.tm = req.tech && ULTI[p.data.id] ? ULTI[p.data.id].t.m : null; ball.tt = 0; ball.ts = Math.random() < .5 ? 1 : -1;
   const P = fh ? s.fhP : s.bhP, hs = Math.sign((ball.x - p.x) * p.side) || 1;
   let speed = 20, top = 0, side = 0, angle;
   const pw = req.power;
@@ -118,11 +120,11 @@ export function strike(p, ball, req) {
 
 /** Súper golpe: siempre limpio, con física propia según el tipo */
 function strikeSuper(p, ball, req) {
-  const k = req.sup, s = p.st, P = req.kind === 'fh' ? s.fhP : s.bhP, Q = SUPERS[k], top = Q.top; let side = 0, angle, tu = clamp(req.tu, -1, 1) * (k === 'petardo' || k === 'zigzag' ? 2.5 : 3.55) * COURT.W / COURT.SW;
+  const k = req.sup, s = p.st, P = req.kind === 'fh' ? s.fhP : s.bhP, Q = SUPERS[k], top = Q.top; let side = 0, angle, tu = clamp(req.tu, -1, 1) * (k === 'petardo' || k === 'zigzag' || k === 'muelle' || k === 'topo' || k === 'espiral' ? 2.5 : 3.55) * COURT.W / COURT.SW;
   const speed = Q.v ? Q.v + P * Q.vp : undefined; if (Q.ang) angle = k === 'seda' ? clamp(Q.ang + (p.v - 6) * .012, .34, .64) : Q.ang;
   if (Q.side) { const d = Math.sign(tu || .5); side = d * Q.side; tu = d * Math.max(Q.min, Math.abs(tu)); }
-  const type = k === 'seda' ? 'drop' : k === 'meteoro' ? 'lob' : k === 'bumeran' ? 'slice' : k === 'rayo' || k === 'onda' ? 'flat' : 'top';
-  ball.sup = k; ball.tt = 0; ball.ts = k === 'petardo' ? (tu * p.side > .2 ? 1 : tu * p.side < -.2 ? -1 : Math.random() < .5 ? 1 : -1) : Math.random() < .5 ? 1 : -1;
+  const type = k === 'seda' ? 'drop' : k === 'meteoro' ? 'lob' : k === 'bumeran' || k === 'topo' ? 'slice' : k === 'guillotina' ? 'flat' : k === 'rayo' || k === 'onda' ? 'flat' : 'top';
+  ball.sup = k; ball.tt = 0; ball.tm = null; ball.ts = k === 'petardo' || k === 'muelle' || k === 'quiebro' ? (tu * p.side > .2 ? 1 : tu * p.side < -.2 ? -1 : Math.random() < .5 ? 1 : -1) : Math.random() < .5 ? 1 : -1;
   const to = { x: tu * p.side, z: -Q.d * p.side }; let sol = solveShot(ball, to, { speed, angle, top, side, minClear: .14 }); for (let a = angle ?? .22, n = 0; sol.clear < .06 && n < 6; n++) sol = solveShot(ball, to, { angle: a += .13, top: k === 'seda' ? -330 : top, side, minClear: .14 }); applyShot(ball, sol, top, side);
   return { type, kind: req.kind, timing: 'perfect', speed: sol.speed, top, target: to, sigma: 0, clear: sol.clear, flight: sol.t + (k === 'reloj' ? .6 : 0), sup: k };
 }

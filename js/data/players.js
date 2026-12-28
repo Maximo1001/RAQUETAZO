@@ -5,11 +5,14 @@ export const STATS = [['fhP', 'Potencia de derecha'], ['fhA', 'Precisión de der
 /** Resumen para las fichas */
 export const BARS = [['Fuerza', (s) => (s.fhP + s.bhP) / 2], ['Velocidad', (s) => (s.spd + s.acc) / 2], ['Control', (s) => (s.ctl + s.fhA + s.bhA) / 3], ['Saque', (s) => s.srv], ['Red', (s) => (s.vol + s.net) / 2], ['Defensa', (s) => (s.def + s.sta) / 2]];
 import { SUPERS } from './supers.js';
+import { ULTI } from './ultis.js';
+import { FICHAS_S } from './secretos.js';
 export { SUPERS };
 export const ELEMENTS = {
   agua: { name: 'Agua', nation: 'Tribus de la Marea', col: '#3d7f9b', col2: '#1c2b57', lite: '#9ad6c4' }, aire: { name: 'Aire', nation: 'Monasterios del Viento', col: '#dc9334', col2: '#5e3024', lite: '#ffe6ba' }, fuego: { name: 'Fuego', nation: 'Imperio de la Brasa', col: '#c0283a', col2: '#43264f', lite: '#ffa132' },
   tierra: { name: 'Tierra', nation: 'Reino de la Cantera', col: '#4f9448', col2: '#1f4a44', lite: '#d0dc72' }, cosmos: { name: 'Eclipse', nation: 'Orden del Eclipse', col: '#5c44a0', col2: '#1c1a48', lite: '#c4b8ff' }, hielo: { name: 'Escarcha', nation: 'Pueblo de la Escarcha', col: '#5a9cc4', col2: '#1c2a48', lite: '#d8f0f8' }, desierto: { name: 'Arena', nation: 'Caravanas del Sol', col: '#d08038', col2: '#462440', lite: '#ffe49c' },
   glam: { name: 'Farándula', nation: 'La Farándula', col: '#d8408c', col2: '#3a1450', lite: '#ffd0e8' },
+  loto: { name: 'Loto', nation: 'La Escuela del Loto', col: '#c8283c', col2: '#2a1a28', lite: '#ffe0b0' },
   runa: { name: 'Umbría', nation: 'Clanes de la Umbría', col: '#7a9a24', col2: '#2c2048', lite: '#dcff7a' },
 };
 // Arquetipos: [estadísticas] y [agresividad, red, saque-volea, dejada, globo, cortado, plano, profundidad, resto, anticipación, temple]
@@ -21,11 +24,11 @@ const T = {
   red: [[90, 84, 81, 83, 95, 87, 89, 82, 98, 91, 76, 88, 78, 99], [.86, .92, .85, .5, .25, .4, .55, 12.1, 80, 88, 88]],
   efecto: [[93, 88, 89, 88, 85, 90, 90, 93, 83, 90, 100, 84, 91, 80], [.66, .28, .06, .4, .35, .25, .1, 13.3, 88, 90, 90]],
 };
-const BEATS = { agua: 'fuego', fuego: 'aire', aire: 'tierra', tierra: 'agua', cosmos: 'cosmos', hielo: 'hielo', desierto: 'desierto', glam: 'glam', runa: 'runa' };
+const BEATS = { agua: 'fuego', fuego: 'aire', aire: 'tierra', tierra: 'agua', cosmos: 'cosmos', hielo: 'hielo', desierto: 'desierto', glam: 'glam', runa: 'runa', loto: 'loto' };
 function P(el, id, name, type, hand, bh, height, tag, desc, sup, pose, racket, rst = 0, mod = {}) {
   const [st, sy] = T[type], stats = {}; STATS.forEach(([k], i) => { stats[k] = Math.min(100, st[i] + ((id.charCodeAt(i % id.length) * (i + 3)) % 5) - 2 + (mod[k] || 0)); }); const v = Object.values(stats), b = [...v].sort((x, y) => y - x), ovr = Math.round(v.reduce((x, y) => x + y, 0) / 14 * .55 + b.slice(0, 7).reduce((x, y) => x + y, 0) / 7 * .45);
-  const [agg, net, sv, drop, lob, slice, flat, deep, ret, ant, clutch] = sy, aff = {}; for (const e in ELEMENTS) aff[e] = e === el ? 99 : e === BEATS[el] ? 92 : BEATS[e] === el ? 80 : 86; aff.neon = el === 'glam' ? 97 : type === 'veloz' || type === 'red' ? 92 : 86; for (const k of ['piramides', 'coloso']) aff[k] = el === 'desierto' ? 97 : type === 'tecnico' || type === 'muro' ? 90 : 86; aff.setas = el === 'runa' ? 97 : type === 'fuerza' || el === 'tierra' ? 92 : 86; aff.arrecife = el === 'agua' ? 96 : type === 'efecto' ? 91 : 86;
-  return { id, name, short: name.toUpperCase(), el, nat: el, group: el, type, hand, bh, height, tag, desc, stats, ovr, style: { agg, net, sv, drop, lob, slice, flat, deep, ret, ant, clutch }, aff, sup: { kind: sup[0], name: sup[1] }, pose, racket, rst };
+  const [agg, net, sv, drop, lob, slice, flat, deep, ret, ant, clutch] = sy, aff = {}; for (const e in ELEMENTS) aff[e] = e === el ? 99 : e === BEATS[el] ? 92 : BEATS[e] === el ? 80 : 86; aff.neon = el === 'glam' ? 97 : type === 'veloz' || type === 'red' ? 92 : 86; for (const k of ['piramides', 'coloso']) aff[k] = el === 'desierto' ? 97 : type === 'tecnico' || type === 'muro' ? 90 : 86; aff.setas = el === 'runa' ? 97 : type === 'fuerza' || el === 'tierra' ? 92 : 86; aff.templo = el === 'loto' ? 97 : type === 'tecnico' || type === 'veloz' ? 92 : 86; aff.arrecife = el === 'agua' ? 96 : type === 'efecto' ? 91 : 86;
+  return { id, name, short: name.toUpperCase(), el, nat: el, group: el, type, hand, bh, height, tag, desc, stats, ovr, style: { agg, net, sv, drop, lob, slice, flat, deep, ret, ant, clutch }, aff, sup: { kind: ULTI[id] ? ULTI[id].v : sup[0], name: sup[1] }, pose, racket, rst };
 }
 export const TYPES = { fuerza: 'Pegador', veloz: 'Velocista', tecnico: 'Técnico', muro: 'Muro', red: 'Rey de la red', efecto: 'Mago del efecto' };
 export const PLAYERS = [
@@ -90,8 +93,10 @@ export const GIGANTES = [
 export const isGiant = (id) => GIGANTES.some((g) => g.id === id);
 /** Los de la historia: Maximo y Véspero juegan, el resto habla. No salen en listas ni en sorteos */
 export const REPARTO = [...FICHAS_H.map((f) => P(...f)), ...GENTE_H];
-const BY_ID = Object.fromEntries([...PLAYERS, ...GIGANTES, ...REPARTO].map((p) => [p.id, p]));
+/** Secretos: se ganan. Salen en su propia pestaña y no entran en sorteos ni torneos */
+export const SECRETOS = [...FICHAS_S.map((f) => P(...f)), ...REPARTO.filter((p) => p.id === 'maximo' || p.id === 'vespero')];
+const BY_ID = Object.fromEntries([...PLAYERS, ...SECRETOS, ...GIGANTES, ...REPARTO].map((p) => [p.id, p]));
 /** Personajes de versiones anteriores que aún salgan en el historial */
 const OLD = { ...PLAYERS[0], name: 'Leyenda retirada', short: 'RETIRADO' };
-export const isPlayer = (id) => PLAYERS.some((p) => p.id === id);
+export const isPlayer = (id) => PLAYERS.some((p) => p.id === id) || SECRETOS.some((p) => p.id === id);
 export const playerById = (id) => BY_ID[id] || OLD;
