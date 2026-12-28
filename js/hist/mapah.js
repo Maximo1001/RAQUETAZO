@@ -2,7 +2,7 @@
 import { LAGO, RIO, CAMINO } from './umbria.js';
 import { SENDAS_N } from './andaluna.js';
 const lin = (x, z, L) => { let m = 99; for (let i = 0; i + 1 < L.length; i++) { const [a, b] = L[i], [c, d] = L[i + 1], u = c - a, v = d - b, t = Math.max(0, Math.min(1, ((x - a) * u + (z - b) * v) / (u * u + v * v))); m = Math.min(m, Math.hypot(x - a - u * t, z - b - v * t)); } return m; };
-const ES = { ciudadela: [1.0, 0, 0, 264], cumbre: [1.1, 34, 4, 170], estadio: [1.36, 0, -22], umbria: [1.0, 0, 1, 170], casa: [5.6, 0, -1.5] };
+const ES = { ciudadela: [1.0, 0, 0, 264], cumbre: [1.1, 34, 4, 170], estadio: [1.36, 0, -22], umbria: [1.0, 0, 1, 170], casa: [5.6, 0, -1.5], palacio: [2.9, 0, -3.4] };
 export class MapaH {
   constructor(c) { this.c = c; this.x = c.getContext('2d'); this.b = null; this.t = 0; }
   zona(Z) {

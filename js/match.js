@@ -26,7 +26,7 @@ export class Match {
     this.all = [...this.P]; this.yo = this.P[0]; this.all.forEach((p, i) => { p.slot = i; p.br = this.brain[i]; if (p.br.in) p.h = i; });
     this.stats = [newStats(), newStats()]; this.phase = 'idle'; this.t = 0; this.second = false; this.rally = 0; this.longest = 0; this.lastShot = null; this.lastHitter = 0;
     this.listeners = []; this.dead = null; this.points = 0; this.log = [];
-    this.dom = 0; this.broken = -1; this.chance = -1; this.arcade = !!cfg.input; this.supers = !cfg.settings || cfg.settings.supers !== false; this.slow = 0; if (cfg.input) this.P[0].arcade = this.arcade; if (cfg.input2) this.P[1].arcade = true; this.two = !!cfg.input2; this.vivo = cfg.vivo !== false; this.aros = cfg.aros !== false; this.ring = null; ZONES.el = this.vivo ? cfg.surface : null; ZONES.list = []; this.clock = this.score.time; this.g0 = this.P.map((p) => p.gain); if (this.mod === 'super') this.P.forEach((p) => { p.gain = 3.4; p.sup = .6; }); bless(this, 0, cfg.perks); bless(this, 1, cfg.rperks); this.H = []; this.exN = 0; this.debil = !cfg.input2 && !cfg.arc && (cfg.input || cfg.sim) ? caracter(cfg.b.id).d : null; this.jefe = cfg.jefe ? new Jefe(this, cfg.jefe, cfg.level) : null; if (cfg.doble) this.montaDobles(cfg);
+    this.dom = 0; this.broken = -1; this.chance = -1; this.arcade = !!cfg.input; this.supers = !cfg.settings || cfg.settings.supers !== false; this.slow = 0; if (cfg.input) this.P[0].arcade = this.arcade; if (cfg.input2) this.P[1].arcade = true; this.two = !!cfg.input2; this.vivo = cfg.vivo !== false; this.aros = cfg.aros !== false; this.ring = null; ZONES.el = this.vivo ? cfg.surface : null; ZONES.list = []; this.clock = this.score.time; this.g0 = this.P.map((p) => p.gain); if (this.mod === 'super') this.P.forEach((p) => { p.gain = 3.4; p.sup = .6; }); bless(this, 0, cfg.perks); bless(this, 1, cfg.rperks); this.H = []; this.exN = 0; this.debil = !cfg.input2 && !cfg.arc && (cfg.input || cfg.sim) ? caracter(cfg.b.id).d : null; this.et = 0; if (cfg.eterno) { this.supers = false; this.debil = null; } this.jefe = cfg.jefe ? new Jefe(this, cfg.jefe, cfg.level) : null; if (cfg.doble) this.montaDobles(cfg);
   }
   /** La ruleta cambia la regla en vivo */
   setRule(k) { this.mod = k; setGravity(this.surf.g * (k === 'luna' ? .6 : 1)); this.P.forEach((p, i) => { p.gain = k === 'super' ? 3.4 : this.g0[i]; if (k === 'super') p.sup = Math.max(p.sup, .5); }); this.emit('rule', { k }); }
@@ -121,6 +121,7 @@ export class Match {
   startDive(p, c) { p.dive = { t: this.now, s: Math.sign(c.du) || 1, d: Math.max(0, Math.abs(c.du) - 1.15), f: c.f || 0, k: 0 }; p.downT = .62 * p.alza; this.emit('dive', { p }); }
   /** Dominio del punto, de -1 (rival) a 1 (jugador 0). Al llenarse, el otro queda roto y entrega la bola */
   pushDom(p, r, req, q) {
+    if (this.cfg.eterno) return;
     const o = this.doble ? this.cerca(1 - p.idx, r.target.x, r.target.z) : this.P[1 - p.idx], sg = p.idx ? -1 : 1, lv = this.brain[p.idx].L; let g = 0;
     if (r.type === 'serve') g = clamp((r.speed - 40) / 22, 0, 1) * .16;
     else if (q.fin) { this.dom = sg * .3; return; }
@@ -176,7 +177,7 @@ export class Match {
     this.emit('hit', { p, r, power: r.speed / 38, x: b.x, y: b.y, z: b.z });
   }
   afterHit(p, r, req) {
-    this.hitAt = this.now; this.serveFlight = r.type === 'serve'; this.lastHitter = p.idx; this.lastShot = r; this.bounces = 0; this.rally++; this.netTouched = false;
+    this.hitAt = this.now; this.serveFlight = r.type === 'serve'; this.lastHitter = p.idx; this.lastShot = r; this.bounces = 0; this.rally++; this.netTouched = false; if (this.cfg.eterno && r.type !== 'serve') { this.et++; this.score.pts = [this.et, this.et]; this.emit('eterno', { n: this.et, p, x: this.ball.x, y: this.ball.y, z: this.ball.z }); if (this.et >= this.cfg.eterno) { this.score.winner = 0; this.score.fin = [this.et, this.et]; this.phase = 'over'; return; } }
     if (r.type !== 'serve' && p.idx !== this.score.server) this.touched = true;
     predict(this.ball, this.surf, this.traj, this.now);
     this.useRing(p, r, req); this.brain[p.idx].onOwnHit(r, req); if (this.doble) this.elige(1 - p.idx, r); this.brain[1 - p.idx].onIncoming(r); this.checkWeak(p, r); if (this.jefe) this.jefe.hit(p, r); p.prep = 0; const o = this.P[1 - p.idx]; if (this.aros && this.brain[o.idx].in && this.rally > 1 && !r.weak && !r.fin && (o.rc++ % 2 === 0 || o.ringK > 1)) this.newRing(o, r.type);
@@ -226,6 +227,8 @@ export class Match {
   }
   endPoint(w, how) {
     if (this.phase !== 'rally') return;
+    // Peloteo que nadie debe ganar: si la bola se escapa, se vuelve a sacar y se sigue contando
+    if (this.cfg.eterno) { const mia = w === 1; if (mia) this.et = Math.max(0, this.et - 2); this.score.pts = [this.et, this.et]; this.score.server = mia ? 1 : 0; this.phase = 'dead'; this.dead = { let: true, t: 1.2 }; this.t = 0; this.second = false; this.ring = null; this.emit('cae', { mia, n: this.et }); return; }
     if (this.P[1 - w].shield > 0) { this.P[1 - w].shield--; this.phase = 'dead'; this.dead = { let: true, t: 1.5 }; this.t = 0; this.second = false; this.ring = null; this.emit('shield', { p: this.P[1 - w] }); return; }
     const l = 1 - w, st = this.stats, sv = this.score.server, r = this.lastShot;
     let label = null, kind = how;

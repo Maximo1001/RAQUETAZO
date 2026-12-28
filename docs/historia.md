@@ -84,3 +84,20 @@ Lirén, aprendiza de la seda, también se enamora de Maximo. No es un triángulo
 | `js/hist/mapah.js` | Mapa pequeño |
 | `js/hist/elenco.js`, `fichas.js` | Modelos, caras, raquetas e iconos |
 | `js/hist/musica.js` | Un tema por lugar y por personaje |
+
+## Capítulo cuatro: Los que se quedan
+
+Quedan dieciséis. El rey ocupa el sitio de uno que se retira y entra en el cuadro por el otro lado.
+
+- **Octavos, Quark.** El anillo intenta vaciar al robot y se atraganta: no practica, ejecuta. Primera pista de que hay cosas que no puede tragar. Nono avisa de que el cristal negro ha llegado a las tiendas.
+- **Sexto sello, Mamut.** Dormía encima del agua, en el manantial viejo. La libreta cuenta que Kairós presentó a Véspero al pueblo como su hijo. Se fue a probar la corona y volvió un día tarde: el pueblo ya se había movido. La Yaya sigue poniendo su plato.
+- **Cuartos, el Barón Cuervo.** El rey lo vacía después de quince años. Antes de olvidar, el Barón entrega la llave de servicio.
+- **El castillo.** Sesenta raquetas con etiqueta, una mesa con dos platos, relojes parados a las 7:43 y un cuarto de niño con cuarenta y una luces. Véspero elige la semifinal.
+- **Semifinal, Rumi.** Pide que juegue de verdad. El anillo no puede con ella: su revés lleva el mismo oro. Al atragantarse suelta el Ojo, que no guardaba la puerta: era la boca. **Séptimo sello.**
+- **El anillo sin cerrojos.** Kairós puede salir, pero Véspero se pone el anillo para que no se vaya y empieza a tragárselo.
+- **La final.** En el punto de campeonato Maximo no remata: pelotean hasta que la bola se para. La coge con la mano. Nadie gana, el anillo se rompe y todo vuelve a su dueño.
+- **Después.** Véspero abre la fuente con la mano y cena en su plato. En primavera guiará al pueblo con Kairós. Maximo se queda en la casa rosa.
+
+## Vida después del final
+
+El corcho de casa ofrece tres planes al día y caben dos. Dormir pasa de día. Hay diecisiete planes, y con diez aparece la fiesta de la cinta.

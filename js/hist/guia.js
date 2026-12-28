@@ -22,7 +22,17 @@ export const RESUMEN = [
   ['tequiero', 'El revés remendado', 'Syrra cose con tres hilos el revés de Rumi. Funciona. Pero son más de cincuenta personas: para salvarlas a todas hay que abrir el anillo.'],
   ['dia8', 'Te quiero', 'Se lo dices. Siete veces.'],
   ['verde', 'El quinto sello', 'La abuela de Dorna forjó el anillo y le puso siete cierres por si alguien lo usaba para no perder nunca. El quinto lo guardaba Ignívoro, el dragón del horno.'],
-  ['fin3', 'El rey cuenta luces', 'Véspero baja solo a la aldea a comprobar que sus luces siguen encendidas. Le ofreces un sitio en tu casa. No contesta. Quedan dos sellos.']
+  ['fin3', 'El rey cuenta luces', 'Véspero baja solo a la aldea a comprobar que sus luces siguen encendidas. Le ofreces un sitio en tu casa. No contesta. Quedan dos sellos.'],
+  ['j9', 'Dieciséis', 'Empiezan las eliminatorias. El rey entra en el cuadro, en el otro lado: si os veis, será en la final. Cada sello que consigues le duele, porque es él quien lleva el anillo.'],
+  ['helada', 'El cristal llega a casa', 'El anillo intenta vaciar a Quark, el robot, y se atraganta: Quark no practica, ejecuta. Nono trae la noticia: el cristal negro ha llegado a las tiendas de Andaluna. Sale del manantial viejo.'],
+  ['j10', 'El sexto sello', 'Mamut dormía encima del agua. La libreta cuenta el resto: Kairós presentó a Véspero al pueblo como su hijo. Se fue a probar una corona y, cuando volvió, el pueblo se había movido el día antes. Creyó que lo habían abandonado. La Yaya sigue poniendo su plato.'],
+  ['inter6', 'El Barón paga', 'Ganas al Barón Cuervo y el rey lo vacía también a él, después de quince años. Antes de olvidarlo todo, te da la llave de la puerta de servicio.'],
+  ['j11', 'La noche en el castillo', 'Ves las sesenta raquetas, los relojes parados y el cuarto de las cuarenta y una luces. Véspero te deja oír a Kairós, que cuenta dentro del anillo. No te cree cuando le dices lo del plato. Y elige la semifinal: tú contra Rumi.'],
+  ['siete', 'El séptimo sello', 'Rumi te pide que juegues de verdad. Pierde, pero el anillo no puede vaciarla: su revés está cosido con el mismo oro. Al atragantarse suelta lo que llevaba dentro, el Ojo. No guardaba la puerta: era la boca.'],
+  ['tarde', 'El anillo sin cerrojos', 'Con los siete sellos el anillo se abre y Kairós puede salir. Véspero, para que no se vaya, se lo pone. Ahora se lo está tragando a él. Si gana la final, se queda dentro. Si la ganas tú, te traga a ti. Tiene que no ganarla nadie.'],
+  ['suelta', 'Que no caiga', 'En el punto de campeonato no rematas. Le pides a Véspero que cuente contigo y peloteáis sin que caiga la bola.'],
+  ['agua', 'Nadie gana', 'Coges la bola con la mano. El anillo se rompe y todo vuelve a su dueño. Kairós sale, y lo primero que hace Véspero es decirle que le guardó el plato.'],
+  ['fin4', 'Los que se quedan', 'Véspero abre la fuente con su propia mano. En la hoguera hay sitio para él. En primavera guiará el pueblo con Kairós. Tú te quedas en la casa rosa.']
 ];
 /** [dónde está, qué hay que hacer] */
 export const GUIA = {
@@ -55,7 +65,13 @@ export const GUIA = {
   cabritas: ['Andaluna, todo el valle.', 'Encuentra las cinco cabritas y cógelas. Tola las cuenta en el corral.'],
   camino: ['Andaluna, círculo de carromatos al sur.', 'Lee las cinco placas.'],
   familia: ['Desde la Umbría, camino de la luna, al oeste. Lleva a Andaluna.', 'Ve con Rumi y habla con la Yaya.'],
+  tiendas: ['Andaluna, dentro del campamento y en el corral.', 'Coge los cuatro bultos que brillan entre las tiendas.'],
+  despedida: ['Altacorona. La Yaya y Syrra están en la plaza de las Diosas; Fragua, en su forja; Baobab, en el jardín; Aldaba, en el cuartel del Arrabal.', 'Habla con los cinco. El orden da igual.'],
+  faroles: ['La Umbría, a lo largo de los caminos.', 'Vuelve a encender los seis farolillos apagados. Acércate y púlsalos.'],
+  munecos: ['Andaluna, por todo el valle.', 'Acércate a los cuatro montones de nieve y haz un muñeco en cada uno.'],
+  cartasv: ['Calles de Altacorona, sobre todo cerca del castillo y de la zona noble.', 'Recoge y lee las seis cartas.'],
+  vida: ['El corcho de casa, encima de la estantería.', 'Elige un plan cada día. Con doce planes hechos está cumplida, y puedes seguir después.'],
   liren: ['La Umbría, aldea de las luces.', 'Habla con Lirén. Cuando avance la historia, vuelve a verla.']
 };
 /** Cuentas de la historia: se rellena por capítulos */
-export const CAPITULOS = [['prologo', 'Prólogo', 'El Anillo de las Tres Diosas'], ['llegada', 'Capítulo uno', 'Los que juegan'], ['vacios', 'Capítulo dos', 'Los que se vacían'], ['cuatro', 'Capítulo tres', 'Los de fuera']];
+export const CAPITULOS = [['prologo', 'Prólogo', 'El Anillo de las Tres Diosas'], ['llegada', 'Capítulo uno', 'Los que juegan'], ['vacios', 'Capítulo dos', 'Los que se vacían'], ['cuatro', 'Capítulo tres', 'Los de fuera'], ['dieciseis', 'Capítulo cuatro', 'Los que se quedan']];

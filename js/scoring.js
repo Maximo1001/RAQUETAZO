@@ -10,6 +10,7 @@ export const FORMATS = {
   reloj: { id: 'reloj', name: 'Un minuto', games: 1, pts: 99, winBy: 1, golden: true, time: 60, desc: 'Gana quien lleve más puntos cuando se vacíe el reloj' },
   reloj90: { id: 'reloj90', name: 'Minuto y medio', games: 1, pts: 99, winBy: 1, golden: true, time: 90, desc: 'Gana quien lleve más puntos cuando se vacíe el reloj' },
   jefe: { id: 'jefe', name: 'Jefe', games: 1, pts: 99, winBy: 1, golden: true, jefe: true, desc: 'Vacía su barra de vida antes de quedarte sin corazones' },
+  eterno: { id: 'eterno', name: 'Sin final', games: 1, pts: 9999, winBy: 1, golden: true, desc: 'Nadie gana. Que la bola no caiga' },
   king: { id: 'king', name: 'Supervivencia', games: 1, pts: 3, winBy: 1, golden: true, desc: 'El primero que llega a 3 puntos' },
 };
 export class Score {

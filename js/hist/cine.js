@@ -6,6 +6,7 @@ import { playerById } from '../data/players.js';
 import { vivid } from '../hud.js';
 import { store } from '../store.js';
 import { K } from '../fx.js';
+import { Build, NOCHE_H } from '../court.js';
 const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z), PI = Math.PI, clamp = (v, a, b) => Math.max(a, Math.min(b, v)), suave = (t) => t * t * (3 - 2 * t), giro = (d) => Math.atan2(Math.sin(d), Math.cos(d)), coarse = () => document.documentElement.classList.contains('coarse');
 const NS = 'http://www.w3.org/2000/svg', esc = (t) => t.replace(/&/g, '&amp;').replace(/</g, '&lt;');
 /** *fuerte* resalta y ~tiembla~ tiembla. Cada letra va suelta para poder escribirla */
@@ -26,16 +27,16 @@ export class Cine {
     try { await f(this); } catch (q) { if (q !== FUERA) console.error(q); } finally { this.cierra(); }
   }
   cierra() {
-    const Z = this.Z; if (this.fin) return; if (Z.g3) { Z.g3.cer = 0; Z.g3.hueco = null; } this.fin = true; removeEventListener('keydown', this.tec, true); this.props.forEach((p) => { p.m.removeFromParent(); }); for (const [id, a] of this.act) { if (a.me) { const s = a.s; Z.pos.x = s.x; Z.pos.z = s.z; Z.pos.face = s.face; Z.pos.vx = Z.pos.vz = 0; s.mood = null; s.look = null; s.clip = null; s.alto = Z.zo.alt ? Z.zo.alt(s.x, s.z) : 0; a.off = 0; a.a.group.visible = true; a.a.fuera = true; s.swing = null; s.freeFace = 0; a.a.act = null; a.a.racket.visible = true; } else if (a.n) { const n = a.n; n.cine = 0; a.a.group.visible = true; if (Math.hypot(n.s.x - a.o[0], n.s.z - a.o[1]) > 4 && !n.amiga) { n.s.x = a.o[0]; n.s.z = a.o[1]; n.s.face = a.o[2] || 0; n.a.x0 = undefined; } n.x = n.x0 = n.s.x; n.z = n.z0 = n.s.z; n.f0 = n.s.face; n.s.look = null; n.s.mood = null; n.a.act = null; n.a.racket.visible = !n.v; n.oc = a.oc; } else { a.a.group.removeFromParent(); a.a.dispose(); } void id; }
+    const Z = this.Z; if (this.fin) return; if (Z.g3) { Z.g3.cer = 0; Z.g3.hueco = null; } this.fin = true; removeEventListener('keydown', this.tec, true); this.props.forEach((p) => { p.m.removeFromParent(); }); for (const [id, a] of this.act) { if (a.me) { if (this.cb) a.s.alto = 0; const s = a.s; Z.pos.x = s.x; Z.pos.z = s.z; Z.pos.face = s.face; Z.pos.vx = Z.pos.vz = 0; s.mood = null; s.look = null; s.clip = null; s.alto = Z.zo.alt ? Z.zo.alt(s.x, s.z) : 0; a.off = 0; a.a.group.visible = true; a.a.fuera = true; s.swing = null; s.freeFace = 0; a.a.act = null; a.a.racket.visible = true; } else if (a.n) { const n = a.n; n.cine = 0; a.a.group.visible = true; if (Math.hypot(n.s.x - a.o[0], n.s.z - a.o[1]) > 4 && !n.amiga) { n.s.x = a.o[0]; n.s.z = a.o[1]; n.s.face = a.o[2] || 0; n.a.x0 = undefined; } n.x = n.x0 = n.s.x; n.z = n.z0 = n.s.z; n.f0 = n.s.face; n.s.look = null; n.s.mood = null; n.a.act = null; n.a.racket.visible = !n.v; n.oc = a.oc; } else { a.a.group.removeFromParent(); a.a.dispose(); } void id; }
     for (const n of this.tapados || []) n.oc = 0; if (Z.cu && Z.cu.uCer) Z.cu.uCer.value = 0; Z.cine = null; if (this.ui.hist) this.V.pixel('paseo'); if (Z.mode === 'cine') Z.mode = 'walk'; Z.cut = true; this.V.shakeK = 0; if (this.oscu) this.oscu.remove();  this.ui.busy = false; document.body.classList.remove('encine'); const e = this.e; if (e) { e.classList.remove('on'); e.classList.add('off'); setTimeout(() => e.remove(), this.salto ? 0 : 420); } this.L.forEach((q) => q.r()); this.L = [];
   }
   saltar() { if (this.fin) return; this.salto = true; if (this.dl) this.dl.r(); this.L.forEach((q) => q.r()); this.L = []; }
-  sigue() { const d = this.dl; if (!d) return; if (d.i < d.n) { d.i = d.n; d.is.forEach((q) => q.classList.add('v')); } else if (this.t > d.t0 + .18) { this.A.ui('hover'); d.r(); } }
+  sigue() { if (this.pasa && !this.dl) return this.pasa(); const d = this.dl; if (!d) return; if (d.i < d.n) { d.i = d.n; d.is.forEach((q) => q.classList.add('v')); } else if (this.t > d.t0 + .18) { this.A.ui('hover'); d.r(); } }
   espera(s) { if (this.fin) throw FUERA; if (this.salto) return Promise.resolve(); return new Promise((r) => this.L.push({ t: this.t + s, r })); }
   // ---------- Actores ----------
   /** Llama a un actor: el que ya estaba en la zona o uno nuevo */
   async entra(id, x, z, f, o = {}) {
-    let a = this.act.get(id); const Z = this.Z; if (!a) { const d = playerById(id); if (Z.me && Z.me.d.id === id) a = { me: 1, d, a: Z.me.a, s: Z.me.s }; else { const n = Z.npc.find((q) => q.d.id === id); if (n) { a = { n, d, a: n.a, s: n.s, oc: n.oc, o: [n.x0 ?? n.x, n.z0 ?? n.z, n.f0] }; n.cine = 1; n.oc = 0; n.tv = 0; n.s.clip = null; n.s.alto = 0; n.a.group.visible = true; } else { await loadChars([id]); if (this.fin) throw FUERA; const v = new Avatar(d, o.op || {}); Z.scene.add(v.group); a = { d, a: v, s: { x: 0, z: 0, vx: 0, vz: 0, face: 0, now: 3 + Math.random() * 5, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, mood: null, relaxed: true, look: null, freeFace: 0 } }; } } a.a.racket.visible = !!o.raq; a.tf = a.s.face; a.s.mood = null; this.act.set(id, a); }
+    let a = this.act.get(id); const Z = this.Z; if (!a) { const d = playerById(id); if (Z.me && Z.me.d.id === id) a = { me: 1, d, a: Z.me.a, s: Z.me.s }; else { const n = Z.npc.find((q) => q.d.id === id); if (n) { a = { n, d, a: n.a, s: n.s, oc: n.oc, o: [n.x0 ?? n.x, n.z0 ?? n.z, n.f0] }; n.cine = 1; n.oc = 0; n.tv = 0; n.s.clip = null; n.s.alto = 0; n.a.group.visible = true; } else { await loadChars([id]); if (this.fin) throw FUERA; const v = new Avatar(d, o.op || (id === 'vespero' && store.d.hist && store.d.hist.f.suelta ? { skin: 77 } : {})); Z.scene.add(v.group); a = { d, a: v, s: { x: 0, z: 0, vx: 0, vz: 0, face: 0, now: 3 + Math.random() * 5, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, mood: null, relaxed: true, look: null, freeFace: 0 } }; } } a.a.racket.visible = !!o.raq; a.tf = a.s.face; a.s.mood = null; this.act.set(id, a); }
     if (o.raq !== undefined) a.a.racket.visible = !!o.raq; if (x !== undefined) { a.s.x = x; a.s.z = z; a.va = null; a.a.x0 = undefined; a.alto = undefined; a.s.alto = Z.zo.alt ? Z.zo.alt(x, z) : 0; } if (f !== undefined) { a.tf = a.s.face = typeof f === 'string' ? this.hacia(a, f) : f; } a.s.vx = a.s.vz = 0; return a;
   }
   fuera(...ids) { for (const id of ids) { const a = this.act.get(id); if (a) { a.a.group.visible = false; a.off = 1; } else for (const n of this.Z.npc) if (n.d.id === id) { n.oc = 1; (this.tapados || (this.tapados = [])).push(n); } } }
@@ -55,6 +56,7 @@ export class Cine {
   va(id, x, z, v = 1.7, mira) { const a = this.q(id); if (this.salto) { a.s.x = x; a.s.z = z; if (mira !== undefined) this.gira(id, mira); return Promise.resolve(); } a.a.act = null; a.s.clip = null; a.baja = 0; return new Promise((r) => { a.va = { x, z, v, r, mira }; }); }
   // ---------- Fotograma ----------
   tick(dt) {
+    if (this.len) { this.len[1] -= dt; const k = this.len[0]; if (this.len[1] <= 0) this.len = null; dt *= k; }
     this.t += dt; const L = this.L; for (let i = L.length - 1; i >= 0; i--) if (this.t >= L[i].t) { const q = L[i]; L.splice(i, 1); q.r(); }
     for (const [id, a] of this.act) {
       const s = a.s; if (a.off) continue; s.now += dt; if (this.Z.zo.alt && a.alto === undefined && !s.clip) s.alto = this.Z.zo.alt(s.x, s.z); else if (a.alto !== undefined) s.alto = a.alto; let sp = 0; if (a.va) { const w = a.va, dx = w.x - s.x, dz = w.z - s.z, d = Math.hypot(dx, dz), p = w.v * dt; if (d <= p + .02) { s.x = w.x; s.z = w.z; a.va = null; if (w.mira !== undefined) this.gira(id, w.mira); else a.tf = s.face; w.r(); } else { a.tf = Math.atan2(-dx, -dz); s.x += dx / d * p; s.z += dz / d * p; sp = Math.min(w.v, d * 5 + .6); } }
@@ -77,6 +79,28 @@ export class Cine {
     if (this.Z.g3) this.Z.g3.cer = o.p ? Math.min(3.4, P.distanceTo(L) * .6) : P.distanceTo(L) - .4;
     const n = { P, L, f: f * (1 + por * .30), t: 0, T: this.salto ? 0 : o.t || 0, t0: 0, cara: o.cara, man: !!o.p && por > 0, pan: 0, der: o.der, orb: this.salto ? 0 : o.orb || 0, sig: o.sig ? [o.sig] : o.cara ? [o.cara] : null }; if (n.T && this.plan) { n.P0 = this.cp.clone(); n.L0 = this.cl.clone(); n.f0 = this.cfv; } else { n.T = 0; } this.plan = n; if (o.t && !o.libre) return this.espera(o.t); return Promise.resolve();
   }
+  /** Cámara en vuelo: pasa por todos los puntos sin parar. L: [[p, l, f], …]. Devuelve cuando llega */
+  vuelo(L, T = 5, o = {}) {
+    const por = Math.max(0, 1.15 - this.V.w / this.V.h), v = (q) => V(...q), n = { P: v(L.at(-1)[0]), L: v(L.at(-1)[1]), f: L.at(-1)[2] || 46, t: 0, T: this.salto ? .01 : T, man: por > 0, pan: 0, der: 0, orb: 0, via: { P: new THREE.CatmullRomCurve3(L.map((q) => v(q[0])), false, 'centripetal'), L: new THREE.CatmullRomCurve3(L.map((q) => v(q[1])), false, 'centripetal'), f: L.map((q) => q[2] || 46), k: 1 + por * .3 } };
+    this.plan = n; if (this.Z.cu && this.Z.cu.uCer) this.Z.cu.uCer.value = 0; return o.sigue ? Promise.resolve() : this.espera(T);
+  }
+  /** Tiempo estirado: k de velocidad durante s segundos de reloj */
+  lento(k = .3, s = 1.2) { if (!this.salto) this.len = [k, s]; }
+  /** Rayas de velocidad de cómic desde el centro */
+  lineas(s = .8, c = '#fff6e4') { if (this.salto || this.fin || !store.d.settings.effects) return; const e = document.createElement('div'); e.className = 'lvel'; e.style.setProperty('--c', c); this.cv.append(e); setTimeout(() => e.remove(), s * 1000); }
+  /** Público: 0 callado, 1 en pie */
+  grada(k = 1) { if (this.Z.cu && this.Z.cu.uEx) this.Z.cu.uEx.value = k; if (k > .5) this.son((A) => { A.crowd('cheer', k); A.applause && A.applause(k, 3); }); }
+  /** Cristal negro que brota del suelo en un círculo. .k manda el tamaño */
+  cristales(x, z, r, n = 14, y = 0) { const G = geoCristal(this), p = this.prop(G, (m, dt) => { p.k += ((p.a ?? 1) - p.k) * (1 - Math.exp(-dt * (p.v || 2.4))); m.scale.set(1, Math.max(.001, p.k), 1); m.visible = p.k > .01; if (Math.random() < dt * 9 * p.k) { const a = Math.random() * 6.28; this.Z.F.put(K.cuadro, x + Math.cos(a) * r, y + Math.random() * 1.6, z + Math.sin(a) * r, 0, .5, 0, .03, 1.4, [.72, .42, 1], 0, -.2, .2); } }); p.k = 0; const b = G.userData.b; b(x, y, z, r, n); return p; }
+  /** Remolino de luz alrededor de un punto. .c color, .r radio, .n cantidad */
+  remolino(x, y, z, r = 1.6, c = [1, .85, .4], n = 60) { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(new Float32Array(9), 3)); const p = this.prop(g, (m, dt, t) => { m.visible = false; for (let i = 0; i < 6; i++) if (Math.random() < dt * p.n / 6) { const a = Math.random() * 6.28, h = Math.random(), R = p.r * (.4 + .6 * h), C = p.c; this.Z.F.put(Math.random() < .3 ? K.astro : K.cuadro, p.x + Math.cos(a) * R, p.y + h * 2.2 - .6, p.z + Math.sin(a) * R, -Math.sin(a) * 2.4 * p.s, .5 + h, Math.cos(a) * 2.4 * p.s, .05 + Math.random() * .04, 1.0, C, 0, -.3, .5); } void t; }); Object.assign(p, { x, y, z, r, c, n, s: 1 }); return p; }
+  /** «Anteriormente»: viñetas con postales de cada sitio y una frase en claro. Se pasan con el mismo botón que los bocadillos */
+  async antes(L, t = 'Hasta ahora') {
+    if (this.salto || this.fin) return; const e = document.createElement('div'); e.className = 'ante'; e.innerHTML = `<h2>${t}</h2><div>${L.map(([z, ids, tx]) => `<figure><img alt="" src="assets/zona/${z}.webp">${ids.map((i) => `<img class="q" alt="" src="assets/face/${i}.webp">`).join('')}<figcaption>${tx.replace(/\*([^*]+)\*/g, '<b>$1</b>')}</figcaption></figure>`).join('')}</div>`; this.cv.append(e); const F = [...e.querySelectorAll('figure')];
+    for (const f of F) { if (this.salto || this.fin) break; f.classList.add('v'); this.A.play && this.A.play('swM', .6, .9 + Math.random() * .2); await this.toque(2.0 + f.innerText.length * .042); } await this.toque(1.2); e.classList.add('out'); await this.espera(.35); e.remove();
+  }
+  /** Espera s segundos o hasta que se pulse */
+  toque(s) { if (this.fin) throw FUERA; if (this.salto) return Promise.resolve(); return new Promise((r) => { let y = 0; const f = () => { if (y) return; y = 1; this.pasa = null; r(); }; this.pasa = f; this.L.push({ t: this.t + s, r: f }); }); }
   /** En vertical la cámara se aleja: si entre A y P hay decorado, se queda justo delante */
   libra(A, P, k0 = 0) {
     const d = P.clone().sub(A), n = d.length(); if (n < .05) return; const r = this.ray || (this.ray = new THREE.Raycaster()); r.set(A, d.multiplyScalar(1 / n)); r.near = Math.max(.3, n * k0); r.far = n + .5; r.camera = this.V.cam; const m = []; (this.Z.scene || this.V.scene).traverseVisible((q) => { if (q.isMesh && !q.isSkinnedMesh && !q.isInstancedMesh && !q.skeleton && q.material && !q.material.transparent) m.push(q); });
@@ -89,7 +113,7 @@ export class Cine {
     const Q = H.clone(); this.libra(P, Q, .12 / l); return Q.distanceTo(P) > l - .55;
   }
   camara(dt) {
-    const c = this.Z.cam, n = this.plan; if (!n) return; n.t += dt; const P = this.cp || (this.cp = V()), L = this.cl || (this.cl = V()), k = n.T ? suave(clamp(n.t / n.T, 0, 1)) : 1, u = n.t; let p = n.P, l = n.L; if (n.sig) { let sx = 0, sz = 0; for (const i of n.sig) { const s = this.q(i).s; sx += s.x / n.sig.length; sz += s.z / n.sig.length; } if (!n.o) n.o = [sx, sz]; const dx = sx - n.o[0], dz = sz - n.o[1]; p = p.clone(); l = l.clone(); p.x += dx; p.z += dz; l.x += dx; l.z += dz; }
+    const c = this.Z.cam, n = this.plan; if (!n) return; n.t += dt; const P = this.cp || (this.cp = V()), L = this.cl || (this.cl = V()); if (n.via) { const q = suave(clamp(n.t / n.T, 0, 1)); n.via.P.getPoint(q, P); n.via.L.getPoint(q, L); const F = n.via.f, j = Math.min(F.length - 2, Math.floor(q * (F.length - 1))), u = q * (F.length - 1) - j; this.cfv = (F[j] + (F[j + 1] - F[j]) * u) * n.via.k; c.p.copy(P); c.l.copy(L); c.f = this.cfv; return; } const k = n.T ? suave(clamp(n.t / n.T, 0, 1)) : 1, u = n.t; let p = n.P, l = n.L; if (n.sig) { let sx = 0, sz = 0; for (const i of n.sig) { const s = this.q(i).s; sx += s.x / n.sig.length; sz += s.z / n.sig.length; } if (!n.o) n.o = [sx, sz]; const dx = sx - n.o[0], dz = sz - n.o[1]; p = p.clone(); l = l.clone(); p.x += dx; p.z += dz; l.x += dx; l.z += dz; }
     if (n.P0) { P.lerpVectors(n.P0, p, k); L.lerpVectors(n.L0, l, k); this.cfv = n.f0 + (n.f - n.f0) * k; } else { P.copy(p); L.copy(l); this.cfv = n.f; }
     if (n.orb) { const a = n.orb * u * PI / 180, x = P.x - L.x, z = P.z - L.z, k1 = Math.cos(a), k2 = Math.sin(a); P.x = L.x + x * k1 + z * k2; P.z = L.z + z * k1 - x * k2; } const der = n.der === undefined ? .012 : n.der; if (der) P.lerp(L, clamp(1 - Math.exp(-u * der), -.5, .4)); P.x += Math.sin(this.t * .61) * .012; P.y += Math.sin(this.t * .83 + 1) * .010; const sk = this.V.shakeK || 0; if (sk > .002) { P.x += (Math.random() - .5) * sk * .5; P.y += (Math.random() - .5) * sk * .5; this.V.shakeK *= Math.exp(-dt * 5); }
     // En vertical el plano es estrecho: gira lo justo para que quien habla no quede cortado
@@ -100,8 +124,15 @@ export class Cine {
   async besa(a, b, o = {}) {
     const A = this.q(a), B = this.q(b), me = !!o.mejilla; let dx = B.s.x - A.s.x, dz = B.s.z - A.s.z; const l = Math.hypot(dx, dz) || 1; dx /= l; dz /= l; const d = o.d ?? (me ? .60 : .66), mx = (A.s.x + B.s.x) / 2, mz = (A.s.z + B.s.z) / 2, sg = o.lado || 1, nx = -dz * sg, nz = dx * sg; this.vacia(); this.despeja(mx, mz, 3.4); A.a.racket.visible = B.a.racket.visible = false;
     this.va(a, mx - dx * d / 2, mz - dz * d / 2, 1.0, b); this.va(b, mx + dx * d / 2, mz + dz * d / 2, .8, me ? [mx + dx * d / 2 + nx * 4, mz + dz * d / 2 + nz * 4] : a); this.g(a, null); this.g(b, null); const ya = this.alto(A), yb = this.alto(B), y = (ya + yb) / 2 - .10; this.plano({ p: [mx + nx * 3.0 + dx * .5, y + .1, mz + nz * 3.0 + dz * .5], l: [mx, y - .22, mz], f: 34, der: .05 }); await this.espera(.9);
-    this.mira(a, b, 1); this.g(a, me ? 'mejilla' : 'besar', 8); this.g(b, me ? 'sorpresa' : 'besado', 8); A.ex = 1; if (!me) B.ex = 1; await this.espera(me ? .45 : .55); this.toca(''); this.plano({ p: [mx + nx * 1.7 - dx * .10, y + .04, mz + nz * 1.7 - dz * .10], l: [mx, y - .10, mz], f: me ? 25 : 25, der: .10, t: .7, libre: 1 }); await this.espera(.55);
+    this.mira(a, b, 1); this.g(a, me ? 'mejilla' : 'besar', 8); this.g(b, me ? 'sorpresa' : 'besado', 8); A.ex = 1; if (!me) B.ex = 1; await this.espera(me ? .45 : .55); this.toca(''); this.cabezas(A, B, dx, dz, o.junta ?? (me ? .40 : .36)); this.plano({ p: [mx + nx * 1.7 - dx * .10, y + .18, mz + nz * 1.7 - dz * .10], l: [mx, y + .05, mz], f: 28, der: .10, t: .7, libre: 1 }); await this.espera(.55);
     this.son((q) => { q.ring(3, true); if (q.ctx) q.tone(880, 1320, .5, .05, 'sine'); }); this.destello('#ffd0e0', .7); this.ono(o.ono || 'muac', [mx + nx * .2, y + .42, mz + nz * .2], '#ff5aa8', { k: .9, s: 2 }); this.corazones(a, 20); this.corazones(b, 12); if (this.V.post && this.V.post.U.uPin) this.V.post.U.uPin.value = 1; await this.espera(o.s || (me ? 1.7 : 2.4)); A.ex = 2; B.ex = me ? 3 : 2; if (me) this.g(b, 'derrite', 3); await this.espera(.5);
+  }
+  /** Mientras dura el primer plano del beso, iguala alturas y distancia de las dos cabezas (sea cual sea su talla) y centra la cámara en ellas */
+  cabezas(A, B, dx, dz, D) {
+    this.cb = 1;
+    const pA = V(), pB = V(), hw = (q, o) => { const m = q.a.c.bones.head.matrix.elements; q.a.group.updateMatrixWorld(); return q.a.group.localToWorld(o.set(m[12], m[13], m[14])); }, a0 = A.s.alto || 0, b0 = B.s.alto || 0; let P0 = null;
+    const p = this.prop(new THREE.BufferGeometry(), (m, dt) => { if (!P0) P0 = this.plan; if (this.plan !== P0) { A.s.alto = a0; B.s.alto = b0; this.props = this.props.filter((q) => q !== p); m.removeFromParent(); return; } m.visible = false;
+      hw(A, pA); hw(B, pB); const k = Math.min(1, dt * 5), y = (pB.y - pA.y) * .5 * k, h = ((pB.x - pA.x) * dx + (pB.z - pA.z) * dz - D) * .5 * k; A.s.alto = clamp((A.s.alto || 0) + y, a0 - .3, a0 + .3); B.s.alto = clamp((B.s.alto || 0) - y, b0 - .3, b0 + .3); A.s.x += dx * h; A.s.z += dz * h; B.s.x -= dx * h; B.s.z -= dz * h; window.CAB = [pA.y, pB.y, h]; });
   }
   // ---------- Palabras ----------
   /** Bocadillo. o.k: 'grito', 'piensa' o 'susurro'; o.g gesto; o.e cara (2 alegre, 3 a voces, 4 esfuerzo); o.auto pasa solo */
@@ -146,12 +177,14 @@ export class Cine {
   /** Corazones que salen de alguien enamorado */
   corazones(id, n = 6) { if (this.salto) return; const F = this.Z.F, R = Math.random; for (let i = 0; i < n; i++) { const h = this.cabeza(id), a = R() * 6.28; F.put(K.corazon, h.x + Math.cos(a) * .28, h.y + .05 + R() * .3, h.z + Math.sin(a) * .28, Math.cos(a) * .35, .75 + R() * .5, Math.sin(a) * .35, .055 + R() * .06, 1.3 + R() * .7, i % 3 ? [1, .35, .62] : [1, .75, .86], .5, -.15, .6, 0, i * .07); } this.son((A) => A.ring && A.ring(3 + (n % 4))); }
   /** Noche de verdad: el mundo se enfría y solo quedan las luces */
-  noche(on) { this.V.post.U.uNh.value = on ? 1 : 0; }
+  noche(on) { NOCHE_H.value = +on; this.V.post.U.uNh.value = +on; }
   /** Sin público ni paseantes */
   vacia(on = 1) { const Z = this.Z; if (Z.g3) Z.g3.ver(!on); if (Z.g4) Z.g4.ver(!on); if (Z.pub) Z.pub.forEach((m) => { m.visible = !on; }); }
   toca(t) { if (this.mus) this.mus(t); }
   son(f) { if (!this.salto) f(this.A); }
 }
+const geoCristal = (c) => { const g = new THREE.BufferGeometry(); g.userData.b = (x, y, z, r, n) => { const b = new Build(); for (let i = 0; i < n; i++) { const a = i * 2.39996, d = Math.sqrt((i + .4) / n) * r, h = (1.6 + (i * 7 % 5) * .5) * (1 - d / r * .45) * (.6 + r * .22), w = .16 + (i % 3) * .07; b.lathe('pelvis', [Math.cos(a) * d + x, y, Math.sin(a) * d + z], [[0, w], [h * .55, w * .86], [h, .01]], i % 3 ? '#2a1648' : '#4a2a7a', { sides: 5, r: [Math.sin(a) * .28 * (d / r + .3), a, -Math.cos(a) * .28 * (d / r + .3)] }); if (i % 4 === 0) b.lathe('pelvis', [Math.cos(a) * d + x, y, Math.sin(a) * d + z], [[h * .2, w * .5], [h * .8, w * .3], [h * 1.02, .01]], '#c88aff', { sides: 4, k: 4, r: [Math.sin(a) * .28 * (d / r + .3), a + .4, -Math.cos(a) * .28 * (d / r + .3)] }); } const q = b.mesh(c.Z.wm).geometry; for (const k in q.attributes) g.setAttribute(k, q.attributes[k]); g.setIndex(q.index); }; return g; };
+export const cristalG = (wm, x, y, z, r, n) => { const g = geoCristal({ Z: { wm } }); g.userData.b(x, y, z, r, n); return new THREE.Mesh(g, wm); };
 const s0 = (a) => a.s.clip || a.juega;
 export const FUERA = new Error('escena cerrada');
 void coarse;
