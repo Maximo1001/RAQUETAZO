@@ -1,6 +1,7 @@
 // Después de la historia: el corcho de casa con planes para cada día, la gente de la ciudad que ya es amiga, el baile en la plaza y la fiesta de la cinta.
 import { store } from '../store.js';
 import { playerById } from '../data/players.js';
+import { MISIONES } from './guion.js';
 import { K } from '../fx.js';
 import { Build } from '../court.js';
 import { pol, PI, geo, luz } from './atrezo.js';
@@ -32,7 +33,14 @@ const LUG = { casa: 'En casa', cumbre: 'En Andaluna', umbria: 'En la Umbría', c
 export const vidaUI = {
   /** Planes de hoy: tres, sin repetir los de ayer */
   hHoy() { const v = V(); if (v.hoy) return v.hoy; const L = PLANES.filter((p) => (p.c || 0) <= v.n && !(p.una && v.veces[p.id]) && !(v.ayer || []).includes(p.id)), S = L.filter((p) => p.una), O = L.filter((p) => !p.una).sort((a, b) => (v.veces[a.id] || 0) - (v.veces[b.id] || 0) || Math.random() - .5); v.hoy = [...S.slice(0, 1), ...O].slice(0, 3).map((p) => p.id); store.save(); return v.hoy; },
-  hVidaPts(Z, add, id, pasado) { if (!pasado('fin4')) return; if (id === 'casa') add({ x: -1.5, z: .85, r: 1.2, t: 'El corcho', s: V().usado >= 2 ? 'Por hoy ya está. Id a dormir' : 'Los planes de hoy', ic: 'encargo', f: () => this.hCorcho() }); },
+  /** Misiones que faltan para el final verdadero (la vida de después no cuenta) */
+  hFaltan() { return Object.keys(MISIONES).filter((m) => m !== 'vida' && H().sm[m] !== 'ok'); },
+  hVerdad(f) {
+    const h = H(), L = this.hFaltan(), sig = f || (() => this.hPrepara(this.game.view.pz)); if (h.f.verdad) return sig();
+    if (!L.length) return this.hEscena('verdad', () => { h.f.verdad = 1; h.cor += 1500; store.save(); this.hNueva && !h.tengo.includes('hr_diosas') && (h.tengo.push('hr_diosas'), this.hNueva('hr_diosas')); this.hPinta(1); this.cartel('Final verdadero', 'Has ayudado a todo el mundo. +1500 coronas', '#ffd98a', 5200); sig(); });
+    const d = this.dialog(`<div class="secr"><h2>La fuente sigue encendida</h2><p>Las tres diosas esperan algo. Hay un <b>final verdadero</b> para quien ayuda a todo el mundo: te ${L.length === 1 ? 'falta una misión' : `faltan ${L.length} misiones`}.</p><p>${L.slice(0, 6).map((m) => MISIONES[m].n).join(' · ')}${L.length > 6 ? ' · …' : ''}</p><p>Todas se pueden hacer ahora, sin prisa. Están en el Diario. Cuando acabes, vuelve a la fuente.</p><div class="row"><button class="btn main" id="ok">Entendido</button></div></div>`); $('#ok', d).onclick = () => { this.close(); if (f) f(); }; $('#ok', d).focus();
+  },
+  hVidaPts(Z, add, id, pasado) { if (!pasado('fin4')) return; if (id === 'ciudadela' && !H().f.verdad) add({ x: 0, z: 26.2, r: 1.6, t: 'La fuente encendida', s: this.hFaltan().length ? 'Las tres diosas esperan algo' : 'Las tres diosas os esperan', ic: 'encargo', f: () => this.hVerdad() }); if (id === 'casa') add({ x: -1.5, z: .85, r: 1.2, t: 'El corcho', s: V().usado >= 2 ? 'Por hoy ya está. Id a dormir' : 'Los planes de hoy', ic: 'encargo', f: () => this.hCorcho() }); },
   /** El corcho de casa: el día, los planes y con quién */
   hCorcho() {
     const v = V(), L = this.hHoy().map((k) => PLANES.find((p) => p.id === k)), ya = v.usado >= 2, A = Object.entries(v.am).sort((a, b) => b[1] - a[1]).slice(0, 6), d = this.dialog(`<div class="htop"><h1>Día ${v.d}<small>${ya ? 'Dos planes en un día está muy bien. Mañana, más' : v.usado ? 'Queda tiempo para otro plan' : 'Elige un plan. Caben dos al día'}</small></h1><button class="btn main" id="ok">Cerrar</button></div><div class="corcho">${L.map((p) => `<button class="plan" data-p="${p.id}" ${ya || (v.hechos || []).includes(p.id) ? 'disabled' : ''}><i>${this.face(p.q)}</i><b>${p.n}</b><span>${p.d}</span><em>${LUG[p.z]}${(v.hechos || []).includes(p.id) ? ' · Hecho' : ''}</em></button>`).join('')}</div>${A.length ? `<p class="amis">${A.map(([k, n]) => `<span>${this.face(k)}<b>${playerById(k).short}</b>${'♥'.repeat(Math.min(5, n))}</span>`).join('')}</p>` : ''}`); d.classList.add('hdlg'); $('#ok', d).onclick = () => this.close(); d.querySelectorAll('[data-p]').forEach((b) => { b.onclick = () => { this.close(); this.hPlan(b.dataset.p); }; });

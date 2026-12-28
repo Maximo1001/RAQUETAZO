@@ -101,3 +101,7 @@ Quedan dieciséis. El rey ocupa el sitio de uno que se retira y entra en el cuad
 ## Vida después del final
 
 El corcho de casa ofrece tres planes al día y caben dos. Dormir pasa de día. Hay diecisiete planes, y con diez aparece la fiesta de la cinta.
+
+## Final verdadero
+
+Con todas las misiones hechas (menos «Vivir», que es de después), al acabar la fiesta salta la escena `verdad`: las tres diosas de la fuente conceden un deseo que no le cuesta nada a nadie. Si faltan misiones, la fuente se queda encendida, dice cuáles son y la escena se puede ver más adelante volviendo a ella. Premio: 1500 coronas y la raqueta «Saque, Bote y Red».
