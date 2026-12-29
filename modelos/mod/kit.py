@@ -315,3 +315,20 @@ def tabla2(g,Ue,cu,We,cw,ex,nu=2,nw=3,gros=0):
     """malla con bordes nitidos en u y en w. cu(i,j)->color"""
     Uu,iu=tr(Ue,nu,.0004);Ww,iw=tr(We,nw);V,F,p,q=m3(g,Uu,Ww,ex,gros);iu,iw=np.array(iu),np.array(iw);return V,F,np.array([hx(cu(iu[a],iw[b])) for a,b in zip(p,q)])
 def anillos_(p0,p1,rr,cols,g=.007,m=18): d=nor(np.asarray(p1)-np.asarray(p0));return [(*aro(np.asarray(p0)+(np.asarray(p1)-np.asarray(p0))*(i/max(1,len(cols)-1)),base(d),rr if np.isscalar(rr) else rr[i],g,m,6),c) for i,c in enumerate(cols)]
+def placa_c(f,o,g,c,cb,ex,nu=2,nw=2,b=.14):
+    """placa abombada con canto de otro color sobre f(u,w,o)"""
+    U=[0,b,*np.linspace(b,1-b,nu+1)[1:-1],1-b,1.];W=[0,b,*np.linspace(b,1-b,nw+1)[1:-1],1-b,1.];h=lambda u,w:g*(1. if b<=u<=1-b and b<=w<=1-b else 0.)
+    V,F,p,q=m3(lambda u,w:f(u,w,o+h(u,w)),U,W,ex);V2=np.array([(p[i] in(0,len(U)-1)) or (q[i] in(0,len(W)-1)) for i in range(len(V))]);C=np.where(V2[:,None],hx(cb),hx(c));return V,F,C
+def cinta_(nom,pre,padre,f,edges,cols,o,seg=4,nu=5,gro=.0055,som=.80,mat='tela',fl=None,extra=None,ig=.95,**k):
+    """cinta de tela con cuerpo, dos caras y fisica. f(u,v)->punto"""
+    H=cads(pre,padre,f,[.5],seg,**{**dict(c=80,r=.026,g=4,k=7),**k});af=lambda V:np.tile(np.asarray(o,float),(len(V),1));W,iw=tr(edges,[max(1,int(round((edges[i+1]-edges[i])*seg*3))) for i in range(len(edges)-1)],.0015);S=[]
+    for q in(gro,-gro):
+        V,F,p,w=m3(lambda u,v:np.array(f(u,v))+np.asarray(o)*q*np.sqrt(max(.0,1-ig*(2*u-1)**4)),np.linspace(0,1,nu),W,af);F=F if q>0 else [t[::-1] for t in F];S.append((V,F,np.array([hx(c) for c in cols])[np.array(iw)[w]]*(1 if q>0 else som)))
+    if fl:
+        for j in range(fl[0]): u=(j+.5)/fl[0];p=np.array(f(u,1.));S.append(rollo([p+[0,0,.005],p-[0,0,fl[1]*.55],p-[0,0,fl[1]]],fl[2],fl[3][j%len(fl[3])],5,5))
+    if extra: extra(S)
+    pon(nom,*une(S),mat,H,imp=JUSTO)
+def roseton_(v,c,x,z,k,col,sep=.0016,n=3,g=.2,w=.34):
+    """mancha de felino: arcos sueltos alrededor de un hueco"""
+    return [pega(v,[np.asarray(c)+(np.asarray(x)*cos(a)+np.asarray(z)*sin(a))*k for a in np.linspace(g+2*pi*i/n,g+2*pi*(i+.68)/n,5)],k*w,col,7,sep,2) for i in range(n)]
+def medidas_v(v,y,zc,L): return frente_v(v,y,zc,L),vuelta_v(v,y)
