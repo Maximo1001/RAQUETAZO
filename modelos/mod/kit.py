@@ -247,3 +247,71 @@ def cuello(r0,r1,a,b,nuez=0.,musc=1.,trap=.10,n='cenidoCuello'):
         v.mas(v.tubo(spl([b0+[s*trap,.018,.022],b0+[s*(r0+.010),.026,.050],m+[s*r1*.66,.030,.010]],8),np.linspace(.030,.018,8)*musc),.034)
     if nuez: v.mas(v.ell(m+[0,-r1*.96,-.004],(.0095,.0085,.0110)),.014)
     V,F=v.malla();N=nrm(V,F);C=tono(N,a,b);h=nor(hx(a)*0+1);C=mix(C,hx(a)*.80,np.exp(-((V[:,0]/.008)**2+((V[:,2]-b0[2]-.045)/.018)**2))*(V[:,1]<p0[1])*.6);C=mix(C,hx(a)*.72,np.clip((V[:,2]-(t0[2]-.080))/.03,0,1)*(V[:,1]<p0[1]+.02)*.7);pon(n,V,F,C,'piel','neck01')
+# ======== piezas comunes de la tanda nueva ========
+import lib as _L
+def corte(v,A,B,n=90):
+    """primer corte de A hacia B con la superficie del volumen v, afinado; None si no corta"""
+    A,B=np.asarray(A,float),np.asarray(B,float);t=np.linspace(0,1,n);d,_=v.muestra(A+(B-A)*t[:,None]);k=np.flatnonzero(d<0)
+    if not len(k): return None
+    i=max(1,int(k[0]));a,b=d[i-1],d[i];q=t[i-1]+(t[i]-t[i-1])*np.clip(a/(a-b+1e-9),0,1);return A+(B-A)*q
+def frente_v(v,y,zc,L,r=.27):
+    """SUP(x,t,o,atras): punto del frente (o la espalda) de un tronco"""
+    def f(x,t,o=0.,at=False):
+        g=1 if at else -1
+        for k in range(16):
+            p=corte(v,(x*(1-.05*k),y+g*r,zc+L*t),(x*(1-.05*k),y-g*.02,zc+L*t))
+            if p is not None: return V3(x*(1-.0*k),p[1]+g*o-g*abs(x)*.05*k,p[2])
+        return V3(x,y+g*o,zc+L*t)
+    return f
+def vuelta_v(v,y,r=.27):
+    """RAD(ang,z,o): punto a la redonda de un tronco"""
+    def f(q,z,o=0.):
+        e=V3(sin(q),-cos(q),0);p=corte(v,V3(0,y,z)+e*r,V3(0,y,z)+e*.005);return (p if p is not None else V3(0,y,z)+e*.03)+e*o
+    return f
+def ojos_dib(v,sitios,r,He,col,caja=(1.25,1.0),k=1.,hondo=.0012,**ca):
+    """ojos dibujados (parpadean y gesticulan) sobre placas pegadas a cualquier cabeza. sitios: [(centro E, normal, s)]; He: tamano; col: color del fondo o funcion(V,N)"""
+    TA=_L.TA;VV=[];FF=[];CC=[];UU=[];b=0;R_=[0,.25,.5,.72,.88,.97,1.];nq=36;Q=np.linspace(0,2*pi,nq,endpoint=False);EX,EU=ca.get('ex',TA.EX),ca.get('eu',TA.EU)
+    for c,n,s in sitios:
+        c=np.asarray(c,float);n=nor(V3(*n));x=nor(np.cross(n,(0,0,1)));x=x if x[0]>0 else -x;z=np.cross(n,x);z=z if z[2]>0 else -z;V=[];U=[]
+        for i,q in enumerate(R_):
+            for a in Q:
+                dx,dz=sin(a)*q*r*caja[0]*(1-.0*q),cos(a)*q*r*caja[1];p0=c+x*dx+z*dz;p=corte(v,p0+n*.07,p0-n*.10,120);p=p0 if p is None else p;V.append(p+n*(hondo*(1 if i<5 else .3 if i==5 else -2.)));U.append((.5+s*EX+dx/He,EU+dz/He))
+        V=np.array(V);F=[(i*nq+j,i*nq+(j+1)%nq,(i+1)*nq+(j+1)%nq,(i+1)*nq+j) for i in range(len(R_)-1) for j in range(nq)];F=F if (nrm(V,F)@n).mean()>0 else [q[::-1] for q in F];N=nrm(V,F);VV.append(V);CC.append(col(V,N) if callable(col) else np.tile(hx(col),(len(V),1)));UU.append(np.array(U));FF+=[tuple(i+b for i in f) for f in F];b+=len(V)
+    c0,k0=CFG['cab'];W=(np.vstack(VV)-c0)*k0+c0-[0,0,CFG['off']];TA.mete('cabeza',W,FF,np.vstack(CC),'cara',TA.hw(W),uv=np.vstack(UU));TA.OB[-1]['fj']=True;TA.caraw(**{**dict(sinboca=1,sinnariz=1,rubor=0,pecas=0),**ca})
+def ejesN(N,ref=(0,0,1)): N=nor(np.asarray(N,float));ref=(0,1,0) if abs(N@nor(np.array(ref,float)))>.95 else ref;x=nor(np.cross(ref,N));return x,np.cross(N,x),N
+def hoja_(p,d,N,l,w,c,c2=None,curva=.0,dos=False,m=6,pt=None,g=.30):
+    """hoja o pluma doblada por el nervio: media clara y media oscura"""
+    d=nor(np.asarray(d,float));N=np.asarray(N,float);N=nor(N-d*(N@d));s=np.cross(N,d);T=np.linspace(0,1,m);G=[];p=np.asarray(p,float)
+    for sg,co in((1,hx(c)),(-1,hx(c2) if c2 else hx(c)*.80)):
+        V=np.array([p+d*l*t-N*curva*l*t*t+(s*sg*w*sin(pi*(.06+.94*t)**.85)**.9*(t<1)+N*w*g*sin(pi*t))*e+0 for t in T for e in(0.,1.)]);F=[(2*i,2*i+1,2*i+3,2*i+2) for i in range(m-1)]
+        if (nrm(V,F)@N).mean()<0: F=[f[::-1] for f in F]
+        C=np.tile(co,(len(V),1))
+        if pt: C[-4:]=hx(pt)
+        G.append((V,F,C))
+        if dos: G.append((V-N*.001,[f[::-1] for f in F],C*.76))
+    return G
+def rollo(P,r,c,m=9,n=None,punta=1.):
+    """cordon con las puntas redondas"""
+    P=spl(P,n or 16);k=len(P);return (*tub(P,lambda t:r*np.sqrt(max(.02,1-max(0,1-t*(k-1)/1.6)**2))*np.sqrt(max(.02,1-max(0,1-(1-t)*(k-1)/1.6)**2))*(1-(1-punta)*t),m),c)
+def espiral_(c,N,r,g,vu,col,s=1,m=7): x,y,N=ejesN(N);n=int(vu*14);return rollo([np.asarray(c)+(x*cos(s*2*pi*vu*t)+y*sin(s*2*pi*vu*t))*(g*.5+(r-g)*t)+N*g*.35 for t in np.linspace(0,1,n)],g,col,m,int(n*1.2))
+def calca_(f,P,c,o=.006,m=3,ce=None):
+    """dibujo plano (poligono dx,dy) pegado a una superficie f(dx,dy,o)->punto"""
+    P=[(a,b) for a,b in P];k=len(P);V=np.array([f(a*e,b*e,o) for e in np.linspace(.01,1,m) for a,b in P]);F=[(i*k+j,i*k+(j+1)%k,(i+1)*k+(j+1)%k,(i+1)*k+j) for i in range(m-1) for j in range(k)];n=np.array(f(0,0,o+.02))-np.array(f(0,0,o));F=F if (nrm(V,F)@n).mean()>0 else [q[::-1] for q in F];return V,F,hx(c)
+estrella_=lambda k,n=5,b=.45,g=0.:[(sin(pi*i/n+g)*(k if i%2==0 else k*b),cos(pi*i/n+g)*(k if i%2==0 else k*b)) for i in range(2*n)]
+circulo_=lambda k,n=14:[(sin(2*pi*i/n)*k,cos(2*pi*i/n)*k) for i in range(n)]
+luna_=lambda k:[(k*cos(a),k*sin(a)) for a in np.linspace(.9,5.38,11)]+[(k*(.38+.78*cos(a)),k*.78*sin(a)) for a in np.linspace(4.95,1.33,9)]
+def manga_(n,s,rr,edges,cols,H=None,fin=.12,dentro='#40202c',cae=.012,nu=29,ini=.02,sup=.045,extra=None,pliegue=.045,np_=7,nom='Manga',mez=.35):
+    """manga por filas de color. rr: radios a lo largo; fin: cuanto pasa del codo. Devuelve f(u,t)"""
+    a,b,w,U=ejes(n);e=nor(b-a);P=spl([a+[-s*.022,0,.004],a+e*ini,a+(b-a)*.5,b+(w-b)*fin],40);B0=base(e)
+    def f(u,t,o=0.):
+        x_=np.clip(t,0,1)*39;i=min(38,int(x_));c=P[i]+(P[i+1]-P[i])*(x_-i);r=np.interp(t,np.linspace(0,1,len(rr)),rr)*(1+pliegue*sin(2*pi*u*np_)*t)+o;q=2*pi*u;return c+B0[:,0]*cos(q)*r+B0[:,1]*sin(q)*r-V3(0,0,cae*t)
+    W,iw=tr(edges,[max(1,int((edges[i+1]-edges[i])*9)) for i in range(len(edges)-1)]);ex=lambda V:V-(a+e*((V-a)@e)[:,None]);V,F,p_,q_=m3(f,np.linspace(0,1,nu),W,ex);G=[(V,F,np.array([hx(c) for c in cols])[np.array(iw)[q_]])];V,F,_,_=m3(f,np.linspace(0,1,19),[mez,.7,1.],ex,-.006);G.append((V,F,hx(dentro)))
+    if extra: extra(f,G,a,e)
+    pon(nom+'.'+n,*une(G),'tela',H or cerca(U,sup),imp=JUSTO);return f
+def falda_piernas(pre,g,n=10,seg=3,k=20,r=.024,gv=6,lado=(1,2,3)):
+    """cadenas de falda que siguen a cada muslo"""
+    m=n;return ('cads',[cadena(f'{pre}{i}_','upperleg01.L' if i in lado else 'upperleg01.R' if (n-i) in lado else 'pelvis',[g(i/m,v) for v in np.linspace(0,1,seg+1)],r=r,g=gv,k=k,kf=.5,d=.84,c=0)[1] for i in range(n)])
+def tabla2(g,Ue,cu,We,cw,ex,nu=2,nw=3,gros=0):
+    """malla con bordes nitidos en u y en w. cu(i,j)->color"""
+    Uu,iu=tr(Ue,nu,.0004);Ww,iw=tr(We,nw);V,F,p,q=m3(g,Uu,Ww,ex,gros);iu,iw=np.array(iu),np.array(iw);return V,F,np.array([hx(cu(iu[a],iw[b])) for a,b in zip(p,q)])
+def anillos_(p0,p1,rr,cols,g=.007,m=18): d=nor(np.asarray(p1)-np.asarray(p0));return [(*aro(np.asarray(p0)+(np.asarray(p1)-np.asarray(p0))*(i/max(1,len(cols)-1)),base(d),rr if np.isscalar(rr) else rr[i],g,m,6),c) for i,c in enumerate(cols)]
