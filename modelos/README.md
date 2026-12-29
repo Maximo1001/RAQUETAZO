@@ -14,7 +14,7 @@ Aquí está todo lo que hace falta para volver a crear o retocar los modelos del
 
 1. Se escribe `fig/p/<id>.py`.
 2. `bash hacer.sh <id>` lo lleva al esqueleto del juego.
-3. `node empaca.mjs <id>` crea `assets/m/<id>.json` (completo) y `<id>_l.json` (de lejos).
+3. `node empaca.mjs <id>` crea el modelo completo y el ligero; `node junta.mjs` los deja en `assets/m`.
 4. `python3 blendea.py <id>` guarda el `.blend` con piezas, colores y huesos.
 5. Una skin: `SKIN=0 python3 juego2.py <id> <id>` y se empaqueta como `<id>_s0`.
 

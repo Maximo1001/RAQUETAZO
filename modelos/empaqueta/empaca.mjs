@@ -17,7 +17,7 @@ function sale(M, I0, fich) {
   const f = M.f ? coge(M.f, 2, Int16Array) : null, w = coge(M.sw, 2, Uint8Array), w1 = new Uint8Array(u); for (let i = 0; i < u; i++) w1[i] = Math.round(w[i * 2] / (w[i * 2] + w[i * 2 + 1] || 1) * 255);
   const col = coge(M.c, 3, Uint8Array).map((v) => Math.min(255, Math.round(v / 3) * 3)), kk = coge(M.k, 4, Uint8Array).map((v, i) => (i % 4 < 2 ? v : Math.min(255, Math.round(v / 6) * 6)));
   const h = { ...H, v: u, t: ix.length / 3, e }; delete h.esc; delete h.w; const hd = Buffer.from(JSON.stringify(h)), hl = Buffer.alloc(4); hl.writeUInt32LE(hd.length);
-  const all = Buffer.concat([hl, hd, ib, delta(P, 3, 2), ...(f ? [delta(f, 2, 2)] : []), delta(O, 2, 1), delta(col, 3, 1), delta(kk, 4, 1), delta(coge(M.si, 2, Uint8Array), 2, 1), delta(w1, 1, 1)]), z = zlib.deflateRawSync(all, { level: 9, memLevel: 9 }); fs.writeFileSync(R + 'm/' + fich + '.json', JSON.stringify(z.toString('base64'))); return [z.length, ix.length / 3, u];
+  const all = Buffer.concat([hl, hd, ib, delta(P, 3, 2), ...(f ? [delta(f, 2, 2)] : []), delta(O, 2, 1), delta(col, 3, 1), delta(kk, 4, 1), delta(coge(M.si, 2, Uint8Array), 2, 1), delta(w1, 1, 1)]), z = zlib.deflateRawSync(all, { level: 9, memLevel: 9 }); fs.writeFileSync(R + 'crudo/' + fich + '.json', JSON.stringify(z.toString('base64'))); return [z.length, ix.length / 3, u];
 }
 for (const id of ids) {
   const M = lee(id); let l = '', a;

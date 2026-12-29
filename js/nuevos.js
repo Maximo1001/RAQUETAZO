@@ -1,4 +1,4 @@
-// Personajes modelados en Blender: se cargan ya hechos (assets/m/<id>.json, su versión ligera <id>_l.json y la cara en <id>_cara.webp) y usan el esqueleto y las animaciones del juego.
+// Personajes modelados en Blender: se cargan ya hechos (assets/m/<id>.json, <id>_l.json la ligera con la cara, <id>_sk.json las skins) y usan el esqueleto y las animaciones del juego.
 import * as THREE from 'three';
 export const NUEVOS = new Set(['aldaba','anku','astado','bao','baobab','berta','bigotes','bombarda','boreas','borrego','bram','brasa','butacon','camelia','candado','capitan','cardo','cefiro','ceniza','chinche','cometa','coral','cosme','cuervo','currito','direte','dorna','drako','espina','finada','forte','fosforo','fragua','fugu','garza','gasha','gemelos','glup','gravo','guardia','hanxue','hollin','ilmara','itzel','kagura','kairos','kefer','kiko','kuku','lia','linse','liren','luz','marlo','maximo','melisa','menguante','mico','minuta','mirela','moku','morrok','murci','musgo','mutis','naftalina','nalani','nefru','niebla','nilo','nix','nono','nova','olga','ovi','peaje','pelayo','perla','pipa','pluma','polo','purpurina','quark','racano','rahim','rastrojo','regaliz','rita','rong','samovar','sauce','shishi','sibila','sira','sopo','susto','syrra','tao','tenaza','tino','tintero','tizne','tola','truco','trufo','tundra','umbra','vendo','vespero','vinilo','yaya','yoru','zahra','zeta','rumi']);
 const D = new Map(), VA = new Map();
@@ -11,9 +11,15 @@ export async function cargaNuevos(ids, lig) {
   const L = [...new Set(ids.flatMap((i) => (/^gemelos/.test(i) ? [i, i.replace('gemelos', 'direte')] : [i])))].filter((i) => NUEVOS.has(i.split('_s')[0])), una = (i, l) => { const k = i + (l ? '_l' : ''); if (!VA.has(k)) VA.set(k, carga(i, l).catch((e) => { VA.delete(k); console.warn('modelo', k, e); })); return VA.get(k); };
   await Promise.all([...L.flatMap((i) => (lig ? [una(i, 1)] : [una(i, 1), una(i, 0)])), ...ids.filter((i) => JEFES.has(i)).map((i) => cargaJefe(i))]);
 }
+const AR = new Map(), archivo = (f) => { if (!AR.has(f)) AR.set(f, fetch(`assets/m/${f}.json`).then((r) => { if (!r.ok) throw r.status; return r.json(); }).catch((e) => { AR.delete(f); throw e; }).finally(() => setTimeout(() => AR.delete(f), 5000))); return AR.get(f); };
+/** Texto de un modelo: el completo va suelto, el ligero lleva la cara y las skins de un personaje van juntas */
+async function trozo(f) {
+  const [id, s, q] = f.split('_'); if (!s) { const r = await archivo(f); AR.delete(f); return r; } if (s === 'l') return (await archivo(f)).m;
+  return (await archivo(id === 'maximo' ? `${id}_${s}` : `${id}_sk`))[s][q ? 1 : 0];
+}
 /** Abre un modelo empaquetado: planos de bytes con diferencias, comprimidos */
 async function abre(f) {
-  const r = await fetch(`assets/m/${f}.json`); if (!r.ok) throw r.status; const s = atob(await r.json()), z = new Uint8Array(s.length); for (let i = 0; i < z.length; i++) z[i] = s.charCodeAt(i);
+  const s = atob(await trozo(f)), z = new Uint8Array(s.length); for (let i = 0; i < z.length; i++) z[i] = s.charCodeAt(i);
   const b = new Uint8Array(await new Response(new Blob([z]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer()), hl = b[0] | b[1] << 8 | b[2] << 16, H = JSON.parse(new TextDecoder().decode(b.subarray(4, 4 + hl))); let o = 4 + hl; const n = H.v, m = H.t * 3;
   const ix = n > 65535 ? new Uint32Array(m) : new Uint16Array(m); for (let i = 0, mx = 0; i < m; i++) { const v = mx - (b[o + i] | b[o + m + i] << 8); ix[i] = v; if (v === mx) mx++; } o += m * 2;
   const c16 = (w) => { const a = new Int16Array(n * w); for (let k = 0; k < w; k++) { let q = 0; for (let i = 0; i < n; i++) { const d = b[o + i] | b[o + n + i] << 8; q += (d >>> 1) ^ -(d & 1); a[i * w + k] = q; q = a[i * w + k]; } o += n * 2; } return a; }, c8 = (w, T = Uint8Array) => { const a = new T(n * w); for (let k = 0; k < w; k++) { let q = 0; for (let i = 0; i < n; i++) { q = (q + b[o + i]) & 255; a[i * w + k] = q; } o += n; } return a; };
@@ -30,7 +36,7 @@ async function carga(id, lig) {
   if (!E) { const rest = {}; for (const k in H.rest) rest[k] = new THREE.Matrix4().fromArray(H.rest[k]); for (const q of H.telas) for (let i = 0; i < q.pts.length - 1; i++) rest[q.n + i] = new THREE.Matrix4().makeTranslation(...q.pts[i]); E = { id, g: null, l: null, O: { ...H.O, ...(H.tr ? { tx: H.tr.tx, tz: H.tr.tz, mu: H.tr.m } : {}) }, rest, face: t, telas: H.telas, extra: H.extra, strands: [], real: true, cu: H.cuello, gestos: H.gestos && Object.keys(H.gestos).length ? H.gestos : null }; D.set(id, E); }
   E[lig ? 'l' : 'g'] = g;
 }
-const CR = new Map(), cara = (id) => { if (!CR.has(id)) CR.set(id, new Promise((ok, no) => { const m = new Image(); m.onload = () => { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').drawImage(m, 0, 0); const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.premultiplyAlpha = true; t.anisotropy = 4; ok(t); }; m.onerror = no; m.src = `assets/m/${id}_cara.webp`; })); return CR.get(id); };
+const CR = new Map(), cara = (id) => { if (!CR.has(id)) CR.set(id, new Promise((ok, no) => { const m = new Image(); m.onload = () => { const c = document.createElement('canvas'); c.width = m.width; c.height = m.height; c.getContext('2d').drawImage(m, 0, 0); const t = new THREE.CanvasTexture(c); t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; t.generateMipmaps = true; t.premultiplyAlpha = true; t.anisotropy = 4; ok(t); }; m.onerror = no; archivo(id + '_l').then((r) => { m.src = 'data:image/webp;base64,' + r.c; }, no); })); return CR.get(id); };
 
 /** Jefes: la malla llega hecha y repartida entre los huesos de su esqueleto propio (posición, normal, color, clase y dos pesos) */
 export const JEFES = new Set(['dragon', 'leviatan', 'vendaval', 'penon', 'ojo', 'mamut', 'duna']); const DJ = new Map();

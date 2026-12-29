@@ -1,4 +1,4 @@
-// Skins de cada personaje: nombre, frase y colores. El modelo de cada una está en assets/m/<id>_s0 y _s1. Dos por personaje: una se compra, la otra se gana.
+// Skins de cada personaje: nombre, frase y colores. El modelo de cada una está en assets/m/<id>_sk.json. Dos por personaje: una se compra, la otra se gana.
 /** Rampas de cinco tonos, de oscuro a claro */
 import { SKINS_C } from './fichas.js';
 import { TRAJES_H } from '../hist/fichas.js';
