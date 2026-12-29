@@ -381,3 +381,8 @@ def disco_(c,R,r,cols,n=28,h=.0):
 def hojas_(L): return [h for a in L for h in hoja_(*a[:6],**a[6])]
 LA=((1,'L'),(-1,'R'))
 def fuera_(c): return lambda V:(V-np.asarray(c,float))*[1,1,0]
+def tira_fija(nom,hueso,f,edges,cols,o,seg=4,nu=5,g=.0045,mat='tela'):
+    """cinta de dos caras pegada a un hueso, sin fisica (antebrazos y tobillos)"""
+    W,iw=tr(edges,[max(1,int(round((edges[i+1]-edges[i])*seg))) for i in range(len(edges)-1)],.0015);S=[];o=np.asarray(o,float)
+    for q in(1,-1): V,F,p,w=m3(lambda u,v:np.array(f(u,v))+o*q*g*np.sqrt(max(.04,1-(2*u-1)**4)),np.linspace(0,1,nu),W,lambda V:np.tile(o*q,(len(V),1)));S.append((V,F,np.array([hx(c) for c in cols])[np.array(iw)[w]]*(1 if q>0 else .82)))
+    pon(nom,*une(S),mat,hueso,imp=JUSTO)

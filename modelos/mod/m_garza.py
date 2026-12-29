@@ -105,7 +105,7 @@ def piernas(col):
         Uu,iu=tr(np.linspace(0,1,2*np_+1),[1]*(2*np_),.0008);ola=lambda u:.016*sin(2*pi*u*5)+.008*sin(2*pi*u*9+1);W,iw=tr([0,.56,.585,.72,.74,.88,.90,1.],[7,1,2,1,2,1,2]);V,F,p,q=m3(lambda u,v:f(u,v+ola(u)*sin(pi*min(1,max(0,(v-.30)/.62)))),Uu,W,fuera_((P[25][0],P[25][1],0)));iu,iw=np.array(iu),np.array(iw);cc=lambda a,b:[(AZ,Z2),(BL,B2),(Z3,AZ),(BL,B2),(Z4,Z3),(OR,ON),(BL,B2)][b][a%2];G=[(V,F,np.array([hx(cc(iu[a],iw[b])) for a,b in zip(p,q)]))];V,F,_,_=m3(lambda u,v:f(u,v,-.005),np.linspace(0,1,2*np_+1),[.45,.72,1.],fuera_((P[25][0],P[25][1],0)),-.001);G.append((V,F,hx(Z2)));pon('Hakama.'+n,*une(G),'tela',cerca(U,.06),imp=JUSTO)
         d=nor(t-k);miembro('PiernaB.'+n,[k,k+(t-k)*.4,k+(t-k)*.62,t+[0,.004,.008]],[.030,.0250,.0205,.0245],lambda V,N,tt:tono(N,N2,N3),'piel',U[2:],.04,h=.0036);G=[]
         for i in range(6): c=k+(t-k)*(.62+.058*i);G.append((*tub([c+V3(sin(a)*.0225,-cos(a)*.0225,-.004*abs(sin(a))) for a in np.linspace(-1.2,1.2,8)],.0040,5),NE))
-        c=k+(t-k)*.80;G.append((*aro(c,base(d),.0255,.0072,18,7),RO));pon('Escamas.'+n,*une(G),'coraza',cerca(U[2:],.04),imp=JUSTO);o=V3(s*.9,-.3,0);cinta_('Lazada.'+n,'lz'+n,U[3],lambda u,v:c+nor(o)*(.026+.03*v)+V3((u-.5)*.018*-o[1],(u-.5)*.018*o[0],-.10*v),[0,.8,1.],[RO,OR],nor(o),3,3,k=9)
+        c=k+(t-k)*.80;G.append((*aro(c,base(d),.0255,.0072,18,7),RO));pon('Escamas.'+n,*une(G),'coraza',cerca(U[2:],.04),imp=JUSTO);o=V3(s*.9,-.3,0);tira_fija('Lazada.'+n,U[3],lambda u,v:c+nor(o)*(.026+.03*v)+V3((u-.5)*.018*-o[1],(u-.5)*.018*o[0],-.10*v),[0,.8,1.],[RO,OR],nor(o),3,3)
         # pies de zancuda
         f0=hue('foot.'+n,0);q=V3(f0[0],f0[1]+.020,0);G=[];top=q+[0,-.004,.034]
         for x,yy in((-.072,-.150),(.0,-.190),(.072,-.150),(-.010,.095)):
