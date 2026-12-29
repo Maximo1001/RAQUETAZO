@@ -27,6 +27,8 @@ def aligera(p,n):
             for k_ in np.unique(np.round(b*8)): i_=np.flatnonzero(np.round(b*8)==k_);g.add(i_.tolist(),float(1-.92*k_/8),'REPLACE')
             d.vertex_group='b';d.vertex_group_factor=.9
     bpy.context.view_layer.update();dg=bpy.context.evaluated_depsgraph_get();e=o.evaluated_get(dg).data;V=np.empty(len(e.vertices)*3);e.vertices.foreach_get('co',V);V=V.reshape(-1,3);T=np.empty(len(e.polygons)*3,int);e.polygons.foreach_get('vertices',T) if all(len(q.vertices)==3 for q in e.polygons) else None;T=T.reshape(-1,3);bpy.data.objects.remove(o);bpy.data.meshes.remove(me)
+    if nt<=n and not p['sub'] and len(V)==len(p['V']):   # pieza entera: colores tal cual, sin mezclar vertices que coinciden
+        C=p['C'];m=C[T];q=((m[:,:,None]-m[:,None])**2).sum(-1).sum(-1).argmin(1);T=np.stack([T[np.arange(len(T)),(q+1)%3],T[np.arange(len(T)),(q+2)%3],T[np.arange(len(T)),q]],1);i=np.tile(np.arange(len(V))[:,None],(1,3));w=np.tile([1.,0,0],(len(V),1));return V,T,C,i,w,nt
     k=cKDTree(p['V']);d,i=k.query(V,3);w=1/(d+1e-6);w/=w.sum(1,keepdims=True);C=np.einsum('vk,vkc->vc',w,p['C'][i]);cc=V[T].mean(1);_,j=k.query(cc);ref=p['C'][j];q=((C[T]-ref[:,None])**2).sum(-1).argmin(1);T=np.stack([T[np.arange(len(T)),(q+1)%3],T[np.arange(len(T)),(q+2)%3],T[np.arange(len(T)),q]],1)
     return V,T,C,i,w,nt
 def reparto(P,tope):

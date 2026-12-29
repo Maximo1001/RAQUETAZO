@@ -1,6 +1,6 @@
 // Empaqueta los modelos: assets/<id>.bin -> assets/m/<id>.json (detalle) y assets/m/<id>_l.json (ligero para la plaza). Uso: node empaca.mjs [id...]
 import { MeshoptSimplifier as S, MeshoptEncoder as E } from 'meshoptimizer'; import fs from 'fs'; import zlib from 'zlib'; await S.ready; await E.ready;
-const R = '/home/claude/rk5/assets/', J = new Set(['dragon', 'leviatan', 'vendaval', 'penon', 'ojo', 'mamut', 'duna']), T0 = +(process.env.LIG || 15000), T1 = 42000, TID = { purpurina: 80000 }, T2 = new Set(); fs.mkdirSync(R + 'm', { recursive: true });
+const R = '/home/claude/rk5/assets/', J = new Set(['dragon', 'leviatan', 'vendaval', 'penon', 'ojo', 'mamut', 'duna']), T0 = +(process.env.LIG || 15000), T1 = 42000, TID = { purpurina: 80000, kagura: 80000 }, T2 = new Set(); fs.mkdirSync(R + 'm', { recursive: true });
 const ids = process.argv.length > 2 ? process.argv.slice(2) : fs.readdirSync(R).filter((f) => f.endsWith('.bin')).map((f) => f.slice(0, -4)); let tot = 0, tl = 0;
 function lee(id) {
   const f = fs.readFileSync(R + id + '.bin'), b = f.buffer.slice(f.byteOffset, f.byteOffset + f.length), hl = new DataView(b).getUint32(0, true), H = JSON.parse(new TextDecoder().decode(new Uint8Array(b, 4, hl))), n = H.v; let o = 4 + hl; const L = (T, k) => { const a = new T(b, o, k); o += a.byteLength; return a; }, j = J.has(id), M = { H, n, j };

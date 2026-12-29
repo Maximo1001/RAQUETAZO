@@ -186,3 +186,38 @@ def nube(c,R,n,k,s=0,cs=('#8aa0d8','#ffffff'),apl=.85):
     return G
 def rayo(c,R,k,col='#ffe14a',b='#ff9a1c'): return lamina([(-.45*k,1*k),(.30*k,1.05*k),(.02*k,.28*k),(.48*k,.34*k),(-.30*k,-1.1*k),(-.04*k,-.12*k),(-.50*k,-.16*k)],np.asarray(c,float),R,.10*k,col,b,.07*k)
 FRONTAL=np.stack([V3(1,0,0),V3(0,0,1),V3(0,-1,0)],1);TRASERO=np.stack([V3(-1,0,0),V3(0,0,1),V3(0,1,0)],1)
+# ---- metodo limpio: mallas con el dibujo alineado a las filas y piezas que no se recortan
+JUSTO=400.
+def tr(edges,n=2,e=.0012):
+    """filas dobladas en cada borde de color: devuelve posiciones y numero de franja"""
+    P=[];I=[]
+    for k in range(len(edges)-1):
+        m=n[k] if hasattr(n,'__len__') else n;q=np.linspace(edges[k]+(e if k else 0),edges[k+1]-(e if k<len(edges)-2 else 0),m+1);P+=list(q);I+=[k]*(m+1)
+    return P,I
+def m3(f,U,W,fuera,gros=0):
+    nu,nv=len(U),len(W);V=np.array([f(u,w) for w in W for u in U],float);F=[(i*nu+j,i*nu+j+1,(i+1)*nu+j+1,(i+1)*nu+j) for i in range(nv-1) for j in range(nu-1)]
+    if (nrm(V,F)*fuera(V)).sum(1).mean()<0: F=[q[::-1] for q in F]
+    if gros<0: F=[q[::-1] for q in F]
+    if gros: V=V+nrm(V,F)*abs(gros)
+    return V,F,np.tile(np.arange(nu),nv),np.repeat(np.arange(nv),nu)
+def tono(N,a,b): return mix(hx(a),hx(b),np.clip(N[:,2]*.55+.45,0,1))
+def tiras_t(c,R,B,m=28):
+    """cuerpo de revolucion por franjas sueltas [(r0,h0,r1,h1,color)]: bordes limpios"""
+    G=[];A=np.linspace(0,2*pi,m,endpoint=False);c=np.asarray(c,float)
+    for r0,h0,r1,h1,co in B:
+        V=np.array([c+R[:,2]*h+(R[:,0]*cos(a)+R[:,1]*sin(a))*r for r,h in((r0,h0),(r1,h1)) for a in A]);F=[(j,(j+1)%m,(j+1)%m+m,j+m) for j in range(m)];n=np.cross(V[1]-V[0],V[m]-V[0]);o=(R[:,0]*cos(A[0])+R[:,1]*sin(A[0]))*(h1-h0)*np.sign(h1-h0+1e-12)+R[:,2]*(r0-r1)*np.sign(h1-h0+1e-12) if abs(h1-h0)>1e-6 else R[:,2]*np.sign(h0 or 1)
+        if n@o<0: F=[q[::-1] for q in F]
+        G.append((V,F,co))
+    return G
+def superf(v,y,zc,L):
+    """sup(x,altura,separacion): punto sobre el frente del volumen v"""
+    def sup(x_,t_,o=.0,atras=False):
+        for k in range(20):
+            Y=np.linspace(y+.24,y-.06,180) if atras else np.linspace(y-.24,y+.06,180);P=np.array([[x_*(1-.05*k),yy,zc+L*t_] for yy in Y]);r,_=v.muestra(P);h=r<.001
+            if h.any(): p=P[int(np.argmax(h))];s=-1 if not atras else 1;return V3(x_,p[1]+s*o-s*abs(x_)*.05*k*1.3,p[2])
+        return V3(x_,y-o,zc+L*t_)
+    return sup
+def lados(V,F,m,nomA,nomB,C,matA,matB,H,colA,colB,impA=1.,impB=1.):
+    """parte una malla en dos piezas segun la mascara m"""
+    for no,si,ma,co,im in((nomA,True,matA,colA,impA),(nomB,False,matB,colB,impB)):
+        G=[f for f in F if (m[list(f)].mean()>=.5)==si];u=np.unique(np.concatenate([np.array(f) for f in G]));k=np.full(len(V),-1);k[u]=np.arange(len(u));C2=C[u].copy();C2[m[u]!=si]=hx(co);pon(no,V[u],[tuple(k[list(f)]) for f in G],C2,ma,H,imp=im)
