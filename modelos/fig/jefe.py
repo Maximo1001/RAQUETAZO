@@ -181,4 +181,8 @@ def guarda():
     print(ID,'TRI',nt,'VERT',b,'nan',bool(np.isnan(P_).any()),'max',round(float(np.abs(P_).max()),2));cu={}
     for q in PZ: cu[q['n']]=cu.get(q['n'],0)+len(q['v'])
     print(sorted(cu.items(),key=lambda x:-x[1])[:14])
-exec(compile(open(f'/home/claude/fig/j/{ID}.py').read(),ID+'.py','exec'),globals());guarda()
+exec(compile(open(f'/home/claude/fig/j/{ID}.py').read(),ID+'.py','exec'),globals())
+import os
+if os.path.exists(f'/home/claude/mod/j_{ID}.py'):
+    sys.path.insert(0,'/home/claude/mod');import kj;exec(compile(open(f'/home/claude/mod/j_{ID}.py').read(),'j_'+ID+'.py','exec'),{**{k:v for k,v in vars(kj).items() if not k.startswith('__')},'pon':pon,'h0':h0,'BN':BN,'cuer_':cuer_})
+guarda()
