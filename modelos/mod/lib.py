@@ -114,7 +114,7 @@ def pon(nom,V,F,C,mat,hueso,col=None,sub=0,liso=True,gesto=None,enc=None,imp=1.)
     """guarda la pieza. hueso: nombre | {nombre:peso} | funcion(V)->[(nombre,pesos)] | ('cad',nombre) | ('cads',[nombres]) reparte entre varias cadenas. gesto: ('man'|'par', peso). enc: True si va en la escala de la cabeza. imp: importancia al aligerar"""
     V=np.asarray(V,float).copy();cb=hueso=='head' or bool(enc) or (isinstance(hueso,tuple) and enc is None and CAD[hueso[1] if isinstance(hueso[1],str) else hueso[1][0]]['padre']=='head')
     if cb: c0,k0=CFG['cab'];V=(V-c0)*k0+c0
-    C=np.tile(hx(C),(len(V),1)) if isinstance(C,str) else np.asarray(C,float).copy();F=[tuple(int(i) for i in f) for f in F];wc=None
+    C=np.tile(hx(C),(len(V),1)) if isinstance(C,str) or np.ndim(C)==1 else np.asarray(C,float).copy();F=[tuple(int(i) for i in f) for f in F];wc=None
     if isinstance(hueso,tuple):
         if isinstance(hueso[1],str): wc=reparte(hueso[1],V)
         else:   # lamina repartida entre dos cadenas vecinas segun cercania

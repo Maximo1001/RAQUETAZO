@@ -1,0 +1,1 @@
+i=$1; echo "import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.trae(sys.modules['taller'],'$i')" > /home/claude/fig/p/$i.py; cd /home/claude/fig; python3 juego2.py $i $i > /tmp/h_$i.log 2>&1; grep -a "PIEZAS\|TRI\|Error" /tmp/h_$i.log | tail -3; grep -a "line [0-9]*, in" /tmp/h_$i.log | tail -3; bash /home/claude/meshopt/pon.sh $i | grep -v TOTAL

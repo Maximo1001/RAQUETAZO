@@ -1,7 +1,10 @@
 """puente: convierte las piezas del modelo nuevo en piezas del taller para juego2.py"""
 import sys;sys.path.insert(0,'/home/claude/mod');import numpy as np
 def trae(TA,ID,tope=41500):
-    import nucleo,lib;M=nucleo.prepara(TA,ID);P=lib.PIEZ;off=lib.CFG['off'];n,N=nucleo.reparto(P,getattr(M,'TOPE',tope));B=TA.B;TA.X['alto']=getattr(M,'ALTO',1.9)
+    import nucleo,lib;M=nucleo.prepara(TA,ID);P=lib.PIEZ;off=lib.CFG['off'];n,N=nucleo.reparto(P,getattr(M,'TOPE',tope));B=TA.B
+    TR_=getattr(M,'TRIS',{});n=np.array([min(TR_.get(p['n'].split('.')[0],k),q) for p,k,q in zip(P,n,N)])
+    if TR_: print('REPARTO',{p['n']:(int(k),int(q)) for p,k,q in zip(P,n,N)})
+    TA.X['alto']=getattr(M,'ALTO',1.9)
     for q,c in lib.CAD.items(): TA.CADS[q]=dict(c,pts=c['pts']-[0,0,off])
     if hasattr(M,'GESTOS'):
         if callable(M.GESTOS): M.GESTOS=M.GESTOS()
