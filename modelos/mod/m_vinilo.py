@@ -178,5 +178,5 @@ def radio_(col):
     M.append((*tub(spl([X(-w+.03,h-.006,0),X(-w+.035,h+.040,0),X(-w+.07,h+.050,0),X(w-.07,h+.050,0),X(w-.035,h+.040,0),X(w-.03,h-.006,0)],22),.0110,8),PL));M+=[(*tub([X(w-.02,h-.01,-d*.5),X(w+.055,h+.24,-d*.5)],[.0040,.0026],6),PL),(*bola(X(w+.057,h+.247,-d*.5),(.0075,)*3,6,9),CO)]
     pon('Radio',*une(G),'coraza',HS,imp=JUSTO);pon('RadioL',*une(Z),'luz',HS,imp=JUSTO);pon('RadioM',*une(M),'metal',HS,imp=JUSTO)
     for s,n in LA:   # tirantes
-        S=spl([X(-s*.10,h*.7,-d*.9),V3(s*.105,y+.085,zc+L*1.02),V3(s*.118,y+.010,zc+L*1.155),SUP(s*.122,.92,.018),SUP(s*.128,.70,.022),SUP(s*.140,.52,.034),RAD(s*1.45,zc+L*.40,.034),RAD(s*2.3,zc+L*.34,.034),X(-s*.10,-h*.6,-d*.9)],34);pon('Tirante.'+n,*une([(*tub(S,.0150,8,up=(1,0,0),forma=lambda q:(1.25,.32)),CO)]),'cuero',cerca(TR+['clavicle.'+n,'shoulder01.'+n],.05),imp=JUSTO)
+        S=spl([X(-s*.10,h*.7,-d*.9),V3(s*.105,y+.085,zc+L*1.02),V3(s*.118,y+.010,zc+L*1.155),SUP(s*.122,.92,.018),SUP(s*.128,.70,.022),SUP(s*.140,.52,.034),RAD(s*1.45,zc+L*.40,.034),RAD(s*2.3,zc+L*.34,.034),X(-s*.10,-h*.6,-d*.9)],34);pon('Tirante.'+n,*une([(*tub(S,.0150,8,up=(1,0,0),forma=lambda q:(.32,1.25)),CO)]),'cuero',cerca(TR+['clavicle.'+n,'shoulder01.'+n],.05),imp=JUSTO)
 PARTES=[cara,funda,torso,cascos,brazos,rinonera,piernas,radio_]

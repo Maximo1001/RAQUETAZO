@@ -332,3 +332,52 @@ def roseton_(v,c,x,z,k,col,sep=.0016,n=3,g=.2,w=.34):
     """mancha de felino: arcos sueltos alrededor de un hueco"""
     return [pega(v,[np.asarray(c)+(np.asarray(x)*cos(a)+np.asarray(z)*sin(a))*k for a in np.linspace(g+2*pi*i/n,g+2*pi*(i+.68)/n,5)],k*w,col,7,sep,2) for i in range(n)]
 def medidas_v(v,y,zc,L): return frente_v(v,y,zc,L),vuelta_v(v,y)
+# ======== mas piezas comunes (tanda del 29 de diciembre) ========
+def ss(a,b,x): t=np.clip((np.asarray(x,float)-a)/(b-a),0,1);return t*t*(3-2*t)
+def mosaico(f,nu,nv,col,o):
+    """cuadros sueltos, un color por cuadro. f(u,v)->punto; o: hacia donde mira"""
+    V=[];C=[];F=[]
+    for i in range(nv):
+        for j in range(nu):
+            c=col(i,j)
+            if c is None: continue
+            b=len(V);V+=[f(j/nu,i/nv),f((j+1)/nu,i/nv),f((j+1)/nu,(i+1)/nv),f(j/nu,(i+1)/nv)];C+=[hx(c)]*4;F.append((b,b+1,b+2,b+3))
+    V=np.array(V,float);F=[q if np.cross(V[q[1]]-V[q[0]],V[q[3]]-V[q[0]])@np.asarray(o,float)>0 else q[::-1] for q in F];return V,F,np.array(C)
+def caja_(c,t,R,cs,b=.006):
+    """caja con cantos vivos biselados; cs: (frente, lados, canto)"""
+    x,y,z=t;V=[];F=[];C=[];ax=[(0,1,2),(1,2,0),(2,0,1)];c=np.asarray(c,float)
+    for a,p,q in ax:
+        for s in(1,-1):
+            for k,(d,e) in enumerate(((0,b),(b,0))): pass
+            B=len(V)
+            for i,j in((-1,-1),(1,-1),(1,1),(-1,1)): v=np.zeros(3);v[a]=s*t[a];v[p]=i*(t[p]-b);v[q]=j*(t[q]-b);V.append(c+R@v);C.append(hx(cs[0] if (a==2) else cs[1]))
+            F.append((B,B+1,B+2,B+3)[::s])
+    for a,p,q in ax:   # biseles
+        for s1 in(1,-1):
+            for s2 in(1,-1):
+                B=len(V)
+                for e,(i,j) in((-1,(0,b)),(1,(0,b)),(1,(b,0)),(-1,(b,0))): v=np.zeros(3);v[q]=e*(t[q]-b);v[a]=s1*(t[a]-i);v[p]=s2*(t[p]-j);V.append(c+R@v);C.append(hx(cs[2]))
+                F.append((B,B+1,B+2,B+3))
+    V=np.array(V);N=[np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]]) for f in F];F=[f if n@(V[list(f)].mean(0)-c)>0 else f[::-1] for f,n in zip(F,N)];return V,F,np.array(C)
+def plano_(c,R,x0,x1,y0,y1,co,z=0.): return np.array([c+R@V3(a,b,z) for a,b in((x0,y0),(x1,y0),(x1,y1),(x0,y1))]),[(0,1,2,3)],np.tile(hx(co),(4,1))
+def lama(P,m,A,C,k=None):
+    """malla cerrada en vueltas de len(A) columnas"""
+    nq=len(A);n=len(P)//nq;F=[(i*nq+j,i*nq+(j+1)%nq,(i+1)*nq+(j+1)%nq,(i+1)*nq+j) for i in range(n-1) for j in range(nq)];return P,F,np.tile(C,(n,1))
+def guedeja(P,w,n=7,m=30,cs=('#fffdf6','#d9d6e4','#b4aec8'),pl=.80,amp=.15,lleno=.50,up=(0,-1,.1)):
+    """mechon ancho peinado: surcos a lo largo con franjas nitidas"""
+    A=[];I=[];d=2*pi/n
+    for i in range(n):
+        for a,b,c in((-.14,.14,2),(.14,.40,1),(.40,.86,0)): A+=[(i+a)*d+.0004,(i+b)*d-.0004];I+=[c]*2
+    A=np.array(A);S=spl(P,m);T=nor(np.gradient(S,axis=0));u=np.linspace(0,1,m);V=[]
+    for p,q,t in zip(S,T,u):
+        x=nor(np.cross(np.array(up,float),q));y=np.cross(q,x);k=(w*(lleno+(1-lleno)*sin(pi*min(1,t*1.7)*.5))*(1-max(0,t-.22)/.78)**.80+.0004)*(1+amp*(np.abs(np.sin(A*n/2))-.6))*(1 if t>0 else .4);V.append(p+np.outer(np.cos(A)*k,x)+np.outer(np.sin(A)*k*pl,y))
+    V,F,C=lama(np.vstack(V),m,A,np.array([hx(cs[i]) for i in I]));F=F if (nrm(V,F)*(V-np.repeat(S,len(A),0))).sum(1).mean()>0 else [f[::-1] for f in F];return V,F,C
+def disco_(c,R,r,cols,n=28,h=.0):
+    """dibujo de anillos planos [(radio exterior, color)] de fuera adentro, en el plano de R"""
+    G=[]
+    for i,(q,co) in enumerate(cols):
+        P=[np.asarray(c,float)+(R[:,0]*cos(a)+R[:,1]*sin(a))*r*q+R[:,2]*(h+.0009*i) for a in np.linspace(0,2*pi,n,endpoint=False)];f=tuple(range(n));f=f if np.cross(P[1]-P[0],P[2]-P[0])@R[:,2]>0 else f[::-1];G.append((np.array(P),[f],np.tile(hx(co),(n,1))))
+    return G
+def hojas_(L): return [h for a in L for h in hoja_(*a[:6],**a[6])]
+LA=((1,'L'),(-1,'R'))
+def fuera_(c): return lambda V:(V-np.asarray(c,float))*[1,1,0]
