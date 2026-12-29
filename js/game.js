@@ -135,7 +135,7 @@ export class Game {
       case 'superNo': A.ui('back'); break;
       case 'whiff': if (d.p.idx === 0) A.whiff(); if (d.p.idx === 0) ui.hud.shot('No llegas', 'late'); break;
       case 'ring': { const me = d.p.idx === 0, c = d.gold ? '#ffd978' : SPIN_COL[d.type] || '#b8a0ff'; if (me) this.tally.aros++; A.ring(d.n, d.gold); V.ringHit(d.x, d.y, c); V.spray(d.x, d.y, 0, d.gold ? 34 : 20, c, '#fff', 8, 0, .1, -d.p.side * .6, 5, 1.3, .5); if (me || this.cfg.two) this.fxText(d.gold ? '¡ARO DE ORO!' : d.n > 1 ? 'ARO ×' + d.n : '¡ARO!', d.gold ? 'perfect' : 'ctr', d.x, d.y + .4, 0); V.stadium.excite = Math.max(V.stadium.excite, .2 + d.n * .1); break; }
-      case 'zone': { const me = d.p.idx === 0; if (me) this.tally.zonas++; V.blast(d.el, d.x, .12, d.z, 1.7); V.shock(d.x, d.z, V.stadium.T.acc, 1.5); V.shake(.09); A.charged(); this.fxText({ agua: '¡CHARCO!', aire: '¡CORRIENTE!', fuego: '¡GÉISER!', tierra: '¡RAÍZ!', cosmos: '¡POZO!', hielo: '¡PLACA!', neon: '¡PANEL!', desierto: '¡ARENA!', piramides: '¡TRAMPA!', coloso: '¡REMOLINO!', setas: '¡BOING!', arrecife: '¡BURBUJA!', templo: '¡GONG!' }[d.el], me ? 'tech ' + d.el : 'late', d.x, .8, d.z); break; }
+      case 'zone': { const me = d.p.idx === 0; if (me) this.tally.zonas++; V.blast(d.el, d.x, .12, d.z, 1.7); V.shock(d.x, d.z, V.stadium.T.acc, 1.5); V.shake(.09); A.charged(); this.fxText({ agua: '¡CHARCO!', aire: '¡CORRIENTE!', fuego: '¡GÉISER!', tierra: '¡RAÍZ!', cosmos: '¡POZO!', hielo: '¡PLACA!', neon: '¡PANEL!', desierto: '¡ARENA!', piramides: '¡TRAMPA!', coloso: '¡REMOLINO!', setas: '¡BOING!', arrecife: '¡BURBUJA!', templo: '¡GONG!', corona: '¡CORONA!' }[d.el] || '¡ZONA!', me ? 'tech ' + d.el : 'late', d.x, .8, d.z); break; }
       case 'sand': if (d.k) A.ui('tick'); else { A.sting('point'); ui.hud.banner('¡ÚLTIMA BOLA!', 'gold sm', 1.4, m.score.pts[0] === m.score.pts[1] ? 'Quien la gane, gana' : 'Cuando acabe este punto, se acabó'); } break;
       case 'tic': A.ui('tick'); if (d.k < 2) V.shock(m.ball.x, m.ball.z, '#ff5a2a', .5); break;
       case 'boom': A.finisher(); V.blast('fuego', d.x, d.y, d.z, 2.4); V.spray(d.x, d.y, d.z, 40, '#ffd23a', '#ff5a2a', 13, 0, .5, 0, 9, 2, .6); V.shock(d.x, d.z, '#ff8a2a', 2.6); V.shake(.24); V.punch(1.4, 1, '#ffffff'); this.fxText('¡BUM!', 'perfect', d.x, d.y + .6, d.z); if (d.l) store.d.tot.boom = (store.d.tot.boom || 0) + 1; break;
@@ -169,7 +169,7 @@ export class Game {
     }
   }
   arcEnd() { const m = this.match; this.input.on = false; m.phase = 'over'; this.audio.drums(0); this.onEnd({ arc: m.arc, me: this.cfg.me, pt: m.pt, lv: m.lv, broke: m.broke, best: m.best, tally: this.tally, longest: m.longest, won: false, pts: [m.broke, 0] }); }
-  fxText(txt, cls, x, y, z) { const q = this.view.project(x, y + .5, z, this._pt); if (q.ok) this.ui.hud.float(txt, cls, q.x, q.y); }
+  fxText(txt, cls, x, y, z) { const q = this.view.project(x, y + .5, z, this._pt); if (q.ok && txt) this.ui.hud.float(txt, cls, q.x, q.y); }
   point(d) { this.dlv = 0; this.view.recEnd = this.view.t; if (this.match) this.refresh(); this.audio.drums(0); if (this.match.jefe) this.golpeJefe(d);
     const m = this.match, A = this.audio, ui = this.ui, me = d.w === 0 || !!this.cfg.two, K = this.crowdK, lv = d.res.level, V = this.view; this.input.flush(); this.input2.flush(); if (d.w === 0 && m.lastShot && m.lastHitter === 0 && d.how === 'winner') this.tally.win = m.lastShot.type; let sub = '';
     if (d.kind === 'df') { ui.hud.banner('DOBLE FALTA', 'bad', 1.6); A.call('df'); A.crowd('groan', .6 * K); }

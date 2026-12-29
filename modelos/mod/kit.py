@@ -154,7 +154,7 @@ def animal(c,R,k,P,ojo_='#120c18',pico=None):
     """bicho pequeno acompanante hecho de bolas: devuelve piezas"""
     X=lambda x,y,z:c+R@(V3(x,y,z)*k);return X
 def fij(*a,**k): pon(*a,**k)
-def bk(x,z,d=0.): y,zc,L=medidas();return V3(x,y+.150+d,zc+L*z)     # punto en la espalda
+def bk(x,z,d=0.): y,zc,L=medidas();return V3(x,y+.150+d-CFG.get('pega',0),zc+L*z)     # punto en la espalda
 def fr(x,z,d=0.): y,zc,L=medidas();return V3(x,y-.150-d,zc+L*z)     # punto en el pecho
 ESP={'spine02':.7,'spine03':.3}
 def correas_esp(P,x=.12,ancho=.013,z0=.35):

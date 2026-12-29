@@ -50,3 +50,5 @@ for s in 'LR':
     r=rama(s,'p');G_=[(*tubo([r(t_)+np.array([np.sin(a)*.082,-np.cos(a)*.084,.010*np.sin(a*3+j)]) for a in np.linspace(0,2*PI_,27)],.0085,up=(0,0,1),m=7,cap=False)[:2],[VE,MA,V3][j]) for j,t_ in enumerate((1.60,1.67,1.74))];LV=[hoja1(r(1.67)+np.array([np.sin(a)*.090,-np.cos(a)*.092,0]),[np.sin(a)*.7,-np.cos(a)*.7,.6*(-1)**i],[0,0,1],.046,.014,[V3,VE,V4][i%3],nerv=V4) for i,a in enumerate(np.arange(8)*PI_/4)];v,f,c=cierra2(LV);fijo(G_+[(v,f,c)],{'lowerleg01.'+s:1},'lianas','plas')
 piesE(AZ,A2,HU2,ancho=1.28,largo=1.10,alto=1.25)
 termina();caraw(**{**HOMBRE,**dict(ojo=('#6a4a00','#d8a020','#fff09a'),pup=.40,ceja='#345a28',cg=.001,cy=.52,ca=.01,eh=.066,R=.056,ew=.084,labio='#4a627e',boca1='#2a2038',linea='#3a5270',pliegue='#4a6a8a',sinnariz=1,arrugas=1.4,rubor=0,bs='sonrisa',bw=.14)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'peaje')

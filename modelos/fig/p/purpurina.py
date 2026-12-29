@@ -68,3 +68,5 @@ calza(RS,CY,punta=OR,talon=OR,vira=OR,cordon=None,cana=.030,alto=.080,ancho=1.06
 for s in 'LR':
     for k_,j_ in((2,1),(4,1)) if s=='L' else ((3,1),(1,1)): h,t,_=HU[f'finger{k_}-{j_}.{s}'];d=nor(t-h);x=nor(np.cross(d,[0,1,0]));y=np.cross(d,x);c=h*.45+t*.55;fijo([(*tubo([c+(x*np.cos(q)+y*np.sin(q))*.0128 for q in np.linspace(0,2*PI_,15)],.0040,up=d,m=6,cap=False)[:2],OR)],{f'finger{k_}-{j_}.{s}':1},'anilloD','metal')
 termina();caraw(**{**HOMBRE,**dict(ojo=('#3a1c0a','#8a5424','#f8c880'),ceja='#241614',cg=.028,cy=.565,ct=.06,bs='sonrisa',bw=.13,rubor=.14,vello='#241614',vu=.10,lb=.8,labio='#7a3a30',labio2='#b0604e')})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'purpurina')

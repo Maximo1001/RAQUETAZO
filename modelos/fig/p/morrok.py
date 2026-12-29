@@ -43,3 +43,5 @@ for s in 'LR':
     r=rama(s,'p');pieles([r(1.36)+np.array([np.sin(a)*.094,-np.cos(a)*.098,0]) for a in np.linspace(0,2*PI_,14)[:-1]],.080,.018,(PI1,PI2,PI3),n=17,filas=3,ce=r(1.36),hueso={'lowerleg01.'+s:1},nom='loboP',s=7,cae=.85,sal=.50);[aro('p',t_,.024,.0072,C3,alto=.014,mat='plas',lados=s) for t_ in(1.62,1.82)]
 calza(CT,'#1c1214',punta=ME,talon=M2,vira=C3,cordon=None,cana=.045,alto=.040,ancho=1.20,ojal=OR)
 termina();caraw(**{**HOMBRE,**dict(ojo=('#6a3a00','#e0902a','#ffdf8a'),pup=.40,ceja='#efe9de',cg=.001,cy=.53,ca=.01,eh=.058,R=.056,ew=.080,labio='#5a3a30',boca1='#3a1a18',sinboca=0,nariz='#3a5228',linea='#3a5228',pliegue='#4a6430',arrugas=2.2,rubor=.10,bs='torcida',bw=.09,marcas=lambda k,tr,po,**q:(po([(.10,.33),(.26,.35),(.255,.31),(.10,.295)],'#c8382e',.9),tr([(.13,.66),(.17,.55),(.20,.36),(.21,.24)],.010,'#c8d8a0')) if k else po([(-.26,.35),(-.10,.33),(-.10,.295),(-.255,.31)],'#c8382e',.9))})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'morrok')

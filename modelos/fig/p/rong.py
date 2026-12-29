@@ -50,3 +50,5 @@ def mk(k,po,**q):
     if k: return [po([(s*.305,u+.006),(s*.24,u+.004),(s*.185,u-.012),(s*.245,u-.014),(s*.305,u-.016)],NE,.95) for s in(1,-1) for u in(.352,.300,.248)]+[po([(-.012+x,.735-abs(x)*.4),(.012+x,.735-abs(x)*.4),(x*.55,.635)],NE,.95) for x in(0,.045,-.045)]
     return None
 termina();caraw(**{**HOMBRE,**dict(ojo=('#8a4a00','#f0a020','#fff0a0'),ceja='#1a151e',cg=.036,ct=.10,cy=.505,ca=.012,eh=.062,R=.056,ab=.86,bs='sonrisa',bw=.13,colm=1,vello='#2a1c20',vu=.10,labio='#a05a44',labio2='#c47c60',arrugas=.4,marcas=mk)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'rong')

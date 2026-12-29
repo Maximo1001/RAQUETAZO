@@ -46,3 +46,5 @@ for s in(1,-1): ribete([espalda(1.0,s*.080,.034),[s*.112,yn+.0,Z(1.10)],frente(.
 funda2('b',1.66,2.42,.007,C2,nom='miton',suav=3,dec=.6,mat='plas',alto_=(OR,.007,.012));garras('#e8dcb0',.026)
 calza(AZ,C2,punta=ME,talon=OR,vira=OR,cordon=CR,cana=.075,alto=.034,ancho=1.18,ojal=OR,zonas=[(lambda v,y,z,x:np.where(v[:,0]<0,.03,-.03),NA)])
 termina();caraw(**{**HOMBRE,**dict(ojo=('#7a3a00','#f09020','#ffe07a'),pup=.42,ceja='#3a4a14',cg=.026,ct=.07,cy=.52,ca=.034,eh=.082,R=.066,ew=.090,labio='#6a6a20',boca1='#3a1a10',sinnariz=1,linea='#5a6a1a',pliegue='#6a7a24',arrugas=1.0,rubor=.0,bs='sonrisa',bw=.13,colm=1,marcas=lambda k,po,**q:([po([(x,u),(x+.012,u+.006),(x+.016,u-.006),(x+.004,u-.012)],'#6a7a24',.7) for x,u in((.17,.30),(.21,.27),(.19,.24))] if k else [po([(x,u),(x+.012,u+.006),(x+.016,u-.006),(x+.004,u-.012)],'#6a7a24',.7) for x,u in((-.19,.30),(-.23,.28))]))})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'racano')

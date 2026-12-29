@@ -74,3 +74,5 @@ for t_ in(1.52,1.68):
 calza(V2,NE,punta=AM,talon=RS,vira=C3,cordon=None,cana=.050,alto=.036,ancho=1.22,mat='brillo',ojal=OR)
 sm=lambda k,po,**q:[po([(x-.010,u),(x,u+.012),(x+.012,u+.002),(x+.002,u-.012)],'#33795c',.75) for x,u in(((.13,.30),(.18,.33),(.21,.28),(.16,.26)) if k else ((-.13,.30),(-.18,.33),(-.21,.28)))]+([po([(-.25,.20),(-.17,.24),(-.15,.21),(-.22,.17)],'#2a2438',.35)] if not k else [po([(.10,.64),(.17,.67),(.19,.64),(.13,.61)],'#2a2438',.30)])
 termina();caraw(ojo=('#7a1a8a','#e85af0','#ffd8ff'),ceja='#a81c6c',cg=.022,ct=.07,cy=.545,ca=.04,labio='#8a2a5a',labio2='#b84a7a',boca1='#2a1428',sinnariz=1,linea='#2e7458',pliegue='#46987a',rub='#f06ab0',rubor=.40,bs='sonrisa',colm=1,bw=.125,pest=1.3,eh=.092,R=.078,ew=.092,dientes='#fffbe0',marcas=sm)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'chinche')

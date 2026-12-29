@@ -16,3 +16,4 @@ def pajaro(col):
     for s in(1,-1): G.append((*tub(spl([c+[s*.022,-.050,.042],c+[s*.015,-.058,.037],c+[s*.008,-.058,.042]],7),.0026,5),NE));G.append(pluma(c+[s*.036,-.004,.006],nor(V3(s*.3,.9,-.2)),V3(s,0,.2),.058,.018,'#dceaff','#8ab0e0',None,.01,7))
     pon('PolloNieve',*une(G),'pelo','head',imp=1.3)
 PARTES=[iglu,pajaro]
+PEGA=.035

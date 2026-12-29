@@ -45,3 +45,5 @@ funda2('p',.96,1.98,.012,N2,nom='botaA',sub=1,dec=.5,arr=.7,gl=.30,mat='plas',al
 for t_ in(1.10,1.34,1.58,1.82): aro('p',t_,.017,.0050,GR,alto=.009)
 calza(NE,'#120e1c',punta=N2,talon=N2,vira=PLT,cordon=None,cana=.030,alto=.030,ancho=.94,taco=.035,afila=.9,mat='brillo')
 termina();caraw(ojo=('#8a1038','#f0386a','#ffc0d0'),ceja='#cfc4e2',cg=.017,ct=.11,ca=.034,labio='#4a1e4a',labio2='#7a3a70',rubor=0,pest=1.1,parpado='#b03060',bs='torcida',eh=.080,linea='#2a1c44',pliegue='#4a3870',nariz='#4a3870',marcas=lambda k,tr,po,**q:(tr([(.155,.30),(.155,.235),(.13,.235)],.010,'#54e8d0'),tr([(.19,.31),(.19,.265)],.010,'#54e8d0'),po([(-.012,.62),(0,.66),(.012,.62),(0,.58)],'#54e8d0',.95)) if k else (tr([(-.155,.30),(-.155,.235),(-.13,.235)],.010,'#54e8d0'),tr([(-.19,.31),(-.19,.265)],.010,'#54e8d0')))
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'syrra')

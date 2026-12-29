@@ -20,3 +20,4 @@ def cesto(col):
         for j in range(3): G.append((*aro(o,rot(50*j+20*i,35*j,0),k*1.01,.0036,18,5),mix(hx(cc),hx('#ffffff'),.4)))
     pon('Lanas',*une(G),'tela',W,imp=1.2);pon('Agujas',*une([g for s in(1,-1) for g in((*tub([p+V3(s*.01,0,.02),p+V3(-s*.060,-.02,.165)],.0038,6),'#d8dcf0'),(*bola(p+V3(-s*.061,-.02,.169),.0092,7,10),RS))]),'metal',W)
 PARTES=[arco,cesto]
+PEGA=.035

@@ -44,3 +44,5 @@ for s in 'LR':
 pant('#6a4a34',z1=.1,t1=1.6,off=.004,sim=None,dec=.3);funda2('p',1.30,1.98,.014,CU,nom='cana',arr=1.,sub=1,dec=.35,alto_=('#cdbca0',.014,.018));[ribete([rama(s,'p')(1.36+.10*i)+np.array([np.sin(a)*.068*(1-.08*i),-np.cos(a)*.072*(1-.08*i),.012*np.sin(a*2)]) for a in np.linspace(0,2*PI_,16,endpoint=False)],.0045,CO,cier=True,nom='tiraB',torso_=False,w=None) for s in 'LR' for i in range(5)] if 0 else [aro('p',t,.017,.0055,CO,alto=.008) for t in(1.42,1.56,1.70,1.84)]
 calza(CU,CO,punta='#5e3820',talon='#5e3820',vira=CO,cordon=None,cana=.030,alto=.022,ancho=1.06,dientes=0)
 termina();caraw(**{**HOMBRE,**dict(sinojos=1,ceja='#e8e2ee',cy=.60,arrugas=2,rubor=.12,bs='sonrisa',sinceja=1)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'kairos')

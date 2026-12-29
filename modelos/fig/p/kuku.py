@@ -48,3 +48,5 @@ for s in 'LR':
 X['suela']=.016
 def mk(k,po,**q): return [po([(np.sin(t)*.010+x,.690+y+np.cos(t)*.012) for t in np.linspace(0,2*PI_,11)[:-1]],'#c23830',.9) for x,y in((0,.034),(.036,.0),(-.036,.0))] if k else [po([(-.29,.345),(-.21,.365),(-.20,.330),(-.28,.310)],'#fff6e6',.95),po([(-.262,.372),(-.240,.376),(-.228,.300),(-.250,.296)],'#fff6e6',.95)]
 termina();caraw(**{**HOMBRE,**dict(ojo=('#5a2a10','#b8742a','#ffe0a0'),ceja='#5a4038',cg=.024,ct=-.02,cy=.535,labio='#d0685a',labio2='#e89080',pecas=5,rubor=.50,rub='#ff7a60',bs='sonrisa',bw=.13,eh=.088,R=.074,pest=.7,marcas=mk)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'kuku')

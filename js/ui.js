@@ -38,7 +38,7 @@ const bits = (n) => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), starN = () => Object.
 const STAR = (on) => `<svg class="str ${on ? 'on' : ''}" viewBox="0 0 11 11" shape-rendering="crispEdges" aria-hidden="true"><path d="M5 0h1v2h1v2h4v1h-1v1h-1v1h-1v1h1v2h-1v-1h-2v-1h-1v1h-2v1h-1v-2h1v-1h-1v-1h-1v-1h-1v-1h4v-2h1z"/></svg>`;
 export class UI {
   constructor(audio) {
-    this.audio = audio; this.el = $('#ui'); this.modal = $('#modal'); this.hud = new Hud(() => store.d.settings, () => this.img); this.iconos(); this.img = Object.fromEntries([...PLAYERS, ...VECINOS, ...GIGANTES, ...REPARTO].map((p) => [p.id, `assets/face/${p.id}.webp`])); this.room = null; this.filter = 'all';
+    this.audio = audio; this.el = $('#ui'); this.modal = $('#modal'); this.hud = new Hud(() => store.d.settings, () => this.img); this.iconos(); this.img = Object.fromEntries([...PLAYERS, ...SECRETOS, ...VECINOS, ...GIGANTES, ...REPARTO].map((p) => [p.id, `assets/face/${p.id}.webp`])); this.room = null; this.filter = 'all';
     document.addEventListener('click', (e) => { const b = e.target.closest('button'); if (b) audio.ui(b.classList.contains('main') || b.classList.contains('mode') ? 'ok' : b.dataset.go || b.dataset.back !== undefined ? 'back' : 'tick'); });
     document.addEventListener('pointerover', (e) => { const b = e.target.closest('.menu nav button,.mode,.pl'); if (b && b !== this.hov) audio.ui('hover'); this.hov = b; });
     // Los menús también se recorren con las flechas

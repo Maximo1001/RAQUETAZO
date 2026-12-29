@@ -52,3 +52,5 @@ for s in(1,-1): L+=[(*elip(He([s*.0265,-.010,.0135]),(.0072,.0072,.0072),8,11),O
 v,f,c=une(L);mete('tiaC',v,f,c,'brillo',None,wc=reparte('tia',v))
 def mk(k,po,**q): return [po([(s*(.262+dx),u),(s*(.275+dx),u-.014),(s*(.262+dx),u-.028),(s*(.249+dx),u-.014)],'#44c496',.85) for s in(1,-1) for dx,u in((0,.318),(.020,.296),(-.014,.290))] if k else [po([(0,.700),(.013,.668),(0,.636),(-.013,.668)],'#1f8f6e',.95),po([(0,.688),(.0065,.668),(0,.648),(-.0065,.668)],'#a0f0c8',.95)]
 termina();caraw(ojo=('#0f5a44','#2ac088','#ccffe0'),pup=.34,ceja='#1c1826',cg=.018,ct=.10,ca=.030,labio='#a81c3a',labio2='#dc4a62',parpado='#2aa884',ab=.82,inc=.050,rubor=.20,bs='torcida',pest=1.4,lunar=(-.13,.24),marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'linse')

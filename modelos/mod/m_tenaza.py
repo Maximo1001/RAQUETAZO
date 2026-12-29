@@ -18,3 +18,4 @@ def percebes(col):
         for i in range(6): p=a+V3(s*(.01+.05*r.rand()),-.05+.09*r.rand(),.090+.012*r.rand());k=.6+.6*r.rand();d=nor(V3(s*.4*r.rand(),(r.rand()-.5),1.2));V,F,_=torno(p,[(.024*k,-.012),(.021*k,.014*k),(.0125*k,.034*k),(.0085*k,.034*k),(.006*k,.020*k)],base(d),12);k_=np.repeat(np.arange(5),12);q=np.tile(np.arange(12),5);C=np.where((q%2>0)[:,None],hx('#f4ecf8'),hx('#b0a0c8'));C[k_>=3]=hx('#4a2c4a');G.append((V,F,C))
         pon('Percebes.'+n,*une(G),'cuerno',B)
 PARTES=[cara,estandartes,percebes]
+PEGA=.05

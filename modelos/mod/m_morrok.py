@@ -1,0 +1,12 @@
+from kit import *
+# El Panadero de la Guerra: horno de lena a la espalda, encendido, con hogazas dentro y barras asomando.
+TOPE=14000;CARISMA={'cab':1.24,'baja':.026,'pecho':[1.26,1.20],'tripa':[1.22,1.22],'brazo':1.30,'mano':1.36,'pierna':1.12,'pie':1.24}
+OR,NE,CR='#f0b84a','#2a2028','#f8ecd4'
+def horno(col):
+    c=bk(0,.56,.085);v=Vol(c+[-.27,-.13,-.24],c+[.27,.25,.30],.0068);v.mas(v.ell(c+[0,.02,-.02],(.225,.165,.225)));v.menos(v.caja(c+[0,0,-.36],(.4,.4,.19),.01));v.mas(v.caja(c+[0,.03,-.165],(.235,.165,.030),.012),.01);v.menos(v.ell(c+[0,.185,-.030],(.110,.105,.095)),.006);v.menos(v.caja(c+[0,.19,-.20],(.09,.05,.018),.004));V,F=v.malla();N=nrm(V,F);q=V-c;f=np.floor(q[:,2]/.044);a=np.arctan2(q[:,0],q[:,1]);u=(a*3.6+.5*(f%2))%1;z=(q[:,2]/.044)%1;j=np.clip(np.exp(-(np.minimum(z,1-z)**2)/.006)+np.exp(-(np.minimum(u,1-u)**2)/.004),0,1)*(q[:,2]>-.13);V=V-N*(.006*j)[:,None];C=mix(hx('#a84c34'),hx('#e88a5c'),np.clip(N[:,2]*.6+.4+.35*np.sin(f*7+np.floor(a*3.6+.5*(f%2))*13),0,1));C=mix(C,hx('#5a2c28'),j);C[(q[:,2]<-.13)]=mix(hx('#7a748c'),hx('#c8c0d4'),np.clip(N[:,2]*.6+.5,0,1))[q[:,2]<-.13];b=np.hypot(q[:,0]/.110,(q[:,2]+.03)/.095);C[(b<1.28)&(b>1.0)&(q[:,1]>.10)]=hx('#f4e4c4');C[(b<=1.0)&(q[:,1]>.02)]=hx('#4a1410');pon('Horno',V,F,C,'cuerno',ESP,imp=1.7);pon('BrasaHorno',*une([(*bola(c+[0,.095,-.060],(.085,.012,.050),8,16),'#ff7a1c'),(*bola(c+[0,.105,-.070],(.055,.010,.032),7,14),'#ffd84a')]+[g for i in range(4) for g in llama(c+V3(-.055+.037*i,.115,-.100),.075,.016,s=i)]),'luz',ESP);G=[]
+    for x in(-.040,.040): V,F=bola(c+V3(x,.150,-.090),(.036,.028,.024),12,18);N=nrm(V,F);G.append((V,F,np.where((np.sin(V[:,0]*220+V[:,2]*120)>.7)[:,None],hx(CR),mix(hx('#b8682c'),hx('#f0b464'),np.clip(N[:,2]*.7+.5,0,1)))))
+    pon('Hogazas',*une(G),'cuerno',ESP);p=c+V3(-.13,.02,.12);G=[(*tub([p,p+[-.01,0,.20]],[.033,.030],14),'#8a849c'),(*tub([p+[-.01,0,.20],p+[-.01,0,.222]],[.046,.042],14),'#5a546c')];pon('TiroHorno',*une(G),'cuerno',ESP);pon('HumoHorno',*une(nube(p+[-.01,.01,.31],(.030,.030,.060),7,.036,2,('#b8a8b8','#fff8f0'))),'pelo',ESP);pon('CorreasHorno',*une(correas_esp('#5a2c18',.15,.022)),'cuero',ESP);G=[]
+    for i,(x,a) in enumerate(((.085,6),(.135,16),(.180,27))):
+        R=rot(0,a,0);b=c+V3(x,-.03+.02*i,.05);P=[b+R@V3(0,0,t) for t in np.linspace(0,.42,20)];V,F=tub(P,lambda t:.0265*sin(pi*(.12+.80*t))**.4,11);k=(V-b)@R[:,2];C=mix(hx('#b0622a'),hx('#f4bc6c'),np.clip(nrm(V,F)[:,2]*.4+.55,0,1));C[np.sin(k*95+(V[:,0]-b[0])*60)>.72]=hx(CR);G.append((V,F,C))
+    pon('Barras',*une(G),'cuerno',ESP,imp=2.6)
+PARTES=[horno]

@@ -16,3 +16,4 @@ def paloma(col):
     for s in(1,-1): G.append((*bola(X(s*.0150,-.046,.043),.0042,6,8),NE));G+=[pluma(X(s*.028,-.012+.012*i,.012-.006*i),R@nor(V3(s*.10,1,-.10)),R@V3(s,0,.2),.074,.0125,'#ffffff','#d8d0e8',None,.01,6) for i in range(3)]
     G.append((*tub(spl([X(-.012,-.070,.030),X(0,-.074,.026),X(.030,-.080,.036)],7),.0022,5),'#3a8a4c'));G+=[pluma(X(.030,-.080,.036),nor(V3(cos(t),.1,sin(t))),V3(0,-1,0),.017,.006,'#5ac86a','#a8f07a',None,.0,4) for t in(.2,1.3,2.4)];pon('Paloma',*une(G),'pelo',B,imp=1.5)
 PARTES=[alas,maleta,paloma]
+PEGA=.055

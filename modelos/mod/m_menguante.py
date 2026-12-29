@@ -19,3 +19,4 @@ def luna(col):
 def luciernagas(col):
     y,zc,L=medidas();p=V3(-.235,y+.01,zc-.02);W=cadena('luci','pelvis',[p+[.02,0,.10],p+[0,0,.03],p+[0,0,-.09]],r=.05,g=8,k=8,kf=.4,d=.9,c=64);c=p+[0,0,-.045];r=rs(3);pon('LuzTarro',*une([(*bola(c+V3((r.rand()-.5)*.050,(r.rand()-.5)*.050,(r.rand()-.5)*.075),.0095+.004*r.rand(),8,11),['#f8ff7a','#c8f04a'][i%2]) for i in range(9)]),'luz',W,imp=1.3);G=[torno(c,[(0,-.056),(.040,-.054),(.043,-.046)],m=18,cols=[OR]*3),torno(c,[(.036,.046),(.038,.052),(.038,.070),(0,.074)],m=18,cols=[OR]*4)]+[(*tub(spl([c+V3(cos(a)*.040,sin(a)*.040,-.050),c+V3(cos(a)*.046,sin(a)*.046,.0),c+V3(cos(a)*.036,sin(a)*.036,.048)],7),.0032,5),'#d8f4f4') for a in np.linspace(0,2*pi,9)[:-1]]+[(*tub(spl([c+[-.034,0,.064],c+[-.02,0,.10],c+[.02,0,.10],c+[.034,0,.064]],10),.0040,6),OR)];pon('Tarro',*une(G),'metal',W)
 PARTES=[cara,luna,luciernagas]
+PEGA=.06

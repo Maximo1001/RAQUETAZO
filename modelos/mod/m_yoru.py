@@ -19,3 +19,4 @@ def luna(col):
     # linterna de papel con luna, colgada de la faja
     y,zc,L=medidas();p=V3(.226,y+.03,zc-.04);W=cadena('lint','pelvis',[p+[-.01,0,.07],p,p+[0,0,-.13]],r=.05,g=8,k=8,kf=.4,d=.9,c=64);c=p+[0,0,-.055];V,F,_=torno(c,[(.030,.056)]+[(.046+.0035*(j%2),.045-.0100*j) for j in range(10)]+[(.030,-.056)],m=20);a=np.arctan2(V[:,1]-c[1],V[:,0]-c[0]);z=(V[:,2]-c[2])/.05;C=np.tile(hx('#ffd87a'),(len(V),1));u=((a-0+pi)%(2*pi)-pi)*.95;d=np.hypot(u,z);C[(d<.62)&(np.hypot(u-.30,z-.18)>.55)]=hx(RO);pon('Linterna',V,F,C,'luz',W,imp=1.5);pon('TapaLinterna',*une([(*tub([c+[0,0,.054],c+[0,0,.066]],[.032,.026],16),'#1c182e'),(*tub([c+[0,0,-.066],c+[0,0,-.054]],[.026,.032],16),'#1c182e'),(*tub([p+[-.01,0,.07],c+[0,0,.066]],.0035,5),RO),(*tub([c+[0,0,-.066],c+[0,0,-.085],c+[0,0,-.125]],[.004,.011,.013],9),RO)]),'coraza',W)
 PARTES=[cara,shuriken,luna]
+PEGA=.06

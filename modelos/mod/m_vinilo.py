@@ -20,3 +20,4 @@ def ecu(col):
         for j in range(h): p=c+V3(-.120+.030*i,.032,-.068+.023*j);G+=lamina([(-.0115,-.008),(.0115,-.008),(.0115,.008),(-.0115,.008)],p,TRASERO,.004,CI if j<3 else AM if j<5 else RS)
     pon('BarrasEcu',*une(G),'luz',ESP,imp=1.2)
 PARTES=[platos,espejos,ecu]
+PEGA=.04

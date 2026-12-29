@@ -19,7 +19,7 @@ def suma(TA,ID,tope=15000):
     import os
     if os.environ.get('SKIN'): return
     import nucleo,lib,importlib,json;M=importlib.import_module('m_'+ID);n0=len(TA.OB);q0=M;off=float(-TA.P[TA.cuer][:,2].min());lib.CFG.update(HU=TA.HU,off=off,cab=((TA.O+[0,0,off]),1.));lib.PIEZ.clear();lib.CAD.clear();lib.TA=TA
-    lib.CFG['O']=np.array(TA.O,float)+[0,0,off];lib.VIEJO=TA.OB
+    lib.CFG['O']=np.array(TA.O,float)+[0,0,off];lib.VIEJO=TA.OB;lib.CFG['pega']=getattr(M,'PEGA',0)
     for f in M.PARTES: f(None)
     q_=getattr(M,'QUITA',());TA.OB[:]=[o for o in TA.OB if not any(o['n'].startswith(k) for k in q_)]
     P=lib.PIEZ;n,N=nucleo.reparto(P,getattr(M,'TOPE',tope));B=TA.B;P.sort(key=lambda p:0);car=getattr(M,'CARISMA',None)

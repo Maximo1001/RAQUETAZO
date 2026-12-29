@@ -23,3 +23,4 @@ def calabaza(col):
     for e_ in(1,-1): v.menos(v.caja(c+[0,e_*.07,-.022],(.036,.03,.0085),.003))
     V,F=v.malla();N=nrm(V,F);C=sombra(V,N,pal('#8a3410','#c8541a','#f07c28','#ffa844','#ffd888'),18);C[np.hypot(V[:,0]-c[0],V[:,1]-c[1])<.054]=hx(AM);pon('Calabaza',V,F,C,'coraza',W,imp=1.5);pon('LuzCalabaza',*bola(c,(.034,)*3,10,14),AM,'luz',W);pon('RaboCalabaza',*une([(*tub(spl([c+[0,0,.052],c+[.004,0,.075],c+[.0,0,.090]],8),[.0125]*4+[.010]*4,8),VE),(*tub([e,c+[0,0,.088]],.0040,6),'#e8d098')]+[pluma(c+[0,0,.056],nor(V3(cos(a),sin(a),.1)),V3(0,0,1),.055,.022,VE,'#8ad05a',None,.02,6) for a in(.4,2.6)]),'tela',W)
 PARTES=[travesano,calabaza]
+PEGA=.03

@@ -20,3 +20,4 @@ def titulo(col):
             u=V3(0,0,1)-O[i]*O[i][2];u=nor(u);G.append((*aro(p+O[i]*.018+u*.012,np.stack([nor(np.cross(u,O[i])),u,O[i]],1),.0145,.0052,18,7),CR));w=np.cross(u,O[i]);v=Vol(p-.05,p+.05,.0040);v.mas(v.caja(p+O[i]*.018-u*.012,(.019,.0145,.009),.002,np.stack([w,u,O[i]],1)));V,F=v.malla(1);G.append((V,F,CR))
     pon('PlacasTitulo',*une(G),'metal',B,imp=1.5)
 PARTES=[llave,titulo]
+PEGA=.03

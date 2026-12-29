@@ -62,3 +62,5 @@ dB[np.abs(dB).sum(1)<.1]=[0,0,-1.];pelusa(Vc,Nc,wc_,lambda q:((azb>.4)&(bt>.62)&
 garras(CR,.022);X['unas']=CR
 cola([[0,0,0],[.0,.075,-.055],[.0,.135,-.135],[.0,.150,-.215]],.046,GR,punta=BL,seg=3,g=3,k=8,pr=lambda t:.55+.75*np.sin(PI_*np.clip(t*.85+.12,0,1))-.35*t,m=11,pat=lambda t,a,v:np.where((np.sin(a*5+t*18)>.2)[:,None],hx(G3),hx(GR)),corte=.80)
 termina();caraw(sinojos=1,sinceja=1,sinboca=1,sinnariz=1,piel=BL,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'cardo')

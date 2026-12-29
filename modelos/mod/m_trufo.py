@@ -23,3 +23,4 @@ def ristra(col):
         else: G+=[(*tub(spl([p+[-.03,0,.012],p+[0,-.006,-.012],p+[.03,0,.012]],9),lambda t:.0150*sin(pi*(.16+.68*t))**.5,9),'#b83428')]
     pon('Ristra',*une(G),'cuerno',W,imp=1.2)
 PARTES=[cara,olla,ristra]
+PEGA=.06

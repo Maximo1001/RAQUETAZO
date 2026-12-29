@@ -52,3 +52,5 @@ for s in 'LR': r=rama(s,'p');fijo([(*tubo([r(t_)+np.array([np.sin(a+x0)*.056,-np
 calza(NE,BL,punta=NE,talon=NE,vira=RO,cordon=None,cana=.022,alto=.022,ancho=.92,afila=.35,mat='tela')
 def mk2(k,po,**q): return [po([(np.sin(t)*.026,.672+np.cos(t)*.034) for t in np.linspace(0,2*PI_,15)[:-1]],'#d2263a',.95)] if k else None
 termina();caraw(ojo=('#5a1a24','#b84048','#ffd0b8'),ceja='#b0aec6',cg=.017,ct=.07,ca=.03,cy=.545,labio='#b83244',labio2='#d8606a',parpado='#d85a64',ab=.80,pest=1.1,rubor=.20,rub='#e8707a',bs='sonrisa',bw=.095,arrugas=1.25,pliegue='#d0a498',linea='#c8988c',marcas=mk2)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'hanxue')

@@ -44,3 +44,5 @@ pant(NE,z1=.1,t1=1.4,off=.012,sim=None,arr=.9,dec=.4,sub=0);placasB(ME,(OR,.0070
 for s in 'LR': r=rama(s,'p');pieles([r(1.10)+np.array([np.sin(a)*.082,-np.cos(a)*.086,0]) for a in np.linspace(0,2*PI_,14)[:-1]],.062,.017,(BL,'#dcd0c0',BL),n=16,filas=3,ce=r(1.10),hueso={'lowerleg01.'+s:1},nom='borrego',s=7,cae=.75,sal=.55)
 calza(C2,'#1c1214',punta=ME,talon=M2,vira=OR,cordon=None,cana=.050,alto=.040,ancho=1.24,ojal=OR)
 termina();caraw(ojo=('#1a3a7a','#3a78d8','#c0e0ff'),ceja='#a83c12',cg=.030,ct=.05,cy=.53,eh=.070,R=.062,labio='#b0504a',labio2='#c87060',pecas=5,rubor=.40,pest=.6,bs='sonrisa',arrugas=.6,marcas=lambda k,po,**q:(po([(.15,.30),(.25,.33),(.26,.27),(.17,.24)],'#3a2a30',.65),po([(-.12,.64),(-.02,.68),(-.03,.63)],'#3a2a30',.5)) if k else None)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'dorna')

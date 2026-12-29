@@ -69,3 +69,5 @@ funda2('p',1.10,1.98,.014,CU,nom='botaA',sub=1,dec=.5,arr=1.0,mat='plas',alto_=(
 for t_ in(1.46,1.70): aro('p',t_,.018,.0055,C2,alto=.010,mat='plas')
 calza(CU,C2,punta=C3,talon=C2,vira=OR,cordon=None,cana=.030,alto=.026,ancho=.98,ojal=OR,afila=.3)
 termina();caraw(ojo=('#0f5a48','#2ac098','#c8ffe8'),ceja='#a8701e',cg=.018,ct=.08,ca=.030,labio='#c0605c',labio2='#dc8a7c',rubor=.36,pest=1.0,parpado='#6ab080',bs='sonrisa',eh=.083,pecas=2,marcas=lambda k,po,**q:(po([(.13,.30),(.21,.335),(.25,.31),(.17,.28)],'#58b070',.75)) if k else po([(-.13,.30),(-.21,.335),(-.25,.31),(-.17,.28)],'#58b070',.75))
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'ilmara')

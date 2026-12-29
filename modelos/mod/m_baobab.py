@@ -18,3 +18,4 @@ def templete(col):
     for i in range(6): p=c+V3(-.15+.06*i,-.0+.158,-.095);G.append((*bola(p,(.022,.018,.016),6,9),['#ff9a2a',RS,'#ffffff'][i%3]))
     pon('Guirnaldas',*une(G),'tela',ESP)
 PARTES=[templete]
+PEGA=.05
