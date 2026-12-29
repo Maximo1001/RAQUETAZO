@@ -1,8 +1,8 @@
 // Capítulo cuatro, «Los que se quedan»: eliminatorias, los dos últimos sellos, el castillo por dentro, la semifinal contra Rumi, la final que nadie debe ganar y lo que vino después.
 import { K } from '../fx.js';
 import { Build } from '../court.js';
-import { pol, PI, anillo, libreta, luz, geo, enMano, bola, raqueta } from './atrezo.js';
-const M = 'maximo', R = 'rumi', VS = 'vespero', KA = 'kairos', CU = 'cuervo', BO = 'bombarda', SA = 'samovar', Y = 'yaya', TO = 'tola', NO = 'nono', SY = 'syrra', DO = 'dorna', AL = 'aldaba', TI = 'tizne', FR = 'fragua', BA = 'baobab', KG = 'kagura', CO = 'cometa', W = -PI / 2, E = PI / 2;
+import { PI, anillo, libreta, luz, geo, enMano, bola } from './atrezo.js';
+const M = 'maximo', R = 'rumi', VS = 'vespero', KA = 'kairos', CU = 'cuervo', BO = 'bombarda', Y = 'yaya', TO = 'tola', NO = 'nono', SY = 'syrra', DO = 'dorna', FR = 'fragua', BA = 'baobab', KG = 'kagura', CO = 'cometa', W = -PI / 2, E = PI / 2;
 const pagina = async (c, ...L) => { const l = c.prop(geo(c, libreta()), enMano(c, M, 'haL', [0, .10, 0])), z = c.prop(geo(c, luz('#ffd45a', .09)), (m, dt, t) => { m.position.copy(l.m.position); m.position.y += .32 + Math.sin(t * 3) * .04; if (Math.random() < dt * 20) c.Z.F.put(K.astro, m.position.x, m.position.y, m.position.z, (Math.random() - .5) * .5, .4, (Math.random() - .5) * .5, .06, .8, [1, .85, .4], 0, 0, .5); }); c.g(M, 'lee', 30); c.plano({ cara: M, lado: 24, d: 1.8, alt: .2, sube: -.3, der: .04 }); for (const t of L) await c.cap(t); c.quita(l); c.quita(z); c.g(M, null); };
 /** El anillo flotando sobre la mano de alguien. k: tamaño */
 const enAnillo = (c, id, k = 1.6) => c.prop(geo(c, anillo(k)), (m, dt, t) => { const h = c.mano(id, 'haL'); m.position.set(h.x, h.y + .40 + Math.sin(t * 2) * .04, h.z); m.rotation.y = t * 1.4; if (Math.random() < dt * 30) c.Z.F.sparks(m.position.x, m.position.y, m.position.z, 1, [1, .85, .4], 1.4, 0, .4, 0, 1, .06, 1); });
@@ -157,4 +157,3 @@ export const CAP4 = {
     c.vuelo([[[0, 2.4, 41], [0, 3.4, 24], 56], [[0, 11, 52], [0, 14, 0], 56]], 9, { sigue: 1 }); await c.espera(2.6); await c.titulo('Las Tres Diosas', 'Final verdadero', 4.0); await c.negro(1, 1.2); c.quita(b); c.luz('#000', 0); c.noche(0); H.f('verdad');
   }
 };
-void E; void SA; void AL; void TI; void raqueta; void pol;

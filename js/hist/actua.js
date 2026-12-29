@@ -1,6 +1,6 @@
 // Actuación: gestos de escena para hablar, dudar, presumir o llorar. Se suman a las coreografías y cualquiera puede hacerlos.
 // Mismas claves que en anima.js. Cada gesto acaba en una pose que se puede sostener.
-const S = Math.sin, PI = Math.PI, N = [.26, -.84, -.12], CAD = [.30, -.60, .06], IN = 0;
+const S = Math.sin, PI = Math.PI, N = [.26, -.84, -.12], CAD = [.30, -.60, .06];
 export const actos = (co, add) => ({
   // Saludos
   saluda: co([[0, {}], [.32, { L: [.42, .52, -.12], e: [.1, .5], l: [-.04, -.05], m: [0, .08] }], [1.5, { L: [.44, .54, -.12] }], [1.9, { L: N, e: [.1, .1], l: [0, 0], m: [0, 0] }]], (t, v) => { if (t > .25 && t < 1.55) add(v, 'L', S(t * 15) * .16); }),
@@ -82,4 +82,3 @@ export const actos = (co, add) => ({
   brinda: co([[0, {}], [.4, { L: [.10, -.12, -.52], e: [.1, .2] }], [.9, { L: [.22, .46, -.52], m: [.06, .2], l: [-.06, 0] }, 1], [1.8, {}], [2.3, { L: N, m: [0, 0], l: [0, 0] }]]),
   cruza_calle: co([[0, {}], [.3, { l: [.14, 0], m: [.6, .04], L: [.24, -.2, -.5] }], [.9, { m: [-.6, .04] }], [1.5, { m: [0, 0], l: [0, 0], L: N }]])
 });
-void IN; void PI;

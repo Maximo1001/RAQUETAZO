@@ -150,4 +150,3 @@ export function dentroMuro(S, x, z, y, r) { for (const b of S.tap) { if (y > b[6
 export const mirar = (S, dx, dy) => { const o = S.oj; if (!o) return; o.y = giro(o.y - dx); o.p = clamp(o.p + dy, -.12, .95); o.m = 1.6; };
 /** Pasa la dirección de la pantalla a la del mundo */
 export const aMundo = (S, x, z) => { const y = S.oj ? S.oj.y : 0, s = Math.sin(y), c = Math.cos(y); return [x * c + z * s, -x * s + z * c]; };
-void clamp;

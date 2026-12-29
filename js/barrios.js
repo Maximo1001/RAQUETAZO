@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Build } from './court.js';
 import { LIT, NOISE, BAY } from './px.js';
 import { rng } from './sculpt.js';
-const PI = Math.PI, p = 'pelvis', two = (f) => { f(1); f(-1); }, C = (c) => new THREE.Color(c);
+const PI = Math.PI, p = 'pelvis', two = (f) => { f(1); f(-1); };
 /** Zonas por las que se camina además de la plaza: rectángulos [x0, x1, z0, z1] y círculos [x, z, r] */
 export const ISLAS = [{ id: 'e', x: 56, z: 12, r: 15.5, bz: 15, bx: 28 }, { id: 'o', x: -56, z: 10, r: 15.5, bz: 12.5, bx: -28 }];
 export const PUENTES = ISLAS.map((i) => { const a = i.bx, b = i.x - Math.sign(i.x) * (i.r - 1.2); return [Math.min(a, b), Math.max(a, b), i.bz - 1.15, i.bz + 1.15]; });

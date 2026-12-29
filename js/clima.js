@@ -1,11 +1,10 @@
 // Hora y clima: el cielo se nubla, llueve, nieva o sopla arena y cae la noche. Con la noche se encienden los focos. Solo cambia lo que se ve, nunca el bote.
 import * as THREE from 'three';
 import { PAL } from './data/pal.js';
-import { THEME } from './data/themes.js';
 import { palette, LIT, BAY } from './px.js';
 import { Build } from './court.js';
 import { rng } from './sculpt.js';
-import { clamp, damp } from './util.js';
+import { clamp } from './util.js';
 import { K as KF } from './fx.js';
 const C = (c) => new THREE.Color(c), R = Math.random, PI = Math.PI;
 // Estados: noc noche, nub nubes, pre precipitación, ray tormenta eléctrica
@@ -65,4 +64,3 @@ export class Clima {
   }
   dispose() { this.own.forEach((o) => o.dispose()); this.g.removeFromParent(); for (const k of ['uNoc', 'uNub', 'uMoj', 'uFoc', 'uRay']) LIT[k].value = 0; LIT.uCie.value = 1; }
 }
-void damp; void THEME;

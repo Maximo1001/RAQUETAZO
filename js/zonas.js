@@ -8,7 +8,6 @@ import { FONDO } from './data/fondos.js';
 import { VIDA } from './arenas.js';
 import { fachadas } from './ciudad.js';
 import { K as KF } from './fx.js';
-import { rng } from './sculpt.js';
 import { desierto } from './desierto.js';
 import { zonas2 } from './zonas2.js';
 const PI = Math.PI, p = 'pelvis', two = (f) => { f(1); f(-1); }, R = Math.random, W = '#fff6e4', G = '#ffc83a', RD = '#d8433c', TE = '#28a0a0';
@@ -229,4 +228,3 @@ export const ZONAS = [playa, ciudad, piramides, volcan, bosque, ...zonas2({ banc
 /** Lugares del modo historia: no salen en el mapa del mundo */
 export const REINO = reino({ banco, farol, roca, anilla });
 export const zonaDe = (id) => ZONAS.find((z) => z.id === id) || REINO.find((z) => z.id === id);
-void rng;

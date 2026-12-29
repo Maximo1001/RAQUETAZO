@@ -1,17 +1,15 @@
 // La Umbría: el campo del otro lado de la muralla. Trigo y molino, bosque viejo, lago con isla, campamento orco, forja, mercadillo goblin y la aldea de las elfas oscuras bajo las setas.
-import * as THREE from 'three';
 import { MT, Obra } from './obra.js';
 import { Gentio, UMBRIOS } from './aldeanos.js';
 import { K as KF } from '../fx.js';
-import { barril, caja, saco, cesta, farol, antorcha, guirnalda, puesto, pendon, GEN, arbol, banco, letrero, aire, azar, mata, flores, W, G, K, MA, MA2, LU } from './piezas.js';
+import { barril, caja, saco, cesta, farol, antorcha, guirnalda, puesto, pendon, GEN, banco, aire, azar, mata, flores, W, G, K, MA, MA2, LU } from './piezas.js';
 const PI = Math.PI, R0 = Math.random, S1 = Math.sin, C1 = Math.cos, dos = (f) => { f(1); f(-1); }, RO = '#8a86a0', RO2 = '#a8a0b0', TIN = '#8affd0', SE = '#d8dcf0', HU = '#f0e4c8';
 /** El río, del lago al bosque, y el muro de roca que guarda el sur */
 export const RIO = [[17, 24], [8, 28], [-12, 27], [-34, 23], [-56, 27], [-84, 25]], LAGO = [34, 10, 20], PUENTE = [0, 27.5];
 export const CAMINO = [[[0, -62], [0, 27], [0, 34], [-6, 44]], [[0, -20], [26, -25], [46, -31], [57, -14], [59, 10], [58, 30]], [[0, -20], [-22, -16], [-38, -12], [-54, -22]], [[-38, -12], [-60, 5], [-38, 14], [0, 11]], [[0, 10], [15, 10]], [[0, 34], [-22, 39], [-42, 41]]];
 const dSeg = (p, a, b) => { const dx = b[0] - a[0], dz = b[1] - a[1], t = Math.max(0, Math.min(1, ((p[0] - a[0]) * dx + (p[1] - a[1]) * dz) / (dx * dx + dz * dz))); return Math.hypot(p[0] - a[0] - dx * t, p[1] - a[1] - dz * t); }, dLin = (x, z, L) => { let d = 99; for (let i = 0; i + 1 < L.length; i++) d = Math.min(d, dSeg([x, z], L[i], L[i + 1])); return d; };
 const alt = (x, z) => { if (Math.abs(x) < 1.9 && Math.abs(z - PUENTE[1]) < 5) return 1.0 * C1((z - PUENTE[1]) / 5 * PI / 2) + .02; if (Math.abs(z - 10) < 1.5 && x > 12.6 && x < 24.4) return .42 * Math.min(1, (x - 12.6) / 1.4); return 0; };
-const vec = (L) => 'min(' + L + ')', glSeg = (L) => { let s = ''; for (let i = 0; i + 1 < L.length; i++) { const q = `seg(p,vec2(${L[i].map((v) => v.toFixed(1))}),vec2(${L[i + 1].map((v) => v.toFixed(1))}))`; s = s ? `min(${s},${q})` : q; } return s; };
-void vec;
+const glSeg = (L) => { let s = ''; for (let i = 0; i + 1 < L.length; i++) { const q = `seg(p,vec2(${L[i].map((v) => v.toFixed(1))}),vec2(${L[i + 1].map((v) => v.toFixed(1))}))`; s = s ? `min(${s},${q})` : q; } return s; };
 const roble = (S, b, x, z, s, c, o = {}) => { // Árbol viejo de tronco retorcido y copa de bolas
   const r = azar(Math.abs(Math.round(x * 71 + z * 31)) + 3), h = 4.6 * s, t = o.t || '#5c4450', q = r() * 6; b.palo([x, -.1, z], [x + S1(q) * .3 * s, h * .55, z + C1(q) * .3 * s], [.52 * s, .30 * s], t, MT.viga, 7); for (let i = 0; i < 4; i++) { const a = q + i * 1.6; b.palo([x + S1(a) * .30 * s, .5 * s, z + C1(a) * .30 * s], [x + S1(a) * 1.0 * s, -.1, z + C1(a) * 1.0 * s], [.22 * s, .07 * s], t, MT.viga, 5); if (i < 3) b.palo([x + S1(q) * .28 * s, h * .5, z + C1(q) * .28 * s], [x + S1(a) * 1.5 * s, h * .98, z + C1(a) * 1.5 * s], [.18 * s, .07 * s], t, MT.viga, 5); }
   for (let i = 0; i < 7; i++) { const a = q + i * 2.4, d = i ? (1.1 + r() * .8) * s : 0, R = (i ? 1.15 + r() * .5 : 1.7) * s, y = h * (i ? .86 + r() * .28 : 1.16) - R * .5; b.rev(x + S1(a) * d, y, z + C1(a) * d, [[0, R * .5], [R * .4, R], [R * .95, R * .86], [R * 1.35, R * .4], [R * 1.46, .01]], c[i % c.length], MT.hoja, { n: 8, shape: (g, k) => 1 + .10 * S1(g * 4 + i) * (k < .9 ? 1 : 0) }); } S.pil(x, z, .55 * s, 3 * s); S.tap.push([x, z, .5 * s, .5 * s, 1, 0, 3.4 * s, 0]); S.som.push([x, z, 2.1 * s, 2.6 * s]); };
@@ -126,4 +124,3 @@ export const umbria = {
     if (Math.hypot(c.x - 64, c.z - 36) < 26 && R0() < dt * 12) S.F.put(KF.brasa ?? KF.astro, 66 + (R0() - .5) * 1.4, .1, 31 + R0() * 8, (R0() - .5) * .3, 1.0, 0, .07, 1.4, [1, .62, .2], 0, -.2, .3);
   }
 };
-void THREE; void arbol; void letrero;

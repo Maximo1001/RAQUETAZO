@@ -2,7 +2,7 @@
 import { MT } from './obra.js';
 import { Gentio } from './aldeanos.js';
 import { estatua } from './ciudadela.js';
-import { barril, caja, saco, antorcha, farol, pendon, guirnalda, banco, mata, aire, azar, W, G, K, MA, MA2, LU, VI, PI1, PI2, PI3, FL } from './piezas.js';
+import { barril, saco, antorcha, pendon, guirnalda, banco, mata, aire, azar, W, G, K, MA, MA2, LU, VI, PI1, PI3, FL } from './piezas.js';
 const PI = Math.PI, dos = (f) => { f(1); f(-1); }, C = '#c0a0a0', C2 = '#e0c4b0', C3 = '#8a6c80';
 export const PISTA = -36; // centro de la pista
 /** Alturas: escalera de las esquinas, pasarela alta, bajadas y pasarela de la primera fila */
@@ -116,4 +116,3 @@ function publico3(S, r) { for (let i = 0; i < NF; i++) { const n = Math.floor((O
 function palco(S, b) { const z = -58.4, y = 5.6; b.c(0, 0, z, 10.4, y, 4.4, C, MT.sillar); b.c(0, y, z + .3, 10.8, .4, 5.0, C2, MT.marmol); b.arco(0, 1.4, z + 2.2, 3.0, 1.4, .34, .3, C2, 0, { c2: G, n: 11 }); b.c(0, 0, z + 2.22, 3.0, 2.8, .06, '#2a1434'); b.c(0, y + .4, z + 2.6, 10.6, .95, .24, VI, MT.tapiz); b.c(0, y + 1.35, z + 2.6, 10.9, .16, .44, G, MT.oro); dos((s) => { b.rev(s * 4.9, y + .4, z + 2.5, [[0, .26], [.3, .16], [5.0, .14], [5.2, .28]], G, MT.oro, { n: 8 }); b.rev(s * 4.9, y + .4, z - 1.9, [[0, .26], [.3, .16], [5.0, .14], [5.2, .28]], G, MT.oro, { n: 8 }); b.c(s * 5.2, y + .4, z + .3, .2, .95, 4.6, VI, MT.tapiz); }); b.c(0, y + .4, z - 2.0, 10.4, 6.4, .5, '#6a0e30', MT.tapiz); b.c(0, y + 5.6, z + .3, 11.2, .4, 5.6, VI, MT.tapiz); b.tej(0, y + 6.0, z + .3, 11.2, 1.6, 5.4, VI, { pc: G, pm: MT.oro }); for (let i = 0; i < 13; i++) { const k = b.n; b.pl(-5.2 + i * .868, y + 5.6, z + 3.1, [[-.434, 0], [.434, 0], [.434, -.8], [0, -1.3], [-.434, -.8]], .05, i % 2 ? VI : G, MT.tela); b.viento(k, (X, Y) => Math.max(0, y + 5.4 - Y) * .12); } b.pl(0, y + 7.2, z + 3.1, [[-1.6, 0], [-2.0, 1.8], [-.95, .9], [0, 2.5], [.95, .9], [2.0, 1.8], [1.6, 0]], .5, G, MT.oro);
   // Trono y pedestal del anillo
   b.c(0, y + .4, z - 1.0, 3.4, .3, 2.0, C2, MT.marmol); b.c(0, y + .7, z - 1.2, 1.5, .6, 1.1, VI, MT.tapiz); b.c(0, y + .7, z - 1.7, 1.8, 3.4, .3, '#3a1030', MT.tapiz); dos((s) => { b.c(s * .86, y + .7, z - 1.2, .24, 1.1, 1.2, G, MT.oro); b.aguja(s * .86, y + 4.1, z - 1.7, .3, .9, .3, G, { mt: MT.oro, al: 0 }); b.rev(s * .86, y + 1.8, z - .7, [[0, .10], [.1, .16], [.26, .05]], '#ff2a4a', 0, { n: 7, k: 4 }); }); b.pl(0, y + 4.1, z - 1.7, [[-.6, 0], [-.75, .75], [-.35, .35], [0, 1.0], [.35, .35], [.75, .75], [.6, 0]], .2, G, MT.oro); b.rev(2.2, y + .4, z + 1.2, [[0, .36], [.1, .36], [.2, .16], [1.0, .14], [1.1, .34], [1.16, .34]], G, MT.oro, { n: 9 }); }
-void caja; void farol; void K; void PI2; void saco;

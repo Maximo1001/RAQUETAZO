@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Build } from './court.js';
 import { LIT } from './px.js';
 import { rng } from './sculpt.js';
-import { PLAYERS, playerById } from './data/players.js';
+import { PLAYERS } from './data/players.js';
 import { K as KF } from './fx.js';
 import { ORDEN, lado, TRAMO, calzada } from './sendas.js';
 const PI = Math.PI, p = 'pelvis';

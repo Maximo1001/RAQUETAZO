@@ -35,7 +35,6 @@ export const BEATS = { top: 'slice', slice: 'flat', flat: 'top' };
 export const COUNTER = { slice: 'top', flat: 'slice', top: 'flat' };
 export const SPIN_COL = { top: '#ff8a2a', flat: '#f4ecd8', slice: '#4fb4ff' };
 export const LEAD = .15; // s entre el inicio del golpeo y el contacto
-export const TIMING = { good: '', perfect: '', early: '', late: '' };
 export const windows = (p) => (p.arcade ? { perfect: .058 + p.st.ctl * .0003, good: .5 } : { perfect: .042 + p.st.ctl * .0002, good: .13 });
 export function judge(dev, p) {
   if (p.arcade) return 'good';

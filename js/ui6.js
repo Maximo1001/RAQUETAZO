@@ -1,11 +1,8 @@
 // El mundo en pantalla: mapa de viaje, conversaciones con confianza, minijuegos, eventos, secretos y sitios para sentarse.
 import { store } from './store.js';
-import { PLAYERS, playerById } from './data/players.js';
-import { SLAMS, ARENAS } from './data/venues.js';
-import { FORMATS } from './scoring.js';
+import { playerById } from './data/players.js';
 import { ico } from './data/emblemas.js';
 import { vivid } from './hud.js';
-import { flag } from './flags.js';
 import { FRASE } from './data/frases.js';
 import { DEBIL, CARACTER } from './data/caracter.js';
 import { LINEAS, RUMORES } from './data/charla.js';
@@ -128,4 +125,3 @@ export const mundoUI = {
     for (const q of Z.pts) if (q.k === 'sit') pt(q.x, q.z, 'rgba(8,26,86,.45)', 2); else if (q.k === 'secreto' && q.visto) pt(q.x, q.z, '#5af0ff', 2); for (const q of z.zones) pt(q.x, q.z, '#1b4fc4', 4); const A = avisosM(); for (const n of Z.npc) if (n.v) pt(n.x, n.z, A[n.d.id] ? (this.mt % 2 ? '#ffffff' : '#ff3a5a') : '#7a3ab0', A[n.d.id] ? 4 : 3); if (Z.ev && Z.ev.x !== undefined && this.mt % 2) pt(Z.ev.x, Z.ev.z, '#dcf72e', 4); pt(Z.pos.x, Z.pos.z, '#0a1c52', 5); pt(Z.pos.x, Z.pos.z, '#dcf72e', 3);
   },
 };
-void PLAYERS; void playerById; void SLAMS; void ARENAS; void FORMATS; void flag;

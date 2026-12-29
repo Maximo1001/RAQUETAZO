@@ -1,25 +1,8 @@
 // Esqueleto de los gigantes: una sola malla con huesos, cuerdas que se doblan (cuello, brazos, colas) y péndulos con inercia.
 import * as THREE from 'three';
-import { Sculpt } from './sculpt.js';
-import { clamp, smooth } from './util.js';
+import { clamp } from './util.js';
 export const V = (x = 0, y = 0, z = 0) => new THREE.Vector3(x, y, z);
 const M4 = THREE.Matrix4, A = V(), B = V(), C = V(), X = V(), Y = V(), Z = V();
-/** Montador: cada pieza se esculpe con Sculpt y luego se reparte entre huesos */
-export class Plano {
-  constructor() { this.b = new Sculpt({ raw: 1 }); this.h = []; this.i = {}; }
-  /** Hueso con su origen de reposo */
-  hueso(n, x = 0, y = 0, z = 0) { this.i[n] = this.h.length; this.h.push([x, y, z]); return this.i[n]; }
-  /** Pieza rígida (nombre) o repartida: w(x, y, z) devuelve [hueso, hueso, mezcla] */
-  pon(w, f) {
-    const D = this.b.d, a = D.p.length / 3; f(this.b); const n = D.p.length / 3, k = typeof w === 'string' ? this.i[w] : 0; if (k === undefined) throw new Error('hueso ' + w);
-    for (let i = a; i < n; i++) { let q = [k, k, 0]; if (typeof w === 'function') q = w(D.p[i * 3], D.p[i * 3 + 1], D.p[i * 3 + 2]); D.si[i * 4] = q[0]; D.si[i * 4 + 1] = q[1]; D.sw[i * 4] = 1 - q[2]; D.sw[i * 4 + 1] = q[2]; }
-  }
-  /** Serie de huesos sobre y entre a y b: las piezas se esculpen rectas y se doblan después */
-  cuerda(n, k, a = 0, b = 1) { const i0 = this.h.length; for (let i = 0; i < k; i++) this.hueso(n + i, 0, a + (b - a) * i / (k - 1), 0); return (x, y) => { const u = clamp((y - a) / (b - a), 0, 1) * (k - 1), i = Math.min(k - 2, Math.floor(u)); return [i0 + i, i0 + i + 1, smooth(u - i) * .5 + (u - i) * .5]; }; }
-  /** Reparto por una coordenada cualquiera entre huesos ya creados */
-  por(ns, f) { const I = ns.map((n) => this.i[n]); return (x, y, z) => { const u = clamp(f(x, y, z), 0, ns.length - 1), i = Math.min(ns.length - 2, Math.floor(u)); return [I[i], I[i + 1], u - i]; }; }
-  fin() { const g = this.b.geometry(); g.computeBoundingSphere(); return { g, h: this.h, i: this.i }; }
-}
 /** Malla lista para mover: M(nombre) es la matriz del hueso en el espacio de la criatura */
 export class Rig {
   constructor(P, mat, grupo) {

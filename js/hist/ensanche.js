@@ -1,6 +1,6 @@
 // El Ensanche de Altacorona: la tercera corona de la ciudad. Rondas arboladas, el Mercado Grande, las Canchas, las Termas, el Parque del Estanque, el Faro Viejo, la casa de Rumi, los Molinos, los Gremios y el Teatro.
 import { MT } from './obra.js';
-import { azar, casa, puesto, GEN, farol, antorcha, barril, caja, saco, cesta, arbol, mata, flores, banco, guirnalda, pendon, letrero, W, G, K, MA, MA2, LU, VI, PI1, PI2, PI3, HO, FL } from './piezas.js';
+import { azar, casa, puesto, GEN, farol, barril, caja, saco, arbol, mata, flores, banco, guirnalda, pendon, letrero, W, G, K, MA, MA2, LU, VI, PI1, PI2, PI3, HO, FL } from './piezas.js';
 import { pol, RAD } from './atrezo.js';
 import { casita, porton, portal, MURO } from './arrabal.js';
 const PI = Math.PI, S1 = Math.sin, C1 = Math.cos, dos = (f) => { f(1); f(-1); }, hacia = (g) => g * RAD + PI, fuera = (g) => g * RAD;
@@ -109,4 +109,3 @@ export const SUELO_E2 = `if(r<130.){canto(p*1.02,vec3(.46,.38,.46),vec3(.68,.55,
     if(a>279.&&a<297.){arena(p,vec3(.42,.34,.38),vec3(.60,.48,.46),c,q);if(vn(p*1.1)>.62)c=mix(c,vec3(.24,.18,.26),.6);}}
   if(abs(p.x)<5.&&p.y>77.){losa(p,vec2(1.3,.85),vec3(.72,.58,.56),vec3(.90,.76,.68),c,q);if(abs(p.x)<1.5){losa(p,vec2(1.,1.),vec3(.60,.28,.36),vec3(.72,.36,.42),c,q);if(abs(p.x)>1.3){c=vec3(.98,.80,.42);q=.7;}}vec2 o=p-vec2(0.,${R5});float e=length(o);if(e<4.9){float s=mod(floor(atan(o.x,o.y)*2.546+.5),2.);losa(vec2(atan(o.x,o.y)*e,e),vec2(1.1,.8),s<1.?vec3(.84,.72,.60):vec3(.58,.28,.36),s<1.?vec3(.95,.84,.70):vec3(.70,.36,.42),c,q);}}
   }else{arena(p,vec3(.60,.46,.36),vec3(.80,.62,.42),c,q);if(vn(p*.12)>.5)hierba(p,vec3(.44,.46,.30),vec3(.66,.62,.38),c,q);}`;
-void S1; void cesta; void antorcha; void G;

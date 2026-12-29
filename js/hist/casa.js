@@ -1,9 +1,9 @@
 // La casa de Rumi por dentro: se ve desde arriba, como una casa de muñecas. Cocina, salón con chimenea, dormitorio, baño y terraza. Cada cosa que se usa abre una escena de los dos.
 import { MT } from './obra.js';
-import { azar, mata, flores, guirnalda, aire, W, G, K, MA, MA2, LU, PI1, PI2, PI3, HO, FL } from './piezas.js';
+import { azar, mata, flores, guirnalda, aire, W, G, K, MA, MA2, LU, HO, FL } from './piezas.js';
 import { Build } from '../court.js';
 import { K as KF } from '../fx.js';
-import { geo, luz } from './atrezo.js';
+import { geo } from './atrezo.js';
 import { store } from '../store.js';
 const PI = Math.PI, dos = (f) => { f(1); f(-1); }, S1 = Math.sin, C1 = Math.cos, M = 'maximo', R = 'rumi', RO = '#e8508c', CR = '#ffe8dc', LI = '#8e3a5a';
 export const COSA = { puerta: [-1, 4.0], mesa: [-4.4, 2.0], cama: [-4.4, -5.2], banera: [4.6, -5.4] };
@@ -44,7 +44,6 @@ export const casaR = {
   },
   zones: [], sits: [], secretos: [], tesoros: [], npcs: [], murm: ['…'], tick(S, dt) { aire(S, dt, { hc: [1, .8, .86] }); }
 };
-void PI1; void PI2; void PI3; void MA2;
 /** Escenas de la casa. Cada una tiene varias versiones y van rotando */
 const da = (k, n) => { const h = store.d.hist, q = h.casaN || (h.casaN = {}); q[k] = ((q[k] ?? -1) + 1) % n; return q[k]; };
 const tumba = (c, id, x, z, y, giro) => c.prop(new Build().geometry(), () => { const g = c.q(id).a.group; g.rotation.set(PI / 2 - .10, giro + PI, 0, 'YXZ'); g.position.set(x, y, z); });
@@ -77,6 +76,5 @@ export const CASA = {
   async fotos(c) { const n = (store.d.hist.cit || []).length; await c.entra(M, -5.6, 3.2, PI / 2); await c.entra(R, -4.9, 3.5, PI / 2); c.gira(M, [-7, 3.4]); c.gira(R, [-7, 3.4]); c.toca('recuerdo'); c.plano({ p: [-3.4, 1.8, 2.4], l: [-6.4, 1.8, 3.6], f: 42, der: .03 }); await c.di(R, n < 3 ? 'Aún hay mucha pared vacía. Tenemos que salir *más.*' : n < 8 ? `Ya van *${n}.* Esa es la de la fuente. Sales con los ojos cerrados. Es mi *favorita.*` : 'Ocho citas. No cabe ni una más. Voy a tener que comprar otra *pared.*', { e: 2 }); await c.di(M, n < 3 ? 'Queda sitio para *toda una vida.*' : 'En todas salgo mirándote a *ti.*', { k: 'susurro' }); c.corazones(R, 14); },
   async balcon(c) { const v = da('balcon', 3); await c.negro(1, .4); c.noche(1); await c.entra(M, 1.6, 2.6, 0); await c.entra(R, 2.0, 1.8, 0); c.gira(M, [0, -20]); c.gira(R, [0, -20]); c.toca('recuerdo'); c.plano({ p: [.6, 1.3, .6], l: [2.0, 2.1, 3.4], f: 50, der: .02 }); await c.negro(0, .6); await c.di(R, ['Desde aquí se ve la ventana del rey. Siempre hay luz.', '¿Cuál era la tuya? La estrella *sin nombre.*', 'La ciudad está callada. Me gusta más cuando *no* me mira.'][v], { k: 'susurro' }); await c.di(M, ['A lo mejor él también mira *esta.*', 'Aquella. Ya casi le he encontrado *uno.*', 'Yo sí te miro.'][v], { k: 'susurro' }); await c.di(R, ['Pues le voy a dejar la nuestra encendida. Por si *acaso.*', 'No me lo digas. Quiero que me pille *llorando* de sorpresa.', 'Tú no me miras. Tú me *ves.*'][v], { k: 'susurro', e: 2 }); c.corazones(R, 14); await c.espera(.8); await c.negro(1, .5); c.noche(0); }
 };
-void luz; void FL;
 /** Cosas que se usan en la casa: [clave, x, z, radio, título, subtítulo, icono, escena, desde qué paso] */
 export const USOS = [['comer', -4.4, 3.5, 1.5, 'Comer juntos', 'La mesa baja', 'encargo', 'inter2'], ['sofa', -5.6, .4, 1.3, 'Sentarse junto al fuego', 'La chimenea', 'duo', 'inter2'], ['cocinar', 5.4, 2.0, 1.4, 'Cocinar con Rumi', 'Con un extintor cerca', 'encargo', 'inter2'], ['bailar', 1.2, 1.3, 1.3, 'Poner un disco', 'Y bailar', 'duo', 'inter2'], ['fotos', -5.9, 3.7, 1.2, 'Mirar las fotos', 'Las de vuestras citas', 'h_pista', 'inter2'], ['armario', -1.4, -4.2, 1.3, 'El armario', 'Tu lado y el suyo', 'h_equipo', 'inter2'], ['balcon', 2.2, 3.9, 1.2, 'Asomarse a la noche', 'Se ve toda la ciudad', 'h_pista', 'fin2'], ['dormir', -4.4, -3.9, 1.6, 'Ir a dormir', 'Los dos, con una manta', 'duo', 'fin2'], ['banera', 4.4, -3.9, 1.6, 'Baño de espuma', 'Con pato', 'duo', 'fin2']];

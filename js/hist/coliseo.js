@@ -18,4 +18,3 @@ export function corona(b) {
 export const FLOOR = { corona: `if(!e){vec2 t=p/vec2(1.9,1.2);t.x+=mod(floor(t.y),2.)*.5;vec2 f=fract(t);q+=(hs(floor(t))-.5)*.30;if(min(f.x,f.y)<max(.035,fwidth(t.y)))q-=.20;float r=length(p*vec2(1.,.62));if(abs(r-12.6)<.16){c=vec3(1.,.80,.40);q=.66;}}else{q+=(fb(p*vec2(.5,1.4))-.5)*.26;if(mod(floor(p.y*.5),2.)<1.)q+=.06;float r=length(p);vec2 k=abs(p);if(r<2.0&&r>1.86){c=vec3(1.,.82,.42);q=.62;}if(k.x<1.1&&p.y>-.6&&p.y<.1+abs(fract(p.x*.9+.5)-.5)*1.7){c=mix(c,vec3(1.,.82,.42),.9);q=.6;}}` };
 export const SITIO = { corona: 'Coliseo de la Corona' };
 export const FA = { corona: [C, G, V, '#6a0e30', '#ffd98a', 'pico', 8.6] };
-void C3;

@@ -90,7 +90,6 @@ export const GIGANTES = [
   J('hielo', 'mamut', 'Glaciar', 'fuerza', 'R', 2, 215, 'El Mamut de la Cumbre', 'La última glaciación terminó. A él nadie le ha avisado.', ['rayo', 'Pisotón'], 'cara', ['#8ac0e0', '#fff6e4', '#2a4a78'], 0),
   J('desierto', 'duna', 'Duna', 'fuerza', 'R', 2, 215, 'El Titán de Arena', 'Se deshace cada noche y se levanta de peor humor cada mañana.', ['tornado', 'Tormenta Seca'], 'cara', ['#d8a058', '#ffe49c', '#7a3a3a'], 0),
 ];
-export const isGiant = (id) => GIGANTES.some((g) => g.id === id);
 /** Los de la historia: Maximo y Véspero juegan, el resto habla. No salen en listas ni en sorteos */
 export const REPARTO = [...FICHAS_H.map((f) => P(...f)), ...GENTE_H];
 /** Secretos: se ganan. Salen en su propia pestaña y no entran en sorteos ni torneos */

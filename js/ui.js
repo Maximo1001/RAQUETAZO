@@ -9,7 +9,7 @@ import { FORMATS } from './scoring.js';
 import { LEVELS } from './ai.js';
 import { store } from './store.js';
 import { flag } from './flags.js';
-import { ACTIONS, keyName, ALT, altKey, twoKey } from './controls.js';
+import { ACTIONS, keyName, altKey, twoKey } from './controls.js';
 import { GEAR, TIERS, TIER_ORDER } from './trophy.js';
 import { Hud, vivid } from './hud.js';
 import { TECHS } from './shots.js';
@@ -29,7 +29,7 @@ import { MODS, RETOS, CORONA, CORONA_LV, VIAJE, guardians } from './data/modes.j
 
 const SLAM_ORDER_V = ['agua', 'aire', 'tierra', 'fuego', 'cosmos', 'hielo', 'desierto'];
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)];
-const nm = (p) => p.name, pct = (a, b) => (b ? Math.round(a / b * 100) : 0), vz = (id) => `url(${new URL(`assets/arena_${id}.png`, document.baseURI).href})`;
+const pct = (a, b) => (b ? Math.round(a / b * 100) : 0), vz = (id) => `url(${new URL(`assets/arena_${id}.png`, document.baseURI).href})`;
 /** Mejor metal conseguido en un torneo */
 export const bestTier = (id) => TIER_ORDER.filter((k) => store.d.titles.some((t) => t.slam === id && t.level === k)).pop() || null;
 const bits = (n) => (n & 1) + (n >> 1 & 1) + (n >> 2 & 1), starN = () => Object.values(store.d.viaje.s).reduce((a, b) => a + bits(b), 0);
@@ -217,4 +217,3 @@ export class UI {
 const confetti = (c) => Array.from({ length: 80 }, (_, i) => `<i class="conf" style="left:${Math.random() * 100}%;background:${c[i % c.length]};--d:${3 + Math.random() * 4}s;--l:${-Math.random() * 6}s;--x:${(Math.random() - .5) * 200}px"></i>`).join('');
 Object.assign(UI.prototype, extra, plaza, vida, jefes, mundoUI, historiaUI);
 LOOKS.maximo = () => historiaUI.hLook();
-void ALT; void pct;

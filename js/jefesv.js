@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import { Sculpt } from './sculpt.js';
 import { charMat, BAY } from './px.js';
 import { AIRE } from './physics.js';
-import { K as KF, EL } from './fx.js';
+import { K as KF } from './fx.js';
 import { clamp, damp } from './util.js';
 const P = 'pelvis', PI = Math.PI;
 const disco = () => { const m = new THREE.Mesh(new THREE.PlaneGeometry(2, 2).rotateX(-PI / 2), new THREE.ShaderMaterial({ depthWrite: false, polygonOffset: true, polygonOffsetFactor: -6, uniforms: { c: { value: new THREE.Color('#ff5a2a') }, k: { value: 0 }, t: { value: 0 }, mano: { value: 0 } }, vertexShader: 'varying vec2 u;void main(){u=position.xz;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}', fragmentShader: `uniform vec3 c;uniform float k,t,mano;varying vec2 u;${BAY}void main(){float r=length(u);if(r>1.)discard;float B=bay(gl_FragCoord.xy);if(mano>.5){float f=.35+.5*k;if(B>f)discard;gl_FragColor=vec4(.10,.05,.16,0.);return;}bool e=r>.88||abs(r-k)<.05;float a=r<k?.62:.24;if(!e&&B>a)discard;vec3 o=e?mix(c,vec3(1.),.45+.45*sin(t*24.)*step(.6,k)):c;gl_FragColor=vec4(o,0.);}` })); m.visible = false; m.renderOrder = 3; return m; };
@@ -66,4 +66,3 @@ export class JefeVista {
   _bz0(m) { if (this.zL !== m.lastShot) { this.zL = m.lastShot; this.z0 = m.ball.z; } return this.z0; }
   dispose() { this.g.traverse((o) => { if (o.geometry && o !== this.rf) o.geometry.dispose(); }); this.dc.forEach((d) => d.material.dispose()); this.mat.dispose(); this.g.removeFromParent(); this.v.post.U.uOk.value = 0; this.v.ladeo = 0; }
 }
-void EL;

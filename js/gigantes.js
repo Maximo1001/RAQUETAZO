@@ -4,15 +4,14 @@ import * as THREE from 'three';
 import { charMat, LIT } from './px.js';
 import { POSE_N } from './avatar.js';
 import { clamp, smooth } from './util.js';
-import { V, Rig, marco, tiende, curva, brazo, Colgajo, pista } from './rig.js';
+import { V, Rig, tiende, curva, brazo, Colgajo, pista } from './rig.js';
 import { bicho, MED } from './bichos.js';
 import { gesto as GES } from './gestos.js';
 const PI = Math.PI, S = 5.4, M4 = THREE.Matrix4, lerp = (a, b, t) => a + (b - a) * t, two = (f) => { f(1, 'R', 0); f(-1, 'L', 1); };
-export const ALTO = 15;
 /** Pistas con muelle (arrastran un poco y se pasan de largo) y pistas directas */
 const MU = ['pit', 'rol', 'tor', 'y', 'sq', 'hx', 'hy', 'hz', 'hp', 'hr'], DI = ['boca', 'par', 'cej', 'cl', 'ab', 'fl', 'up', 'out', 'fw', 'rx', 'ry', 'rz', 'lx', 'ly', 'lz', 'mx', 'my', 'nin', 'ola', 'pat', 'tro', 'ore', 'ten', 'humo', 'pelo', 'arena', 'sp', 'col'];
 const cero = () => { const o = {}; for (const k of MU) o[k] = k === 'sq' ? 1 : 0; for (const k of DI) o[k] = 0; return o; };
-const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _t = new M4(), _r = new M4(), _u = new M4(), _eu = new THREE.Euler(), UP = V(0, 1, 0), FR = V(0, 0, 1);
+const _a = V(), _b = V(), _c = V(), _d = V(), _e = V(), _t = new M4(), _u = new M4(), _eu = new THREE.Euler(), UP = V(0, 1, 0), FR = V(0, 0, 1);
 /** El vientre de una cuerda mira al frente si va de pie y al suelo si va tumbada */
 const vientre = (T, o) => o.set(0, -T.z, T.y);
 export class Gigante {
@@ -145,11 +144,13 @@ export class Gigante {
     const R = this.rig; _a.set(0, 0, -.04); this.rot(R.M('g0'), 0, T * .55 + p[23], 0).setPosition(_a.set(0, p[18] * .2, -.04)); R.M('g1').copy(this.E[0]).multiply(_t.makeTranslation(0, -this.D.ys[0], -.04)).multiply(this.rot(_u, 0, -T * .4 - p[23] * .6, 0)); const M = R.M('man'); _a.set(0, -.18, .22).applyMatrix4(M); this.cuelga('v', dt, _a, (i, o) => o.set(Math.sin(T * 1.7 - i * .6) * .12, -1, .22 + i * .10).transformDirection(R.M('cab')), _d.set(0, 0, 1).transformDirection(R.M('cab')));
     const g = Math.max(.001, f2); two((s, q, i) => { const o = 1 - i, z = Math.sin(T * 1.5 + s * 1.2); _a.set(s * lerp(.5, 1.52 + z * .10, g), lerp(.8, 1.98 + Math.cos(T * 1.2 + s) * .14 + p[18] * .5, g), .42 + z * .10); const hp = this['_n' + q] || (this['_n' + q] = V()); hp.copy(_a); this.brazo(s, q, 'd', 'n', hp, .25 + Math.sin(T * 1.8 + s) * .25 + p[30 + o * 2] * .3, .5, Math.sin(T * 1.5) * .12, s * .3, T, g * .80, w, p); }); this.rot(R.M('r1'), 0, T * .9, 0).premultiply(this.rot(_u, p[9] * .8, 0, p[27])).scale(_e.set(g, g, g)).setPosition(_a.set(0, .62 + Math.sin(T * 1.6) * .03, -.02).applyMatrix4(R.M('cab')));
   }
+  /** Huesos de una misma mano o tentáculo comparten número: así viajan juntos y la malla no se estira */
+  grupoHueso(i) { if (!this._gh) { const g = new Map(); this._gh = Object.keys(this.rig.i).map((n) => { const k = /^[mn][RL]/.test(n) ? n.slice(0, 2) : /^p[uab]$|^ni$|^x/.test(n) ? 'cab' : n.replace(/_\d+$/, ''); if (!g.has(k)) g.set(k, k === 'cab' ? 0 : g.size % 4); return g.get(k); }); } return this._gh[i]; }
   /** Colocación final según cómo cae cada criatura. d va de 0 a 1 */
   fin(d, T) {
     if (d <= 0) return; const G = this.group, E = smooth(d), id = this.id, L = this.rig.m, at = (m, f) => { const e = m.elements; _a.set(e[12], e[13], e[14]); f(_a, m); m.setPosition(_a); };
     if (id === 'penon') L.forEach((m, i) => at(m, (a) => { const h = (i * .618) % 1, t = clamp((d - h * .30) / .6, 0, 1), fu = smooth(clamp((d - .78) / .22, 0, 1)) * 2.4; a.y = Math.max(-.35 + h * .4, a.y - t * t * 4.2) - fu; a.x += (h - .5) * t * 2.2; a.z += t * (.3 + h * .9); m.multiply(this.rot(_t, t * (2 + h * 3), 0, t * (h - .5) * 5)); }));
-    else if (id === 'ojo') { const k = d < .35 ? 1 + Math.sin(d * 70) * .07 * d / .35 : Math.max(.002, 1 - smooth((d - .35) / .55)); L.forEach((m, i) => at(m, (a) => { a.sub(this._f || (this._f = V(0, 1.9, .2))).applyAxisAngle(FR, E * 8 * (1 + (i % 4) * .15)).multiplyScalar(k).add(this._f); m.multiply(this.rot(_t, 0, 0, E * 8)).scale(_e.set(k, k, k)); })); }
+    else if (id === 'ojo') { const k = d < .35 ? 1 + Math.sin(d * 70) * .07 * d / .35 : Math.max(.002, 1 - smooth((d - .35) / .55)); L.forEach((m, i) => at(m, (a) => { a.sub(this._f || (this._f = V(0, 1.9, .2))).applyAxisAngle(FR, E * 8 * (1 + this.grupoHueso(i) * .15)).multiplyScalar(k).add(this._f); m.multiply(this.rot(_t, 0, 0, E * 8)).scale(_e.set(k, k, k)); })); }
     else if (id === 'duna') L.forEach((m, i) => at(m, (a) => { const h = (i * .618) % 1, t = smooth(clamp((d - h * .28) / .66, 0, 1)); a.y = lerp(a.y, -.45, t); a.x *= 1 + t * .7; a.z *= 1 + t * .4; const e = m.elements; for (const c of [1, 5, 9]) e[c] *= Math.max(.03, 1 - t); for (const c of [0, 4, 8, 2, 6, 10]) e[c] *= 1 + t * .5; }));
     else if (id === 'mamut') { const f = d < .26 ? -.10 * Math.sin(d / .26 * PI) : Math.min(1, ((d - .26) / .32) ** 2.4); G.rotation.z = f * 1.25 + (d > .58 ? Math.sin((d - .58) * 40) * .06 * (1 - d) : 0); G.position.x -= f * 2; G.position.y += f * 2.5 - smooth(clamp((d - .75) / .25, 0, 1)) * 17; }
     else if (id === 'vendaval') { G.rotation.y = E * 13; G.rotation.z = Math.sin(d * PI) * .5; G.position.y += Math.sin(Math.min(1, d * 2.4) * PI) * 3 - E * 20; G.position.x += Math.sin(E * 13) * 3; }
@@ -160,4 +161,3 @@ export class Gigante {
   dispose() { this.group.removeFromParent(); this.mesh.skeleton.dispose(); this.mat.dispose(); }
 }
 const R0 = (g) => g.rig, id0 = () => 3;
-void marco; void _r;

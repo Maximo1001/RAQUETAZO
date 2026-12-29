@@ -2,8 +2,7 @@
 import * as THREE from 'three';
 import { LIT, NOISE, BAY } from './px.js';
 import { rng } from './sculpt.js';
-const C = (c) => new THREE.Color(c), PI = Math.PI;
-const AC = ['#ffe03c', '#28e8f0', '#ff3c8c', '#ff5a2a', '#5affa0', '#a86aff'];
+const PI = Math.PI;
 /** Trazos comunes: glifos inventados, ventanas y pantallas */
 const GL = `
 float gly(vec2 u,float s){vec2 g=floor(u*7.);if(g.x<1.||g.x>5.||g.y<1.||g.y>5.)return 0.;float x=min(g.x-1.,5.-g.x);if(hs(vec2(s,3.7))>.55)x=g.x;float a=step(.50,hs(vec2(x+s*7.3,g.y*1.7+s*3.1)));if(g.y==3.&&hs(vec2(s,9.))>.5)a=1.;if(x==0.&&hs(vec2(s,5.))>.6)a=1.;return a;}
@@ -78,4 +77,3 @@ export function ciudad(S) {
   const H = [holo(15, 8, 0, 6.9, -38.4, carpa), holo(30, 16, 0, 34, -76, carpa), holo(9, 9, -18, 17, -40, 'float r=length(q),g=atan(q.y,q.x);c=vec3(.16,.9,1.);if(abs(r-.92)<.025||(abs(r-.78)<.05&&fract(g*5.+t*.6)<.6)||(abs(r-.62)<.03&&fract(g*2.-t*.4)<.7))a=.9;vec2 z=q*1.2+vec2(1.,.55);vec2 k=vec2(z.x*1.0,z.y/1.1);if(k.x>0.&&k.x<2.&&k.y>0.&&k.y<1.){vec2 f=vec2(fract(k.x),k.y);vec2 e=floor(f*vec2(5.,7.));bool on=(e.x>=1.&&e.x<=3.)&&(e.x==1.||e.x==3.||e.y==0.||e.y==3.||e.y==6.);if(on){a=1.;c=vec3(1.,.88,.24);}}')];
   return { g: G, own, tick(t) { H[0].position.x = Math.sin(t * .28) * 4.5; H[0].position.y = 6.9 + Math.sin(t * .6) * .4; H[0].scale.x = Math.cos(t * .28) > 0 ? 1 : -1; H[1].position.x = Math.sin(t * .11 + 2) * 6; H[1].scale.x = Math.cos(t * .11 + 2) > 0 ? 1 : -1; H[2].rotation.y = Math.sin(t * .3) * .3; } };
 }
-void AC; void C;

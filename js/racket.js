@@ -4,7 +4,7 @@ import { Sculpt } from './sculpt.js';
 import { BAY, charMat } from './px.js';
 import { RACKETS, COATS, Forge } from './data/rackets.js';
 import { deTraje } from './data/raqtraje.js';
-const CACHE = new Map(), C = new THREE.Color(), P = 'pelvis';
+const CACHE = new Map(), P = 'pelvis';
 /** Repinta por luminosidad con una rampa de cinco tonos; conserva la luz propia */
 export function dye(g, ramp, skip) { const c = g.attributes.aC.array, k = g.attributes.aK.array, R = ramp.map((h) => new THREE.Color(h)); for (let i = 0; i < c.length / 3; i++) { if (skip && skip(k[i * 4 + 1], i)) continue; const L = Math.min(.999, (c[i * 3] * .35 + c[i * 3 + 1] * .5 + c[i * 3 + 2] * .15) * 1.04) * 5, q = R[Math.floor(L)]; c[i * 3] = q.r; c[i * 3 + 1] = q.g; c[i * 3 + 2] = q.b; } }
 /** id: personaje, o premio acabado en _ ; coat: baño opcional */

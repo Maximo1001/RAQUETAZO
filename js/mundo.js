@@ -8,14 +8,14 @@ import { rng } from './sculpt.js';
 import { Avatar } from './avatar.js';
 import { K as KF } from './fx.js';
 import { emblem } from './data/emblemas.js';
-import { playerById, PLAYERS } from './data/players.js';
+import { playerById } from './data/players.js';
 import { gentesDe, sitios, elige } from './puertas.js';
 import { poda, FRONTERA, frontera } from './sendas.js';
 import { VECINOS } from './data/vecinos.js';
 import { PAREJAS, MURMULLOS } from './data/charla.js';
 import { Rejilla } from './hist/rejilla.js';
 import { Obra, matObra, pisoObra, obras } from './hist/obra.js';
-const PI = Math.PI, C = (c) => new THREE.Color(c), R = Math.random, p0 = 'pelvis';
+const PI = Math.PI, R = Math.random, p0 = 'pelvis';
 export const hoy = () => { const d = new Date(); return d.getFullYear() * 400 + d.getMonth() * 32 + d.getDate(); };
 export const mundo = {
   ...obras,
@@ -116,4 +116,3 @@ export const mundo = {
   sentar(q) { const M = this.me; if (!M) return; this.sitq = q; this.antes = [this.pos.x, this.pos.z]; this.pos.x = q.sx ?? q.x; this.pos.z = q.sz ?? q.z; this.pos.face = q.f || 0; this.pos.vx = this.pos.vz = 0; M.s.clip = q.clip || 'sitting-idle'; M.s.alto = q.alto || 0; M.s.face = q.f || 0; M.a.racket.visible = false; this.sitc = q.cam; this.quieto = 1; this.set('sit'); },
   levantar() { this.sitq = null; const M = this.me; this.quieto = 0; if (M) { M.s.clip = null; M.s.alto = 0; M.a.racket.visible = true; } if (this.antes) { this.pos.x = this.antes[0]; this.pos.z = this.antes[1]; } this.set('walk'); this.sw_ = 1.2; }
 };
-void PLAYERS; void C;

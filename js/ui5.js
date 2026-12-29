@@ -2,16 +2,15 @@ import { RASGO } from './data/fichas.js';
 // Sala de jefes y carácter de los rivales.
 import { store } from './store.js';
 import { playerById, ELEMENTS } from './data/players.js';
-import { SLAMS, SITE } from './data/venues.js';
+import { SLAMS } from './data/venues.js';
 import { JEFES, JEFE_IDS } from './jefes.js';
-import { caracter, DEBIL, CARACTER } from './data/caracter.js';
+import { caracter, DEBIL } from './data/caracter.js';
 import { LEVELS } from './ai.js';
 import { ico } from './data/emblemas.js';
 import { vivid } from './hud.js';
 import { check } from './data/rewards.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], LV = ['easy', 'normal', 'hard', 'expert'], MC = ['#d98a4a', '#d8dcec', '#dcf72e', '#8ff0ff'], vz = (id) => `url(${new URL(`assets/arena_${id}.png`, document.baseURI).href})`;
 export const sabido = (id) => !!(store.d.weak || {})[id];
-export const debiles = () => Object.keys(CARACTER).filter((id) => sabido(id) && !JEFES[id]).length;
 export const jefes = {
   /** Línea con el estilo del rival y su punto débil, si ya lo has descubierto */
   estilo(id, corto) { const c = caracter(id), s = sabido(id); const rg = RASGO[id], r1 = rg ? `<div class="supc te" style="--c:#7fe0b0"><b>${rg[0]}</b><span>Rasgo propio · ${rg[1]}</span></div>` : ''; return corto ? `<section class="carac"><h3>${c.n}</h3><p>${c.q}</p><p class="${s ? 'ok' : 'no'}">Punto débil: ${s ? DEBIL[c.d].t.toLowerCase() : 'por descubrir'}</p></section>` : `${r1}<div class="supc te" style="--c:#dcf72e"><b>${c.n}</b><span>Como rival · ${c.q}</span></div><div class="supc te" style="--c:${s ? '#ff5a7a' : '#3d74ea'}"><b>${s ? DEBIL[c.d].t : 'Punto débil sin descubrir'}</b><span>${s ? `Punto débil · ${c.w}` : `Pista · ${DEBIL[c.d].h}`}</span></div>`; },
@@ -32,4 +31,3 @@ export const jefes = {
     });
   },
 };
-void SITE;

@@ -6,8 +6,7 @@ import { raqSkin } from './data/raqtraje.js';
 import { racketGeo, racketMat, stringMat } from './racket.js';
 import { CAST } from './data/cast.js';
 import { decal } from './fx.js';
-import { TRAJ_DT } from './physics.js';
-import { clamp, damp, lerp, smooth } from './util.js';
+import { clamp, lerp, smooth } from './util.js';
 // Posturas de la raqueta delante de los ojos: [x, y, z, cabeceo, giro, ladeo]. La x va hacia el lado del golpe
 const REPOSO = [.60, -.46, -1.0, -.42, -.10, -.12], ATRAS = [.86, -.30, -.85, -.30, -.95, -.62], DADA = [.46, -.26, -1.10, -.42, .05, -1.05], FIN = [-.52, -.02, -.95, .10, .85, .85], ALTO = [.42, -.10, -.86, .42, .0, -.12], MARTILLO = [.14, -.10, -1.10, -.95, .0, .05], ABAJO = [-.30, -.50, -.95, -1.5, .3, .5], CORTE0 = [.58, -.02, -.88, .10, -.5, -.55], CORTE1 = [-.24, -.42, -1.0, -.75, .4, -.2];
 const mezcla = (a, b, k, o) => { for (let i = 0; i < 6; i++) o[i] = lerp(a[i], b[i], k); return o; };
@@ -50,4 +49,3 @@ export class Primera {
   /** Dónde está la bola si se sale de la pantalla: [x, y, giro] o null */
   flecha(m) { const b = m.ball, v = this.v; if (!b.live || m.phase !== 'rally') return null; const q = this.p.set(b.x, b.y, b.z).project(v.cam), at = q.z > 1; let x = q.x, y = q.y; if (!at && Math.abs(x) < .97 && Math.abs(y) < .95) return null; if (at) { x = -x; y = -Math.abs(y); } const k = Math.max(Math.abs(x) / .90, Math.abs(y) / .80, 1e-3); x /= k; y /= k; return [(x + 1) / 2, (1 - y) / 2, Math.atan2(x, y)]; }
 }
-void TRAJ_DT; void damp;

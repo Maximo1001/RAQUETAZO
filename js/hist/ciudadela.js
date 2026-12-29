@@ -3,7 +3,7 @@ import { SUELO_E1, SUELO_E2, ensanche, genteE, MURO2 } from './ensanche.js';
 import { areasA, SUELO_A, arrabal, genteA, porton, PORTONES, MURO } from './arrabal.js';
 import { MT } from './obra.js';
 import { Gentio } from './aldeanos.js';
-import { casa, puesto, GEN, barril, caja, saco, cesta, farol, antorcha, pendon, guirnalda, banco, arbol, mata, flores, letrero, puerta, ventana, aire, azar, W, G, K, MA, MA2, LU, VI, PI1, PI2, PI3, HO, FL } from './piezas.js';
+import { casa, puesto, GEN, barril, caja, saco, cesta, farol, antorcha, pendon, guirnalda, banco, arbol, mata, flores, letrero, ventana, aire, azar, W, G, K, MA, MA2, LU, VI, PI1, PI2, HO, FL } from './piezas.js';
 const PI = Math.PI, RAD = PI / 180, dos = (f) => { f(1); f(-1); };
 /** Punto a tantos grados del sur y a tantos metros del castillo */
 export const pol = (g, r) => [Math.sin(g * RAD) * r, Math.cos(g * RAD) * r];
@@ -156,4 +156,3 @@ function coliseo(S, b, r) {
 }
 /** Tenista de mármol */
 export function estatua(b, x, y, z, c, k, e = 1) { b.en(x, y, z, 0, () => { b.c(0, 0, 0, .9 * e, .5 * e, .7 * e, '#a88088', MT.marmol); b.rev(0, .5 * e, 0, [[0, .24 * e], [.7 * e, .20 * e], [.8 * e, .15 * e], [1.1 * e, .25 * e], [1.24 * e, .10 * e], [1.3 * e, .09 * e]], c, MT.marmol, { n: 9, sz: .75 }); b.rev(0, 1.78 * e, 0, [[0, .08 * e], [.1 * e, .14 * e], [.24 * e, .11 * e], [.28 * e, .01]], c, 0, { n: 9 }); const s = k % 2 ? 1 : -1; b.palo([s * .22 * e, 1.62 * e, 0], [s * .42 * e, 2.05 * e, .1], .06 * e, c, 0, 6); b.palo([s * .42 * e, 2.05 * e, .1], [s * .36 * e, 2.36 * e, .1], .03 * e, c, 0, 6); let p = null; for (let i = 0; i <= 10; i++) { const a = i / 10 * 2 * PI, q = [s * .36 * e + Math.sin(a) * .17 * e, 2.62 * e + Math.cos(a) * .24 * e, .1]; if (p) b.palo(p, q, .025 * e, G, 0, 5); p = q; } b.palo([-s * .22 * e, 1.62 * e, 0], [-s * .34 * e, 1.24 * e, .12], .06 * e, c, 0, 6); b.palo([-s * .34 * e, 1.24 * e, .12], [-s * .14 * e, 1.1 * e, .26], .05 * e, c, 0, 6); }); }
-void puerta; void azar;

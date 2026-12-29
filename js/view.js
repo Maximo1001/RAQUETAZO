@@ -5,7 +5,9 @@ import * as THREE from 'three';
 import { mide, afina, OJO } from './lod.js';
 import { Avatar, POSE_N } from './avatar.js';
 import { Stadium, loadArena, backdrop, image } from './court.js';
+import { cargaJefe } from './nuevos.js';
 import { VECINOS } from './data/vecinos.js';
+import { SKINS } from './data/skins.js';
 import { lado } from './sendas.js';
 import { zonaDe } from './zonas.js';
 import { Tecnicas } from './tecnicas.js';
@@ -13,7 +15,7 @@ import { Plaza } from './hub.js';
 import { gentesDe } from './puertas.js';
 import { Post, LIT, setLight, mixLight, BAY } from './px.js';
 import { Fx, K as KF, Trail, Swoosh, decal, EL } from './fx.js';
-import { loadChars } from './chars.js';
+import { loadChars, conRopa } from './chars.js';
 import { trophy } from './trophy.js';
 import { Gigante } from './gigantes.js';
 import { JefeVista } from './jefesv.js';
@@ -28,8 +30,8 @@ import { WALL } from './arcade.js';
 import { Sculpt } from './sculpt.js';
 import { Primera } from './primera.js';
 import { SUPERS, ELEMENTS } from './data/players.js';
-import { speedOf, COURT, ZONES } from './physics.js';
-import { SHOTS, TECHS, SPIN_COL } from './shots.js';
+import { COURT, ZONES } from './physics.js';
+import { SHOTS, SPIN_COL } from './shots.js';
 import { clamp, damp, smooth, lerp } from './util.js';
 const QUIETO = { x: 0, z: 0, run: false };
 
@@ -111,8 +113,9 @@ export class View {
   /** Descarga lo necesario y monta la escena; vigente() evita montar algo que ya se ha cancelado */
   async load(venue, a, b, gear, vigente = () => true, hora = {}) {
     const P2 = hora.pareja || [];
-    const [A] = await Promise.all([loadArena(venue.id), loadChars(b.gig ? [a.id] : [a.id, b.id, ...P2.map((p) => p.id)])]); if (!vigente()) return false; this.unload(); const surface = this.surface = venue.id; this.stadium = new Stadium(this.scene, b.gig ? { ...venue, jefe: b.id } : venue, this.q, A, this.r); this.esc = b.gig ? new Escena(this, b.id, venue.id) : null; this.post.pal(venue.id); this.clima = b.gig ? null : new Clima(this, venue.id, hora); this.venue = venue; this.gear = gear || null; this.setBallSkin(gear ? gear.ball : null); this.arcClear();
-    this.av = [a, b, ...P2].map((d, i) => { const v = d.gig ? new Gigante(d) : new Avatar(d, i ? { skin: d.id !== a.id && Math.random() < .35 ? 4 + (Math.random() < .5) : 0 } : { racket: gear, skin: gear ? gear.skin : 0, cele: gear && gear.cele ? gear.cele.k : null }); this.scene.add(v.group); return v; }); this.stadium.teams(ELEMENTS[a.el].col, ELEMENTS[b.el].col, [a.short, b.short]); this.ta = 0;
+    const skR = [b, ...P2].map((d) => (!d.gig && d.id !== a.id && SKINS[d.id] && Math.random() < .35 ? 4 + (Math.random() < .5) : 0)), skA = gear ? gear.skin || 0 : 0;
+    const [A] = await Promise.all([loadArena(venue.id), loadChars(b.gig ? [conRopa(a.id, skA)] : [conRopa(a.id, skA), ...[b, ...P2].map((p, i) => conRopa(p.id, skR[i]))]), b.gig ? cargaJefe(b.id) : 0]); if (!vigente()) return false; this.unload(); const surface = this.surface = venue.id; this.stadium = new Stadium(this.scene, b.gig ? { ...venue, jefe: b.id } : venue, this.q, A, this.r); this.esc = b.gig ? new Escena(this, b.id, venue.id) : null; this.post.pal(venue.id); this.clima = b.gig ? null : new Clima(this, venue.id, hora); this.venue = venue; this.gear = gear || null; this.setBallSkin(gear ? gear.ball : null); this.arcClear();
+    this.av = [a, b, ...P2].map((d, i) => { const v = d.gig ? new Gigante(d) : new Avatar(d, i ? { skin: skR[i - 1] } : { racket: gear, skin: gear ? gear.skin : 0, cele: gear && gear.cele ? gear.cele.k : null }); this.scene.add(v.group); return v; }); this.stadium.teams(ELEMENTS[a.el].col, ELEMENTS[b.el].col, [a.short, b.short]); this.ta = 0;
     this.marks.material.uniforms.c.value.set({ agua: '#2f6f86', aire: '#94443a', fuego: '#ffa132', tierra: '#94503a', cosmos: '#a6e2dc', hielo: '#daf2f4', neon: '#ff64a8', desierto: '#1c5466', piramides: '#20407c', corona: '#1c2c5c', coloso: '#5c1c44', setas: '#34184c', templo: '#5c1a24', arrecife: '#b88450' }[surface]); this.clearFx(); this.rec.len = 0; this.replay = null; await this.warm(); return vigente();
   }
   /** Prepara sombreadores y texturas tras la pantalla de carga: así el primer golpe no da tirones */
@@ -123,7 +126,7 @@ export class View {
   /** Plaza: se construye una vez; los personajes se cargan al entrar y se sueltan al jugar */
   async openPlaza(me, gear, ids, vigente = () => true) {
     await preparaGente(gentesZona(''));
-    const [A, G] = await Promise.all([loadArena('agua'), image('assets/gente.png'), loadChars([me.id, ...ids, ...VECINOS.filter((n) => !n.zona).map((n) => n.id)])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (!this.pl) this.pl = new Plaza(A, this.q, G); this.pz = this.pl; this.idsP = ids; this.pz.enter(me, gear, ids); this.pzOn = true; this.post.pal('plaza'); this.resize(); return true;
+    const [A, G] = await Promise.all([loadArena('agua'), image('assets/gente.png'), loadChars([conRopa(me.id, gear ? gear.skin : 0), ...ids, ...VECINOS.filter((n) => !n.zona).map((n) => n.id)], 1)]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (!this.pl) this.pl = new Plaza(A, this.q, G); this.pz = this.pl; this.idsP = ids; this.pz.enter(me, gear, ids); this.pzOn = true; this.post.pal('plaza'); this.resize(); return true;
   }
   idsZona(Z, me) { return [...Z.npcs.map((q) => q[0]), ...gentesDe(Z, me), ...VECINOS.filter((n) => n.zona === Z.id).map((n) => n.id)]; }
   plaza_(id) { return id ? (this.zc && this.zc.get(id)) || null : this.pl || null; }
@@ -133,7 +136,7 @@ export class View {
     const k = this.adK = (this.adK || 0) + 1, vale = () => k === this.adK && this.pzOn, espera = (t) => new Promise((r) => setTimeout(r, t)), G = await image('assets/gente.png');
     const P = this.pz.pos, L = [lado(id, -1), lado(id, 1)]; if (P.x > 0) L.reverse(); { const C = this.zc || new Map(); for (const [q, z] of C) if (q !== id && !L.includes(q)) { C.delete(q); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } if (this.pl && id && !L.includes('')) this.pl.sleep(); }
     for (const a of L) {
-      let Z = this.plaza_(a); if (Z && Z.lista) continue; const z = a ? zonaDe(a) : null, ids = a ? this.idsZona(z, me.id) : [...(this.idsP || []), ...VECINOS.filter((n) => !n.zona).map((n) => n.id)]; await espera(250); if (!vale()) return; const A = await loadArena(a ? z.pano : 'agua'); for (const c of ids) { if (!vale()) return; await loadChars([c]).catch(() => 0); await espera(12); }
+      let Z = this.plaza_(a); if (Z && Z.lista) continue; const z = a ? zonaDe(a) : null, ids = a ? this.idsZona(z, me.id) : [...(this.idsP || []), ...VECINOS.filter((n) => !n.zona).map((n) => n.id)]; await espera(250); if (!vale()) return; const A = await loadArena(a ? z.pano : 'agua'); for (const c of ids) { if (!vale()) return; await loadChars([c], 1).catch(() => 0); await espera(12); }
       if (!vale()) return; await preparaGente(a ? (z.gente && z.gente.length ? gentesZona(a) : []) : gentesZona('')); if (!Z) { Z = a ? new Plaza(A, this.q, G, z) : (this.pl = new Plaza(A, this.q, G)); if (a) (this.zc || (this.zc = new Map())).set(a, Z); await espera(60); if (!vale()) return; }
       if (a) Z.enterZona(me, null, true); else Z.enter(me, null, (this.idsP || []).filter((c) => c !== me.id), true); Z.mode = 'vecino'; Z.cam.l.set(999, 0, 999); await espera(30); if (!vale()) return; try { this.r.setRenderTarget(this.post.rt); const w = this.r.compileAsync(Z.scene, this.cam); this.r.setRenderTarget(null); await Promise.race([w, espera(6000)]); } catch (e) { console.warn(e); } if (vale() && Z.despierta) Z.lista = 1;
     }
@@ -149,9 +152,9 @@ export class View {
   /** Una zona del mundo: las últimas visitadas se quedan en memoria */
   async openZona(Z, me, gear, vigente = () => true) {
     await preparaGente(Z.hist ? Z.tipos || PUEBLO : Z.gente && Z.gente.length ? gentesZona(Z.id) : []);
-    const ids = this.idsZona(Z, me.id), [A, G] = await Promise.all([loadArena(Z.pano), image('assets/gente.png'), loadChars([me.id, ...ids])]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (this.pl === undefined) this.pl = this.pz || null; { const C = this.zc || (this.zc = new Map()); this.zn = C.get(Z.id) || null; if (this.zn) C.delete(Z.id); else this.zn = new Plaza(A, this.q, G, Z); C.set(Z.id, this.zn); const tope = 3; for (const [k, z] of C) { if (C.size <= tope) break; C.delete(k); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } } this.pz = this.zn; this.pz.enterZona(me, gear); this.pzOn = true; this.post.pal(Z.pal); this.resize(); return true;
+    const ids = this.idsZona(Z, me.id), [A, G] = await Promise.all([loadArena(Z.pano), image('assets/gente.png'), loadChars([conRopa(me.id, gear ? gear.skin : 0), ...ids], 1)]); if (!vigente()) return false; this.unload(); this.hidePlayer(); if (this.pl === undefined) this.pl = this.pz || null; { const C = this.zc || (this.zc = new Map()); this.zn = C.get(Z.id) || null; if (this.zn) C.delete(Z.id); else this.zn = new Plaza(A, this.q, G, Z); C.set(Z.id, this.zn); const tope = 3; for (const [k, z] of C) { if (C.size <= tope) break; C.delete(k); z.sleep(); if (z.F.dispose) z.F.dispose(); z.dispose(); } } this.pz = this.zn; this.pz.enterZona(me, gear); this.pzOn = true; this.post.pal(Z.pal); this.resize(); return true;
   }
-  async pzMe(d, gear, vigente) { await loadChars([d.id]); if (this.pzOn && vigente()) this.pz.setMe(d, gear); }
+  async pzMe(d, gear, vigente) { await loadChars([conRopa(d.id, gear ? gear.skin : 0)]); if (this.pzOn && vigente()) this.pz.setMe(d, gear); }
   closePlaza() { this.adK = (this.adK || 0) + 1; if (this.pl) this.pl.sleep(); if (this.zc) for (const z of this.zc.values()) z.sleep(); this.pzOn = false; this.post.otra = null; this.post.mezcla(null, 0); }
   framePlaza(dt, inp) {
     this.t += dt; tickRackets(this.t); const c = this.cam, d1 = Math.max(.001, dt); this.pz.step(d1, inp, this.w / this.h); let v = this.vecina(this.pz); if (v && v.d > 0) { this.pasa(v); v = this.vecina(this.pz); }
@@ -314,7 +317,7 @@ export class View {
   }
   /** Fondo de la sala: el paisaje de la nación del personaje, desenfocado */
   async setRoom(el) { if (el === 'glam') el = 'neon'; if (el === 'runa') el = 'setas'; if (el === 'loto') el = 'templo'; if (this.roomK === el) return; this.roomK = el; let b; try { b = await backdrop(el); } catch (e) { console.error(e); this.roomK = null; return; } if (this.roomK !== el) { b.dispose(); return; } if (this.bd) this.bd.dispose(); this.bd = b; this.room.add(b.sky); }
-  async showPlayer(d, gear) { const k = gear ? [gear.id, gear.coat, gear.skin, gear.cele && gear.cele.k].join() : ''; this.want = d; if (this.ra && this.ra.d === d && this.rk === k) return; try { await loadChars([d.id]); } catch (e) { console.error(e); return; } if (this.want !== d || (this.ra && this.ra.d === d && this.rk === k)) return; if (this.ra) this.ra.dispose(); this.hideTrophy(); this.hideRacket(); this.rk = k; this.ra = new Avatar(d, gear ? { racket: gear, skin: gear.skin || 0, cele: gear.cele ? gear.cele.k : null } : {}); this.room.add(this.ra.group); this.setRoom(d.el); this.rt = 0; this.rs = { x: 0, z: 0, vx: 0, vz: 0, face: Math.PI, now: 0, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, par: 1 }; }
+  async showPlayer(d, gear) { const k = gear ? [gear.id, gear.coat, gear.skin, gear.cele && gear.cele.k].join() : ''; this.want = d; if (this.ra && this.ra.d === d && this.rk === k) return; try { await loadChars([conRopa(d.id, gear ? gear.skin : 0)]); } catch (e) { console.error(e); return; } if (this.want !== d || (this.ra && this.ra.d === d && this.rk === k)) return; if (this.ra) this.ra.dispose(); this.hideTrophy(); this.hideRacket(); this.rk = k; this.ra = new Avatar(d, gear ? { racket: gear, skin: gear.skin || 0, cele: gear.cele ? gear.cele.k : null } : {}); this.room.add(this.ra.group); this.setRoom(d.el); this.rt = 0; this.rs = { x: 0, z: 0, vx: 0, vz: 0, face: Math.PI, now: 0, swing: null, prep: 0, prepSide: 1, pose: 'ready', sliding: 0, ball: null, par: 1 }; }
   /** Trofeo en la peana; tier = metal según la dificultad */
   showTrophy(id, tier) { this.hidePlayer(); this.tro = trophy(id, tier); this.tro.scale.setScalar(1.55); this.room.add(this.tro); this.setRoom(id); }
   hideTrophy() { if (this.tro) { this.tro.userData.dispose(); this.tro.removeFromParent(); this.tro = null; } }

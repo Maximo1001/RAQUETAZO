@@ -1,18 +1,7 @@
 // Vestuario alternativo: cada skin quita la ropa de siempre y cose un traje entero, con otra silueta, otros zapatos y otro tocado.
-import * as THREE from 'three';
-import { BI, BONES } from '../sculpt.js';
-import { both, on, line, stud, pocket, jacket, roll, hood, fluff, guard, wraps, spaulder, cuff, cape, ribbon, sash, star, ring, chain } from './moda.js';
+import { both, on, line, stud, pocket, jacket, roll, hood, fluff, guard, wraps, spaulder, cuff, cape, sash, star, ring, chain } from './moda.js';
 const PI = Math.PI, TAU = PI * 2, S = Math.sin, K = '#1c1830', W = '#fff6e4', G = '#ffd23a', L1 = '#7a4a30', L2 = '#4e2c20', PL = '#c8d2e6', M2 = { k: 2 }, Cc = 'chest', H = 'head', Pl = 'pelvis', fl = Math.floor;
 const raya = (n, p, q) => (a, t) => (fl(t * n) % 2 ? p : q), cuad = (n, p, q) => (a, t) => ((fl(a * n / PI) + fl(t * n * 1.6)) % 2 ? p : q), topo = (p, q) => (a, y) => (S(a * 7 + fl(y * 22) * 1.6) * S(y * 70) > .62 ? q : p);
-/** Quita la ropa: se queda con la piel, la cabeza y las colas. Los de cuerpo entero (piedra, chapa, madera) conservan el suyo */
-export function desviste(b, P, hum, cuerpo, todo) {
-  const D = b.d, keep = []; for (const p of P) { const bo = BONES[D.si[p.v0 * 4]], k = D.k[p.v0 * 4 + 1]; let on = bo === H ? !(hum && !todo && (k === 0 || k === 2) && p.v1 - p.v0 > 30 && !p.cara) : cuerpo || (k === 1 && !/^(de|dd|in|id|pu|ha)/.test(bo)); if (on && bo !== H && !cuerpo && hum) on = false; if (!on && bo === 'chest') { let q = 0; for (let i = p.v0; i < p.v1; i++) q = Math.max(q, Math.abs(D.p[i * 3]), D.p[i * 3 + 2]); if (q > .43) on = true; } if (on) keep.push(p); }
-  const pelo = keep.some((p) => BONES[D.si[p.v0 * 4]] === H && D.k[p.v0 * 4 + 1] === 3); if (hum && !pelo) for (const p of P) if (BONES[D.si[p.v0 * 4]] === H && !keep.includes(p)) keep.push(p); keep.sort((x, y) => x.v0 - y.v0);
-  const N = { p: [], n: [], c: [], k: [], f: [], si: [], sw: [], i: [] }, cp = (k, w, a, z) => { const A = D[k], B = N[k]; for (let i = a * w; i < z * w; i++) B.push(A[i]); }; for (const p of keep) { const d = N.p.length / 3 - p.v0; for (const [k, w] of [['p', 3], ['n', 3], ['c', 3], ['k', 4], ['f', 2], ['si', 4], ['sw', 4]]) cp(k, w, p.v0, p.v1); for (let i = p.i0; i < p.i1; i++) N.i.push(D.i[i] + d); }
-  Object.assign(D, N); b.strands = b.strands.filter((s) => s.bone === H || (!hum && s.bone === Pl) || (cuerpo && s.bone !== Cc)); return pelo;
-}
-/** Apunta cada pieza que se esculpe para poder quitarla después */
-export function apunta(b) { const P = []; for (const f of ['loft', 'plate', 'cap']) { const o = b[f].bind(b); let dentro = 0; b[f] = (...a) => { const v0 = b.d.p.length / 3, i0 = b.d.i.length, r = o(...a); P.push({ v0, v1: b.d.p.length / 3, i0, i1: b.d.i.length, cara: b.faceId === r || (a[2] && a[2].face) || (a[0] && a[0].cara) }); void dentro; return r; }; } return P; }
 /** Taller: b cuerpo, c colores, m medidas de la cabeza, x holgura para cuerpos que ya traen el suyo */
 const taller = (b, c, m, x, sk) => { const O = b.O, u = b.u, T = { u, m, x, sk, c, O, z: b.p.cz * .95 + .05 + x,
   piel(g) { if (!x) { b.torso(sk, { k: 1 }); b.neck(); b.arms([[0, 1, 0, sk]]); b.legs([[0, 1, 0, sk]]); b.hands(g || sk, g ? { tip: g } : {}); } },
@@ -77,7 +66,5 @@ const TRAJE = {
   repartidor(b, c, t) { const { O } = t; t.piel(); t.tron(c.a, { off: .028, lo: -.06 }); both((s) => line(b, [[s * 24, -.05], [s * 30, O.sho - .01]], .012, W, { off: .040 + t.x, k: 4, flat: .5 })); b.band(O.ch * .5, .014, W, { off: .034 + t.x, k: 4 }); line(b, [[0, -.05], [0, O.sho]], .006, K, { off: .036 + t.x }); b.collar(c.a1, { h: .06, r1: 2.0, gap: 26 }); t.man(.90, .030, (a, v) => (Math.abs(v - .30) < .02 ? W : c.a), c.a1); t.per(.44, .036, c.b1, c.b); t.zap({ col: c.d, sole: W, w: 1.12, sh: .034, stripe: W }); both((s, q) => { b.legs([[.86, .97, .014 + t.x, W]], [q]); cuff(b, q, false, .50, .08, .022, c.d); }); b.strap(1, K, .014, { off: .044 + t.x }); const z = t.z + .11; b.box(Cc, [0, .04, z], [.175, .175, .115], c.a, { ex: .2 }); b.box(Cc, [0, .19, z], [.182, .030, .122], c.a1, { ex: .2 }); b.box(Cc, [0, .04, z + .114], [.090, .060, .008], W); b.plate(Cc, star(.045), .010, c.d, { at: [0, .04, z + .126] }); both((s) => b.strap(s, c.a1, .018, { off: .036 + t.x })); if (t.hum) { b.ell(H, [0, .34 * t.u, .03], [1.0 * t.u, .74 * t.u, 1.10 * t.u], (a) => (Math.abs(S(a * 3)) > .8 ? c.a1 : c.a), { sides: 24, n: 9, y0: -.02 }); b.ell(H, [0, .46 * t.u, -1.06 * t.u], [.46 * t.u, .03, .26 * t.u], c.a1, { sides: 12, n: 5 }); } },
 };
 const stud2 = (b, p, r, col) => b.ell(H, p, [r, r, r * .5], col, { k: 4, sides: 9, n: 5 }), sk2 = (t) => t.sk;
-export const TRAJES = Object.keys(TRAJE);
 /** Cose el traje sobre un cuerpo ya desvestido */
 export function cose(b, n, r, m, hum, cuerpo) { const [A, B, D] = r, c = { a: A[2], a1: A[1], a3: A[3], b: B[3], b1: B[2], d: D[3], d1: D[2] }, t = taller(b, c, m, cuerpo ? .030 : 0, b.p.sk); t.hum = hum; TRAJE[n](b, c, t); }
-void THREE; void BI; void ribbon; void PL;

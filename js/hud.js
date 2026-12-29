@@ -3,7 +3,7 @@ import { ULTI } from './data/ultis.js';
 import { twoKey } from './controls.js';
 import { flag } from './flags.js';
 import { SUPERS, ELEMENTS } from './data/players.js';
-import { keyName, altKey } from './controls.js';
+import { keyName } from './controls.js';
 import { SHOTS, TECHS, COUNTER, SPIN_COL } from './shots.js';
 import { clamp } from './util.js';
 const $ = (i) => document.getElementById(i);

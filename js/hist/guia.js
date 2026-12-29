@@ -73,5 +73,3 @@ export const GUIA = {
   vida: ['El corcho de casa, encima de la estantería.', 'Elige un plan cada día. Con doce planes hechos está cumplida, y puedes seguir después.'],
   liren: ['La Umbría, aldea de las luces.', 'Habla con Lirén. Cuando avance la historia, vuelve a verla.']
 };
-/** Cuentas de la historia: se rellena por capítulos */
-export const CAPITULOS = [['prologo', 'Prólogo', 'El Anillo de las Tres Diosas'], ['llegada', 'Capítulo uno', 'Los que juegan'], ['vacios', 'Capítulo dos', 'Los que se vacían'], ['cuatro', 'Capítulo tres', 'Los de fuera'], ['dieciseis', 'Capítulo cuatro', 'Los que se quedan']];

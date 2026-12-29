@@ -4,10 +4,8 @@ import { SLAMS } from './data/venues.js';
 import { FORMATS } from './scoring.js';
 
 export const ROUNDS = ['Octavos de final', 'Cuartos de final', 'Semifinal', 'Final'];
-export const ROUND_SHORT = ['Octavos', 'Cuartos', 'Semis', 'Final'];
 const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
-export const roundName = (t, r = t.round) => ROUNDS[r];
 export const strength = (p, surface) => p.ovr * .55 + p.aff[surface] * .33 + p.style.clutch * .12;
 
 /** Sorteo: 8 cabezas de serie repartidos por secciones; el resto, al azar. rounds[r] = lista de ids en orden de cuadro */

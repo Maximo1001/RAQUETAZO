@@ -24,8 +24,8 @@ const FRE = []; CL.forEach((k, i) => { const a = { R: [21, .62], L: [21, .60], d
 const MANOS = { saluda: 'aa', reverencia2: 'aa', capa: 'ra', explica: 'ra', explica2: 'aa', senala2: 'ri', dedo: 'ri', jarras: 'pp', brazos: 'pp', encoge: 'aa', piensa: 'rc', pecho: 'ra', decide: 'pp', rabia: 'pp', llama: 'ac', ofrece: 'ra', coge: 'rc', susurra: 'ra', mano_nuca: 'ra', suspira: 'rr', susto: 'aa', sorpresa: 'aa', tropieza: 'aa', rie: 'rc', coquetea: 'ra', muestra: 'aa', absorbe: 'aa', anillo: 'aa', alza: 'pp', brinco: 'pp', puno: 'pp', senala: 'pi', reza: 'aa', abraza: 'aa', corazon: 'cc', beso: 'ca', tira_chaqueta: 'pp', lee: 'cc', niega: 'ri' };
 const plano = (o) => { const a = new Float32Array(TOT); CL.forEach((k, i) => { if (LAR[i] === 1) a[OFF[k]] = o[k]; else o[k].forEach((v, j) => { a[OFF[k] + j] = v; }); }); return a; };
 /** L: [segundo, cambios, freno]. Cada paso hereda del anterior. f(t, v) mueve algo más cada fotograma */
-const co = (L, f = null) => { let o = { ...BASE }; const K = L.map(([t, c, e = 0]) => { o = { ...o, ...c }; return { t, e, v: plano(o) }; }); return { K, d: L.at(-1)[0], f }; };
-const UP = [.12, .96, -.06], FR = [-.05, .02, -.96], LA = [.98, .02, -.05], CAD = [.30, -.60, .06], PUM = [.30, .30, -.30], N = [.26, -.84, -.12], VU = [.1, 1, -.05];
+export const co = (L, f = null) => { let o = { ...BASE }; const K = L.map(([t, c, e = 0]) => { o = { ...o, ...c }; return { t, e, v: plano(o) }; }); return { K, d: L.at(-1)[0], f }; };
+const UP = [.12, .96, -.06], LA = [.98, .02, -.05], CAD = [.30, -.60, .06], PUM = [.30, .30, -.30], N = [.26, -.84, -.12], VU = [.1, 1, -.05];
 const ox = OFF, add = (v, k, x, j = 0) => { v[ox[k] + j] += x; }, corre = (v, t, w = 9, am = .34) => { const p = t * w; v[ox.a + 1] = -S(p) * am; v[ox.b + 1] = S(p) * am; v[ox.a + 2] = Math.max(0, C(p)) * .28; v[ox.b + 2] = Math.max(0, -C(p)) * .28; add(v, 'p', Math.abs(S(p)) * -.04 + .02, 1); };
 export const COREO = {
   // --- Victoria ---
@@ -77,6 +77,15 @@ const OCIO = { chulo: ['tira_chaqueta', 'molinete', 'p_mirada', 'mano_nuca'], pa
 const giraR = (P, a) => { const d = J.rd * 3, n = J.rn * 3, c = C(a), q = S(a), x = P[d + 1] * P[n + 2] - P[d + 2] * P[n + 1], y = P[d + 2] * P[n] - P[d] * P[n + 2], z = P[d] * P[n + 1] - P[d + 1] * P[n]; P[n] = P[n] * c + x * q; P[n + 1] = P[n + 1] * c + y * q; P[n + 2] = P[n + 2] * c + z * q; };
 export const anima = {
   /** Todo lo que va encima de la captura */
+  /** Pies clavados: el pie que apoya se queda en su sitio del suelo y, cuando el cuerpo se va, da un paso. Uno cada vez */
+  planta(dt, s, sp) {
+    const P = this.P, O = this.O, Q = this.pl9 || (this.pl9 = { on: 0, f: [{}, {}] }), S = this.S, cf = C(P[1]), sf = Math.sin(P[1]), on = !s.dash && !s.stun && !s.tilt && !(s.hurt >= 0 && s.hurt < .7) && !s.clip && (s.swing || sp < .9) && !this.act && !(s.mood && s.now - s.mood.t < 6) ? 1 : 0; Q.on = damp(Q.on, on, on ? 12 : 16, dt); if (Q.on < .02) { Q.f[0].v = Q.f[1].v = 0; return; }
+    let mov = 0; for (const f of Q.f) if (f.v && f.t < 1) mov = 1;
+    [J.aR, J.aL].forEach((j, i) => { const f = Q.f[i], a = j * 3, lx = P[a] * S, lz = P[a + 2] * S, X = P[0] + lx * cf + lz * sf, Z = P[J.fR * 3 + 2] - lx * sf + lz * cf, alto = P[a + 1] - O.an > .07 || P[XT + 3] > .05; if (!f.v || alto || Math.hypot(X - (f.x ?? X), Z - (f.z ?? Z)) > 1.3 * S) { f.v = 1; f.t = 1; f.x = X; f.z = Z; return; }
+      const e = Math.hypot(X - f.x, Z - f.z); if (f.t >= 1 && e > (mov ? .34 : .13) * S) { f.t = 0; f.x0 = f.x; f.z0 = f.z; mov = 1; } let y = 0; if (f.t < 1) { f.t = Math.min(1, f.t + dt / (s.swing ? .13 : .19)); const k = f.t * f.t * (3 - 2 * f.t); f.x = f.x0 + (X - f.x0) * k; f.z = f.z0 + (Z - f.z0) * k; y = Math.sin(f.t * PI) * .055; }
+      const dx = (f.x - P[0]) / S, dz = (f.z - P[J.fR * 3 + 2]) / S, w = Q.on; P[a] += (dx * cf - dz * sf - P[a]) * w; P[a + 2] += (dx * sf + dz * cf - P[a + 2]) * w; P[a + 1] += y * w; });
+    piernas(P, O);
+  },
   gesto(dt, s, sp) { const P = this.P; this.manera(dt, s, sp, P); this.coreo(dt, s, sp, P); },
   /** Manera de andar y respiración */
   manera(dt, s, sp, P) {

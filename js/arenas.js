@@ -1,6 +1,6 @@
 // Arenas de fuera de las cinco naciones: fiordo helado, azotea de neón y oasis del reloj. Cada función se llama con el estadio como this.
 import * as THREE from 'three';
-import { rng, mix } from './sculpt.js';
+import { rng } from './sculpt.js';
 import { ciudad } from './ciudad.js';
 const PI = Math.PI, p = 'pelvis', two = (f) => { f(1); f(-1); };
 /** Letras de cinco filas para rótulos */

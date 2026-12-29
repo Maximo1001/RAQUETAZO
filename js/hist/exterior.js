@@ -1,9 +1,9 @@
 // Lo que se hace fuera de la muralla: tablones, setas, piedras escritas, pan, cofres, pesca, hilos y duelos con los clanes. Se añade a la historia.
 import { store } from '../store.js';
 import { playerById } from '../data/players.js';
-import { ico } from '../data/emblemas.js';
+import '../data/emblemas.js';
 import { Obra, MT } from './obra.js';
-const PI = Math.PI, $ = (s, r = document) => r.querySelector(s), cor = (n) => `<span class="moc">${ico('h_corona')}${n}</span>`, H = () => store.d.hist, li = (k) => H()[k] || (H()[k] = []);
+const PI = Math.PI, $ = (s, r = document) => r.querySelector(s), H = () => store.d.hist, li = (k) => H()[k] || (H()[k] = []);
 export const TABLON = [[-35.6, -43.0, 'El tablón del molino', 'El molinero lo usaba de mesa. Ahora come *de pie.*'], [44.8, -27.0, 'El tablón del campamento', 'Gasha partía nueces con él. Dice que ya las partirá con la *cabeza.*'], [53.4, 38.8, 'El tablón de la forja', 'Dorna lo ha medido tres veces. Es un tablón. Te lo confirma *por escrito.*']];
 export const SETAS = [[-43.0, 4.4], [-54.6, -13.0], [-29.6, -5.4], [-66.4, -13.6], [-19.8, 57.6], [15.0, 50.4]];
 export const PAN = [[-31.0, -43.6, 'Pan para el molino', 'El molinero muerde la barra y llora un poco. «Mi trigo», dice. «Mira qué *mayor*».'], [13.0, 12.6, 'Pan para el embarcadero', 'La rana del laúd te da las gracias en verso. Son *malos.* Son sinceros.'], [59.6, 42.4, 'Pan para la forja', 'Dorna lo golpea contra el yunque. Suena bien. «Este hombre sabe *templar*», dice.']];
@@ -71,4 +71,3 @@ export const exteriorUI = {
   /** Lo que pasa al volver de un partido jugado fuera de la muralla */
   hLuego(k, rival) { const h = H(); if (k.startsWith('plan:')) { this.hPaso(); return this.hPlan9(k.slice(5)); } if (k === 'ilmara') this.hEscena('ilmara2', () => { if (!h.tengo.includes('hr_rama')) h.tengo.push('hr_rama'); this.hMision('ilmara'); this.hNueva('hr_rama'); }); else if (k === 'ent') { const L = li('ent'); if (!L.includes(rival)) L.push(rival); store.save(); if (L.length >= 6 && h.sm.entreno !== 'ok') { if (!h.tengo.includes('hr_socio')) h.tengo.push('hr_socio'); this.hMision('entreno'); this.hNueva('hr_socio'); } else { this.cartel(`${Math.min(6, L.length)} de 6`, `${playerById(rival).name} pide la revancha`, '#8affd0'); this.hPaso(); } } else if (k === 'gasha') { h.f.h_gasha = 1; const n = this.game.view.pz.npc.find((q) => q.d.id === 'gasha'), ya = () => { if (['dorna', 'gasha', 'racano'].every((q) => h.f['h_' + q])) this.hMision('hilos'); else { store.save(); this.hPaso(); this.hPrepara(this.game.view.pz); } }; if (n) this.hDice(n, 'Bien ganado. Toma el hilo. La bandera seguirá siendo roja. Ahora también es un poco *tuya.*', ya, 'ofrece'); else ya(); } else { const L = li('cla'); if (!L.includes(rival)) L.push(rival); store.save(); if (L.length === 8) { if (!h.tengo.includes('ropa4')) h.tengo.push('ropa4'); this.hMision('clanes'); this.hNueva('ropa4'); } else { this.cartel(`${L.length} de 8 clanes`, `${playerById(rival).name} te saluda con la cabeza`, '#8affd0'); this.hPaso(); } } }
 };
-void cor;

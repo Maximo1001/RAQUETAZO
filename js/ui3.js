@@ -1,6 +1,6 @@
 // Pantalla de inicio, plaza caminable, menú rápido, tablón y pantallas de carga. Se añade a la clase UI.
-import { PLAYERS, ELEMENTS, SUPERS, playerById } from './data/players.js';
-import { SLAMS, SURFACES, SLAM_ORDER } from './data/venues.js';
+import { PLAYERS, playerById } from './data/players.js';
+import { SLAMS, SURFACES } from './data/venues.js';
 import { FORMATS } from './scoring.js';
 import { store } from './store.js';
 import { flag } from './flags.js';
@@ -8,10 +8,9 @@ import { vivid } from './hud.js';
 import { ico } from './data/emblemas.js';
 import { ZONES } from './hub.js';
 import { avisos } from './ui4.js';
-import { zonaDe } from './zonas.js';
-import { FRASE } from './data/frases.js';
+import './zonas.js';
 import { MODS, RETOS } from './data/modes.js';
-import { look, daily, check, ACHS } from './data/rewards.js';
+import { daily, check, ACHS } from './data/rewards.js';
 import { keyName } from './controls.js';
 import { pick } from './util.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], vz = (id) => `url(${new URL(`assets/arena_${id}.png`, document.baseURI).href})`;
@@ -87,4 +86,3 @@ export const plaza = {
     this.menuBg(); const c = store.d.career; this.paint(`<section class="scr solid"><div class="top"><h1>Tablón</h1><button class="btn" data-go="menu">Volver</button></div><div class="modes tb3">${[['settings', 'settings', 'Ajustes', 'Teclas, sonido, nitidez y ritmo de juego.', 'cosmos'], ['help', 'help', 'Cómo se juega', 'Los cinco tiros, la técnica, el súper y los aros.', 'tierra'], ['records', 'records', 'Historial', c.played ? `${c.played} partidos, ${c.won} ganados.` : 'Todavía sin partidos.', 'agua']].map(([k, i, t, s, v]) => `<button class="mode" data-go="${k}" style="background-image:${vz(v)}"><i class="em">${ico(i)}</i><b>${t}</b><span>${s}</span></button>`).join('')}</div></section>`); $('.mode').focus();
   }
 };
-void PLAYERS; void ELEMENTS; void SUPERS; void SLAM_ORDER; void look;

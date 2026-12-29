@@ -235,4 +235,3 @@ export const zonas2 = ({ banco, farol, roca, salida, anilla, volver }) => {
   };
   return [feria, marina, planeta, castillo];
 };
-void TE; void RD;

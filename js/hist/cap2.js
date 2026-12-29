@@ -1,6 +1,6 @@
 // Capítulo dos, «Los que se vacían»: jornadas 3 a 5, la arena que sube, la cena, lo que le pasa a Rumi y el minuto que faltaba.
 import { K } from '../fx.js';
-import { pol, PI, anillo, libreta, luz, geo, enMano, arenaArriba, hilo, cruce, raqueta } from './atrezo.js';
+import { pol, PI, anillo, libreta, luz, geo, enMano, arenaArriba, hilo, cruce } from './atrezo.js';
 const M = 'maximo', R = 'rumi', KA = 'kairos', VS = 'vespero', CU = 'cuervo', SA = 'samovar', B = 'baobab', W = -PI / 2, E = PI / 2;
 const pagina = async (c, ...L) => { const l = c.prop(geo(c, libreta()), enMano(c, M, 'haL', [0, .10, 0])), z = c.prop(geo(c, luz('#ffd45a', .09)), (m, dt, t) => { m.position.copy(l.m.position); m.position.y += .32 + Math.sin(t * 3) * .04; if (Math.random() < dt * 20) c.Z.F.put(K.astro, m.position.x, m.position.y, m.position.z, (Math.random() - .5) * .5, .4, (Math.random() - .5) * .5, .06, .8, [1, .85, .4], 0, 0, .5); }); c.g(M, 'lee', 30); c.plano({ cara: M, lado: 24, d: 1.8, alt: .2, sube: -.3, der: .04 }); for (const t of L) await c.cap(t); c.quita(l); c.quita(z); c.g(M, null); };
 export const CAP2 = {
@@ -100,4 +100,3 @@ export const CAP2 = {
     c.toca('vespero'); c.fuera(M, R); { const a = await c.entra(VS, 0, -29.4, 0, { raq: 1 }); a.off = 0; a.a.group.visible = true; } c.plano({ p: [4.4, 1.1, -33.0], l: [0, 1.7, -29.2], f: 38, der: .03 }); await c.negro(0, .8); await c.espera(.6); { const s = c.q(VS).s; c.q(VS).juega = 1; s.swing = { kind: 'bh', shot: 'top', anim: 'top', tc: s.now + .7, c: { x: -.8, y: .98, z: -29.8 }, h: -1 }; } await c.espera(.7); c.son((A) => A.hit('top', .8, true)); c.ono('PLOC', { x: 60, y: 34 }, '#e8f04a', { k: .8 }); await c.espera(1.4); c.q(VS).juega = 0; c.q(VS).a.racket.visible = false; c.plano({ cara: VS, lado: 10, d: 1.5, f: 25, der: .06 }); c.g(VS, 'mira_manos', 5); await c.espera(1.2); await c.di(VS, 'Dos mil cuatrocientas *doce.* Una más que tu chico, maestro. ¿Vuelves ya?', { k: 'susurro' }); await c.espera(.7); await c.titulo('Tres de siete', 'Fin del capítulo dos', 3.8); await c.negro(1, .8); c.noche(0); H.f('minuto');
   }
 };
-void raqueta;

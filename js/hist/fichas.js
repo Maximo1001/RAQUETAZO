@@ -1,6 +1,6 @@
 // Fichas de la historia: los dos que juegan (Maximo y Véspero), los demás del reparto, sus raquetas y los iconos propios.
 import { GENTE_N } from './reparto.js';
-const PI = Math.PI, P = 'pelvis', M = { k: 2 }, K = '#2a2444', W = '#fff4e0', G = '#f2bc48', GD = '#b8742c', R = '#e23b3b', V = '#8e1238', oval = (a, b) => (t, k = 1) => [Math.sin(t) * a * k, Math.cos(t) * b * k], both = (f) => { f(1); f(-1); }, F = [-PI / 2, 0, 0];
+const PI = Math.PI, P = 'pelvis', M = { k: 2 }, W = '#fff4e0', G = '#f2bc48', GD = '#b8742c', R = '#e23b3b', V = '#8e1238', oval = (a, b) => (t, k = 1) => [Math.sin(t) * a * k, Math.cos(t) * b * k], both = (f) => { f(1); f(-1); }, F = [-PI / 2, 0, 0];
 export const FICHAS_H = [
   ['tierra', 'maximo', 'Maximo', 'veloz', 'R', 2, 182, 'El de Andaluna', 'Aprendió contra una pared que devolvía todas. Viene de un pueblo que anda, con una raqueta remendada y tres deseos pendientes.', ['meteoro', 'Pico Más Alto'], 'apunta', ['#e23b3b', '#fff4e0', '#1f5f6e'], 6, { spd: 1 }],
   ['cosmos', 'vespero', 'Véspero', 'tecnico', 'R', 1, 200, 'Señor de Altacorona', 'Organiza el mejor torneo de la galaxia y el peor desayuno. Nunca ha pedido perdón: se lo mandan ya redactado.', ['clones', 'Reverencia Final'], 'arco', ['#201a38', '#f4c04c', '#8e1238'], 2, { srv: 3, ctl: 3 }]
@@ -47,4 +47,3 @@ export const EMB_H = {
   h_sello: (q) => { for (let i = 0; i < 12; i++) { const a = i / 12 * 2 * PI; q.e([Math.sin(a) * .28, Math.cos(a) * .28, 0], [.12, .12, .07], V); } q.e([0, 0, 0], [.31, .31, .09], V); q.l([0, 0, -.08], [[0, .24], [.02, .22]], '#b8284e', { r: F, sides: 22 }); q.p([[-.12, -.10], [-.16, .08], [-.06, .01], [0, .14], [.06, .01], [.16, .08], [.12, -.10]], .04, '#ffb0b8', { at: [0, 0, -.11] }); },
   h_pista: (q) => { aro(q, .22, .045, GD); q.e([0, 0, .01], [.20, .20, .03], '#c8ecf8', { k: 4 }); q.t([[.15, -.16, 0], [.36, -.40, 0]], [.05, .06], '#8a5230'); q.t([[-.10, .06, -.05], [-.02, .13, -.05]], .02, W, { k: 4 }); }
 };
-void K;

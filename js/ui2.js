@@ -1,5 +1,5 @@
 // Portada, copas, arcade y colección. Se añade a la clase UI.
-import { PLAYERS, ELEMENTS, SUPERS, playerById } from './data/players.js';
+import { PLAYERS, ELEMENTS, playerById } from './data/players.js';
 import { SURFACES, SLAMS, SLAM_ORDER, ARENAS, SITE } from './data/venues.js';
 import { FORMATS } from './scoring.js';
 import { LEVELS } from './ai.js';
@@ -14,19 +14,15 @@ import { racketName } from './racket.js';
 import { ico } from './data/emblemas.js';
 import { PERKS, perkIcon, icon, offer } from './data/perks.js';
 import { CUPS, LEN, newCup, nextMatch, playCup, mate } from './cups.js';
-import { comoSkin, compraSkin, SHOP, owned, buy, ACHS, METAL, check, pay, daily, dayDone, look, level, levelPct, MAST, MAST_TXT, SUITS, suitOk, BALLS } from './data/rewards.js';
+import { comoSkin, SHOP, owned, buy, ACHS, METAL, check, pay, daily, dayDone, look, level, levelPct, MAST, MAST_TXT, SUITS, suitOk, BALLS } from './data/rewards.js';
 import { SKINS, RAMPA, PRECIO_SKIN } from './data/skins.js';
 const $ = (s, r = document) => r.querySelector(s), $$ = (s, r = document) => [...r.querySelectorAll(s)], vz = (id) => `url(${new URL(`assets/arena_${id}.png`, document.baseURI).href})`, RID = Object.keys(RACKETS), atlas = () => new URL('assets/raq.png', document.baseURI).href;
 /** Miniatura de raqueta sacada de la hoja */
 export const rq = (id, k = 1) => { const i = Math.max(0, RID.indexOf(id)); return `<i class="rk" style="--n:${Math.ceil(RID.length / 10)};--x:${i % 10};--y:${Math.floor(i / 10)};--k:${k};background-image:url(${atlas()})"></i>`; };
-const ART = {
-  barca: '............|.....a......|.....aa.....|.....aaa....|.....aaaa...|.....aaaaa..|.....k......|wwwwwwwwwwww|.kkkkkkkkkk.|..kkkkkkkk..|............|............', ascua: '............|.....a......|.....aa.....|..a..aaa....|..aa.aaaa...|..aaaawaaa..|.aaaawwaaa..|.aaawwwwaaa.|.aaawwwwaaa.|..aaawwaaa..|...aaaaaa...|............', sol: '.....ww.....|..w..ww..w..|...aaaaaa...|..aawwwaaa..|.waawaaaaaw.|wwaaaaaaaaww|wwaaaaaaakww|.waaaaaaakw.|..aaaaakka..|...aaaaaa...|..w..ww..w..|.....ww.....',
-  luna: '............|....aaaa....|..aaaa......|..aaa.......|.aaa........|.aaa........|.aaa........|.aaaa.......|..aaaa....a.|..aaaaaaaaa.|....aaaaa...|............', llena: '............|....aaaa....|..aaaawaaa..|..aawaaaaa..|.aaaaaaaaaa.|.aaaaaakaaa.|.akaaaaaaaa.|.aaaaaaaaaa.|..aaaakaaa..|..aaaaaaaa..|....aaaa....|............', muro: '............|aaaa.aaaa.aa|aaaa.aaaa.aa|............|a.wwww.aaaa.|a.wwww.aaaa.|............|aaaa.aa.kkkk|aaaa.aa.kkkk|............|a.aaaa.aaaa.|a.aaaa.aaaa.', diana: '....aaaa....|..aawwwwaa..|.aww....wwa.|.aw.aaaa.wa.|aw.aawwaa.wa|aw.awaawa.wa|aw.awaawa.wa|aw.aawwaa.wa|.aw.aaaa.wa.|.aww....wwa.|..aawwwwaa..|....aaaa....', corazon: '............|.aaa....aaa.|aawaa..aaaaa|awaaaaaaaaaa|awaaaaaaaaaa|aaaaaaaaaaaa|.aaaaaaaaaa.|..aaaaaaaa..|...aaaaaa...|....aaaa....|.....aa.....|............', reto: '............|..aaaaaaaa..|..awwwwwwa..|..a.aaaa.a..|...a....a...|....a..a....|.....aa.....|....a.wa....|...a.ww.a...|..a.wwww.a..|..aaaaaaaa..|............', cal: '............|..kk....kk..|.aaaaaaaaaa.|.aaaaaaaaaa.|.wwwwwwwwww.|.wkwkwkwkww.|.wwwwwwwwww.|.wkwkwaawww.|.wwwwwaawww.|.wkwkwwwwww.|.wwwwwwwwww.|............',
-};
-const ic = (k, c) => icon(k, c, ART), SOL = ic('sol', '#dcf72e'), sol = (n) => `<span class="sol">${ico('sol')}${n}</span>`, copa = (id, t = 'hard') => `<i class="copa" aria-hidden="true" style="background-position:${SLAM_X.indexOf(id) * 100 / 6}% ${TIER_ORDER.indexOf(t) * 100 / 3}%"></i>`, SLAM_X = ['agua', 'aire', 'fuego', 'tierra', 'cosmos', 'hielo', 'desierto'], pips = (n, m, c = '#8ae0ff') => `<span class="pip" title="Aliento">${Array.from({ length: m }, (_, i) => `<i style="--c:${i < n ? c : '#3d74ea'}"></i>`).join('')}</span>`, hearts = (n, m) => `<span class="hts">${Array.from({ length: m }, (_, i) => ic('corazon', i < n ? '#e8504a' : '#3d74ea')).join('')}</span>`;
+const sol = (n) => `<span class="sol">${ico('sol')}${n}</span>`, copa = (id, t = 'hard') => `<i class="copa" aria-hidden="true" style="background-position:${SLAM_X.indexOf(id) * 100 / 6}% ${TIER_ORDER.indexOf(t) * 100 / 3}%"></i>`, SLAM_X = ['agua', 'aire', 'fuego', 'tierra', 'cosmos', 'hielo', 'desierto'];
 const medal = (a, on) => `<i class="md ${on ? '' : 'no'}" style="--m:${METAL[a.m][1]}">${icon(a.i, on ? a.c : '#6a5a86')}</i>`;
 const conf = (c) => Array.from({ length: 70 }, (_, i) => `<i class="conf" style="left:${Math.random() * 100}%;background:${c[i % c.length]};--d:${3 + Math.random() * 4}s;--l:${-Math.random() * 6}s;--x:${(Math.random() - .5) * 200}px"></i>`).join('');
-const bestTier = (id) => TIER_ORDER.filter((k) => store.d.titles.some((t) => t.slam === id && t.level === k)).pop() || null, stars = () => Object.values(store.d.viaje.s).reduce((a, b) => a + (b & 1) + (b >> 1 & 1) + (b >> 2 & 1), 0);
+const bestTier = (id) => TIER_ORDER.filter((k) => store.d.titles.some((t) => t.slam === id && t.level === k)).pop() || null;
 const chips = (L, t = '') => (L && L.length ? `<div class="pks">${t ? `<b>${t}</b>` : ''}${L.map((k) => `<span title="${PERKS[k].d}">${perkIcon(k)}${PERKS[k].n}</span>`).join('')}</div>` : '');
 const seg = (key, list, val) => `<div class="seg" data-k="${key}">${list.map(([v, n]) => `<button data-v="${v}" aria-pressed="${String(val) === String(v)}">${n}</button>`).join('')}</div>`;
 const nowL = (n) => { const e = document.querySelector('.scr'); if (e && n) e.style.animation = 'none'; };
@@ -164,7 +160,6 @@ export const extra = {
     return `<div class="skn">${[4, 5].map((n) => { const k = K[n - 4], ok = suitOk(id, n); return `<div class="sk ${ok ? '' : 'lk'}" aria-current="${v === n}">${gota(k)}<div><b>${k.n}</b><span>${k.d}</span>${raqSkin(id, n) ? `<span class="rqn">Con raqueta propia: ${racketName(raqSkin(id, n))}</span>` : ""}${ok || n === 4 ? '' : `<em>${t} ${playerById(id).short}${g > 1 ? ` · ${a} de ${g}` : ''}</em>`}</div>${ok ? `<button class="btn" data-su="${n}" ${cur === n ? 'disabled' : ''}>${cur === n ? 'Puesta' : 'Ponérsela'}</button>` : `<button class="btn" data-pr="${n}">Ver</button>${n === 4 ? `<button class="btn main" data-cs ${store.d.soles < PRECIO_SKIN ? 'disabled' : ''}>${sol(PRECIO_SKIN)}</button>` : ''}`}</div>`; }).join('')}</div>`;
   },
 };
-void SUPERS;
 /** Pinta una bola de píxel con su dibujo */
 function ballPx(c, f) {
   const x = c.getContext('2d'), F = f || ((a, t) => (Math.abs(t - .5 - Math.sin(a * 2) * .22) < .07 ? '#ffffff' : '#dcf72e')), n = 11, m = x.createImageData(22, 22), h = (s) => [1, 3, 5].map((i) => parseInt(s.slice(i, i + 2), 16)); for (let j = 0; j < 22; j++) for (let i = 0; i < 22; i++) { const u = (i + .5 - n) / 9.6, v = (n - j - .5) / 9.6, r = u * u + v * v, o = (j * 22 + i) * 4; if (r > 1.24) continue; if (r > 1) { m.data.set([20, 18, 42, 255], o); continue; } const z = Math.sqrt(1 - r), y2 = v * .92 + z * .38, z2 = z * .92 - v * .38, q = h(F(Math.atan2(z2, u) + Math.PI, Math.acos(Math.max(-1, Math.min(1, -y2))) / Math.PI)), l = -u * .5 + v * .7 + z * .5, k = l > .82 ? 1.18 : l > .1 ? 1 : .68; m.data.set([Math.min(255, q[0] * k), Math.min(255, q[1] * k), Math.min(255, q[2] * k), 255], o); } x.putImageData(m, 0, 0);

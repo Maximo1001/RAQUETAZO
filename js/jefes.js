@@ -1,7 +1,6 @@
 // Jefes: duelo por vida en tres fases, cada una con su propia regla sobre la pista. Solo lógica; el dibujo está en jefesv.js.
 import { AIRE, predict, setGravity } from './physics.js';
 import { clamp, rnd } from './util.js';
-const pick = (a) => a[Math.floor(Math.random() * a.length)];
 /** id de personaje → arena, título, vida y fases. m: mecánicas activas y su fuerza */
 export const JEFES = {
   leviatan: { v: 'agua', f: [
@@ -114,4 +113,3 @@ export class Jefe {
     return false;
   }
 }
-void pick;

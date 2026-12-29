@@ -7,4 +7,3 @@ export const pick = (a) => a[Math.floor(Math.random() * a.length)];
 export function gauss() { let u = 0; while (!u) u = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(6.28318 * Math.random()); }
 /** Normal truncada: evita errores absurdos */
 export const gaussT = (m = 2.4) => clamp(gauss(), -m, m);
-export const angDiff = (a, b) => { let d = (b - a) % 6.28318; if (d > 3.14159) d -= 6.28318; if (d < -3.14159) d += 6.28318; return d; };

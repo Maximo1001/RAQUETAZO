@@ -1,5 +1,5 @@
 // Juegos de precisión sobre la misma física: Rompebloques y Dianas. Al otro lado no hay rival: la pared devuelve la bola.
-import { Match, DT } from './match.js';
+import { Match } from './match.js';
 import { step, predict, SUB, speedOf } from './physics.js';
 import { strike } from './shots.js';
 import { clamp, rnd } from './util.js';
@@ -69,4 +69,3 @@ export class Arcade extends Match {
   }
   applySides() { this.P[0].side = 1; this.P[1].side = -1; }
 }
-void DT;

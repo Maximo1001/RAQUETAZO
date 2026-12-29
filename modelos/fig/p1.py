@@ -1,0 +1,10 @@
+import sys;sys.path.insert(0,'/home/claude/fig')
+from cuerpo import *;from ver import *
+V,F=base()
+for n,k in [('macrodetails/caucasian-female-young',1),('macrodetails/universal-female-young-averagemuscle-averageweight',1),('macrodetails/proportions/female-young-averagemuscle-averageweight-idealproportions',1)]: target(V,n,k)
+P=conv(V);print(P[:13380].min(0),P[:13380].max(0))
+limpia();o=malla('b',P,[f for g,f in F if g=='body' or 'eye' in g and 'joint' not in g])
+w=bpy.data.worlds.new('w');bpy.context.scene.world=w;w.use_nodes=True;w.node_tree.nodes['Background'].inputs[0].default_value=(.5,.5,.55,1)
+l=bpy.data.objects.new('L',bpy.data.lights.new('L','SUN'));l.data.energy=3;l.rotation_euler=(.9,.2,-.6);bpy.context.scene.collection.objects.link(l)
+z=P[:,2].min();print(z)
+render('/tmp/b1.png',(0,-5,0),(0,0,0),70);render('/tmp/b2.png',(1.2,-1.2,.75),(0,0,.72),70,500,500)

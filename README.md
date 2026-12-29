@@ -39,10 +39,12 @@ En móvil se juega tocando la pantalla.
 - `js/mundo.js`, `js/zonas.js`, `js/zonas2.js`, `js/desierto.js`: el mundo, sus minijuegos y sus zonas
 - `js/ui*.js`, `css/style.css`: menús y marcador
 - `js/data/`: personajes, diálogos, encargos, raquetas, premios
+- `js/nuevos.js`, `assets/m/`: modelos de los personajes y jefes, con versión ligera para cuando están lejos
 - `assets/`: retratos, fondos, sonidos y animaciones
+- `modelos/`: recetas y herramientas con las que se hacen los modelos. Los archivos de Blender están en la rama `modelos`
 
 La partida se guarda en el navegador (`localStorage`), así que es distinta en cada dispositivo y en cada dirección web.
 
 ## Créditos
 
-Animaciones base: Mesh2Motion (CC0). Sonidos: SFX Kit by Wyzowl (CC0). Motor: three.js (MIT).
+Animaciones base: Mesh2Motion (CC0). Cuerpo base de los personajes: MakeHuman (CC0). Sonidos: SFX Kit by Wyzowl (CC0). Motor: three.js (MIT).

@@ -40,7 +40,7 @@ const TIPO = new Map();
 const tipo = (i) => { let q = TIPO.get(i); if (!q) { const k = 'a' + i, L = ALDEA[k], n = malla(k, .60), f = malla(k, .24), B = hornea(k), R = ROSTRO[k]; q = { n: ligera(n.g, .010), f: ligera(f.g, .028), B, cara: R ? paintFace({ iris: L.face.iris, skin: '#c89070', ...R.f }) : drawFace(L.face), pelo: L.pelaje, palo: L.palo }; TIPO.set(i, q); } return q; };
 /** Deja listos los tipos que hagan falta, cediendo el paso entre uno y otro para no congelar la pantalla de carga */
 export async function preparaGente(L) { await loadMoves(); for (const i of new Set(L)) if (!TIPO.has(i)) { tipo(i); await new Promise((r) => setTimeout(r)); } }
-export const TODOS = Array.from({ length: NT }, (_, i) => i), PUEBLO = TODOS.slice(0, 16), CIUDAD = TODOS.slice(16, 25), UMBRIOS = TODOS.slice(25);
+export const TODOS = Array.from({ length: NT }, (_, i) => i), PUEBLO = TODOS.slice(0, 16), UMBRIOS = TODOS.slice(25);
 /** Quién pasea por cada zona del mundo */
 const VEC_Z = { '': [16, 17, 19, 20, 21, 22, 6, 15, 10], playa: [18, 18, 17, 24, 7, 10], ciudad: [16, 19, 20, 23, 24, 14, 21], volcan: [12, 1, 15, 16, 22, 8], bosque: [15, 14, 8, 7, 0, 11], feria: [7, 24, 10, 13, 22, 6, 14], marina: [7, 6, 18, 21, 9], planeta: [], castillo: [4, 5, 3, 11, 14, 13], tenis: [16, 17, 21] };
 export const gentesZona = (id) => VEC_Z[id] || VEC_Z[''];

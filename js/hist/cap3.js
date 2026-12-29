@@ -2,7 +2,7 @@
 import { K } from '../fx.js';
 import { Build } from '../court.js';
 import { PI, libreta, luz, geo, enMano } from './atrezo.js';
-const M = 'maximo', R = 'rumi', VS = 'vespero', SA = 'samovar', BO = 'bombarda', MO = 'morrok', GA = 'gasha', IL = 'ilmara', SY = 'syrra', RA = 'racano', DO = 'dorna', PE = 'peaje', W = -PI / 2, E = PI / 2;
+const M = 'maximo', R = 'rumi', VS = 'vespero', SA = 'samovar', BO = 'bombarda', MO = 'morrok', GA = 'gasha', IL = 'ilmara', SY = 'syrra', RA = 'racano', DO = 'dorna', PE = 'peaje', E = PI / 2;
 const pagina = async (c, ...L) => { const l = c.prop(geo(c, libreta()), enMano(c, M, 'haL', [0, .10, 0])), z = c.prop(geo(c, luz('#ffd45a', .09)), (m, dt, t) => { m.position.copy(l.m.position); m.position.y += .32 + Math.sin(t * 3) * .04; if (Math.random() < dt * 20) c.Z.F.put(K.astro, m.position.x, m.position.y, m.position.z, (Math.random() - .5) * .5, .4, (Math.random() - .5) * .5, .06, .8, [1, .85, .4], 0, 0, .5); }); c.g(M, 'lee', 30); c.plano({ cara: M, lado: 24, d: 1.8, alt: .2, sube: -.3, der: .04 }); for (const t of L) await c.cap(t); c.quita(l); c.quita(z); c.g(M, null); };
 /** Hebra fina de luz entre dos manos */
 const hebra = (c, a, b, col, f) => c.prop(new Build().geometry(), (m, dt, t) => { const A = a(), B = b(); for (let i = 0; i < 6; i++) if (Math.random() < dt * 60) { const j = Math.random(), y = Math.sin(j * PI) * .30 * Math.sin(t * 1.4 + f) ; c.Z.F.put(K.cuadro, A.x + (B.x - A.x) * j, A.y + (B.y - A.y) * j + y, A.z + (B.z - A.z) * j + Math.cos(j * 9 + t * 2 + f) * .05, 0, .02, 0, .016, .5, col, 0, 0, .3); } });
@@ -107,4 +107,3 @@ export const CAP3 = {
     c.plano({ p: [-3.4, 1.3, 46.6], l: [F[0], 3.0, F[1]], f: 38, der: .05 }); await c.espera(1.4); await c.cap('Aquella noche, por primera vez en diez años, el rey durmió con la luz *apagada.*', { k: 'alta' }); await c.titulo('Cinco de siete', 'Fin del capítulo tres', 3.8); await c.negro(1, .9); c.noche(0); H.f('verde');
   }
 };
-void W;

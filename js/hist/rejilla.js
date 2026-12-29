@@ -1,5 +1,5 @@
 // Rejilla de choque sacada de las propias paredes: se pisa todo lo que se ve libre y no se atraviesa nada. Sin muros invisibles ni bolsas donde quedarse encerrado.
-const Q = .25, BAJO = .46, ALTO = 1.5, INF = 1e6, RAD = .36;
+const Q = .25, BAJO = .46, ALTO = 1.5, RAD = .36;
 export class Rejilla {
   /** d: datos de la obra ({p, i}); L: medio lado; ini: puntos desde los que se tiene que poder andar; radio: borde del mundo */
   constructor(d, L, ini, radio, agua, cajas = []) {

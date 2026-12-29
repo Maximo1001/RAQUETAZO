@@ -150,4 +150,3 @@ export const CAP1 = {
     await c.cap('«Uno. El anillo tiene siete cerrojos y siete bestias que los guardan. *Peñón* era la primera.»'); await c.cap('«Con los siete sellos, el anillo se abre *sin que nadie gane.* Y saldrá todo lo que se ha tragado.»'); c.quita(l); c.quita(lz); c.toca('epica'); c.plano({ cara: M, lado: 4, d: 1.5, f: 25, der: .05 }); await c.di(M, 'El agua, los campeones… y *él.* De día jugamos. De noche buscamos los sellos.', { g: 'decide' }); { const [px, pz] = at(150, 40); c.plano({ p: [px, 9, pz], l: [0, 20, 0], f: 56, t: 5, libre: 1 }); } await c.espera(1.4); await c.titulo('Uno de siete', 'Fin del capítulo uno', 3.6); await c.negro(1, .8);
   }
 };
-void bola;

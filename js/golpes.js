@@ -81,7 +81,14 @@ const elige = (T, L, M, k) => { const ls = L.filter((n) => T[n]), u = M[k]; let 
 const BJ = .40;
 const sitio = (T, x, M, k) => { let n = null; const r = Math.random(); if (x.y < BJ && T.baja) n = 'baja'; else if (x.back > 2.1 && T.atras) n = 'atras'; else if (x.side > 3.4 && T.corre) n = 'corre'; else if (x.y > 1.42 && T.alta) n = 'alta'; else if (x.y < BJ + .18 && T.baja && r < .3) n = 'baja'; else if (x.y > 1.28 && T.alta && r < .4) n = 'alta'; if (n === 'baja') { const v = ['baja', 'agachado', 'raso'].filter((q) => T[q] && q !== M.bj); n = M.bj = v[Math.floor(Math.random() * v.length)] || 'baja'; } if (n) { M[k] = n; M.ult = k + ':' + n; return T[n]; } return null; };
 const X0 = { y: 1, side: 0, back: 0, x: .8 };
-export function clipFor(sw, d, chg, x = X0, M = {}) { const K = elegir(sw, d, chg, x, M); return firma(K, d, sw.kind === 'fh', M.ult || '', chg); }
+export function clipFor(sw, d, chg, x = X0, M = {}) { const K = elegir(sw, d, chg, x, M); return natural(firma(K, d, sw.kind === 'fh', M.ult || '', chg), M.ult || '', chg); }
+/** Quita teatro: en los golpes normales los pies apenas se despegan, el final no se congela y la vuelta a la guardia pasa por delante del cuerpo */
+const NAT = new Map(), GRANDE = /super|saque|remate|vuelo|giro/;
+function natural(K, tipo, chg) {
+  const g = GRANDE.test(tipo) || chg ? 1 : 0, k = g + (/alta|tijera|atras/.test(tipo) ? 2 : 0) + (/saque|remate/.test(tipo) ? 4 : 0); let m = NAT.get(K); if (!m) NAT.set(K, m = {}); if (m[k]) return m[k];
+  const kl = g ? .85 : k & 2 ? .6 : .25, ka = g ? .85 : k & 2 ? .7 : .42, pie = (p) => [Math.sign(p[0]) * (Math.abs(p[0]) > .24 ? .24 + (Math.abs(p[0]) - .24) * .6 : Math.abs(p[0])), p[1] * .92, (p[2] || 0) * ka, (p[3] || 0) * (.35 + .65 * ka)], R = [];
+  K.forEach((q, i) => { const o = { ...q, l: q.l * kl, L: pie(q.L), R: pie(q.R), t: q.t > .13 ? .13 + (q.t - .13) * .84 : q.t }; const N = K[i + 1]; R.push(o); if (N && i === K.length - 2 && q.h !== C && !(k & 4)) { const t = o.t + (.13 + (N.t - .13) * .84 - o.t) * .5; R.push({ ...N, t, h: [q.h[0] * .35 + N.h[0] * .5, (q.h[1] + N.h[1]) * .5 - .06, -.44], rd: [q.rd[0] * .4, .72, -.42], y: q.y * .38, p: q.p * .38, c: N.c + .05, o: N.o === 2 ? [q.o === 2 ? -.12 : q.o[0] * .5, 1.14, -.34] : N.o, s: q.s === 0 ? 0 : N.s, L: pie([(q.L[0] + N.L[0]) / 2, (q.L[1] + N.L[1]) / 2]), R: pie([(q.R[0] + N.R[0]) / 2, (q.R[1] + N.R[1]) / 2]) }); } }); return m[k] = R;
+}
 function elegir(sw, d, chg, x, M) {
   const a = sw.anim || sw.shot, f = sw.kind === 'fh', i = f ? 0 : 1, R = REP[d.type] || REP.tecnico; if (sw.kind === 'serve') return elige(SRS, R.srv, M, 'saque'); if (sw.sup && a !== 'smash') { M.ult = 'super'; return SUP[sw.sup][i]; }
   if (a === 'smash') { if (sw.big) { M.ult = 'remate:grande'; return SMV.grande; } if (x.back > 1.6) { M.ult = 'remate:atras'; return SMV.atras; } return elige(SMV, ['base', 'tijera', 'gancho'], M, 'remate'); }
@@ -92,9 +99,7 @@ function elegir(sw, d, chg, x, M) {
   const T = REV[d.bh === 1 ? 1 : 2]; return sitio(T, x, M, 'reves') || (chg ? elige(T, ['tijera', 'paso', 'base'], M, 'revesC') : elige(T, a === 'flat' ? ['seco', 'paso', 'base'] : R.rev, M, 'reves' + a));
 }
 for (const [T, K, f] of [[DRV.top, FH.lazo, 1], [DRV.flat, DRV.flat.limpia, 1], [REV[2], BH2, 0], [REV[1], BH1, 0], [COR[1], FC, 1], [COR[0], BC, 0], [VOL[0], FV, 1], [VOL[1], BV, 0]]) { T.agachado = agachado(K, f); T.raso = raso(K, f); }
-export const VARIAS = { derecha: DRV, reves: REV, cortado: COR, volea: VOL, remate: SMV, saque: SRS, dejada: DEJ, globo: GLO };
 export const PREP = (side, d) => prepara(side > 0 ? FP : BP, d, side > 0);
-export const LAND = [FA, FB, BA, BB];
 const lp = (a, b, f) => a + (b - a) * f;
 /** Curva suave entre poses, sin pasarse de las vecinas */
 const cur = (p0, p1, p2, p3, t0, t1, t2, t3, f) => { const h = t2 - t1, s = (p2 - p1) / h, a = t1 > t0 ? (p1 - p0) / (t1 - t0) : s, b = t3 > t2 ? (p3 - p2) / (t3 - t2) : s, m1 = a * s <= 0 ? 0 : Math.sign(s) * Math.min(Math.abs(a + s) / 2, 3 * Math.min(Math.abs(a), Math.abs(s))), m2 = b * s <= 0 ? 0 : Math.sign(s) * Math.min(Math.abs(b + s) / 2, 3 * Math.min(Math.abs(b), Math.abs(s))), f2 = f * f, f3 = f2 * f; return (2 * f3 - 3 * f2 + 1) * p1 + (f3 - 2 * f2 + f) * h * m1 + (3 * f2 - 2 * f3) * p2 + (f3 - f2) * h * m2; };

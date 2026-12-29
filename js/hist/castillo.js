@@ -1,9 +1,7 @@
 // El castillo por dentro: se ve desde arriba, como la casa de Rumi. Vestíbulo, salón con mesa para dos, armario de raquetas, galería y el cuarto donde el rey no apaga la luz.
 import { MT } from './obra.js';
-import { azar, aire, farol, antorcha, pendon, W, G, K, MA, MA2, LU, PI1, PI2, PI3, VI } from './piezas.js';
-const PI = Math.PI, dos = (f) => { f(1); f(-1); }, S1 = Math.sin, C1 = Math.cos, P1 = '#8a7ab0', P2 = '#5a4a82', NE = '#2c2448';
-/** Sitios que se registran de noche */
-export const RINCON = { mesa: [2.6, -1.6], armario: [-10, -1.4], reloj: [10, -2.0], cama: [-2.6, -14.6] };
+import { azar, aire, farol, antorcha, pendon, W, G, K, MA, MA2, LU, PI1, PI2, VI } from './piezas.js';
+const PI = Math.PI, dos = (f) => { f(1); f(-1); }, S1 = Math.sin, C1 = Math.cos, P1 = '#8a7ab0', P2 = '#5a4a82';
 const muro = (S, b, x0, z0, x1, z1, h, c, o = {}) => { const L = Math.hypot(x1 - x0, z1 - z0), ry = Math.atan2(-(z1 - z0), x1 - x0); b.en((x0 + x1) / 2, 0, (z0 + z1) / 2, ry, () => { b.c(0, 0, 0, L, h, .44, c, MT.sillar); b.c(0, 0, 0, L + .02, .40, .54, P2, MT.sillar); b.c(0, h, 0, L + .06, .14, .56, o.t || '#a87a3c', MT.marmol); if (h > 2) { b.c(0, 1.2, .24, L, .10, .05, G, MT.oro); for (let x = -L / 2 + 1; x < L / 2 - .5; x += 2.2) b.c(x, .5, .24, 1.5, .60, .04, P2, MT.tapiz); } }); S.mur((x0 + x1) / 2, (z0 + z1) / 2, L, .5, .8, ry); };
 const armadura = (S, b, x, z, ry, c = '#a8a4c0') => { b.en(x, 0, z, ry, () => { b.c(0, 0, 0, .9, .3, .9, P2, MT.marmol); dos((s) => { b.rev(s * .16, .3, 0, [[0, .13], [.1, .10], [.5, .09], [.56, .13], [.95, .15]], c, MT.metal, { n: 8 }); b.palo([s * .30, 1.72, 0], [s * .36, 1.0, .16], [.10, .08], c, MT.metal, 7); b.ell('pelvis', [s * .30, 1.76, 0], [.16, .13, .16], c, { sides: 8, n: 6 }); }); b.rev(0, 1.16, 0, [[0, .22], [.2, .20], [.5, .30], [.66, .16]], c, MT.metal, { n: 10 }); b.rev(0, 1.84, 0, [[0, .10], [.08, .17], [.26, .18], [.38, .06]], c, MT.metal, { n: 9 }); b.c(0, 1.98, .16, .24, .05, .06, K); b.rev(0, 2.20, -.04, [[0, .03], [.14, .09], [.32, .02]], VI, MT.tela, { n: 6 }); b.palo([.44, .3, .24], [.44, 2.5, .24], .03, MA2, MT.viga, 5); b.rev(.44, 2.5, .24, [[0, .07], [.10, .07], [.36, .005]], G, MT.oro, { n: 5 }); }); S.pil(x, z, .5, 1); };
 const raqueta = (b, x, y, z, c, s = 1) => { let p = null; for (let i = 0; i <= 10; i++) { const a = i / 10 * 2 * PI, q = [x + S1(a) * .17 * s, y + C1(a) * .22 * s, z]; if (p) b.palo(p, q, .026 * s, c, 0, 4); p = q; } b.pl(x, y, z - .005, Array.from({ length: 8 }, (_, i) => { const a = i / 8 * 2 * PI; return [S1(a) * .15 * s, C1(a) * .20 * s]; }), .012, '#d8d0f0', 0, { k: 2 }); b.palo([x, y - .22 * s, z], [x, y - .56 * s, z], .026 * s, MA2, 0, 4); };
@@ -48,4 +46,3 @@ export const castillo = {
   },
   zones: [], sits: [], secretos: [], tesoros: [], npcs: [], murm: ['…'], tick(S, dt) { aire(S, dt, { hc: [.8, .76, 1] }); if (Math.random() < dt * 7) S.F.put(22, (Math.random() - .5) * 12, 1 + Math.random() * 2, -8 - Math.random() * 10, 0, .1, 0, .02, 3, [1, .86, .5], 0, 0, 0); }
 };
-void PI3; void NE; void MA;

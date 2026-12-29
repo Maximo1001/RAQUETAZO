@@ -1,7 +1,7 @@
 // Cerebros: utilidades de intercepción, IA rival y control humano. Ambos usan exactamente el mismo motor de golpes.
 import { COURT, TRAJ_DT } from './physics.js';
 import { clamp, gauss, gaussT, rnd, lerp } from './util.js';
-import { LEAD, windows, COUNTER } from './shots.js';
+import { LEAD, COUNTER } from './shots.js';
 import { caracter, costumbre, AJUSTE } from './data/caracter.js';
 
 export const LEVELS = {

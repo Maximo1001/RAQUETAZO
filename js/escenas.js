@@ -6,7 +6,7 @@ import { NOISE, BAY, LIT, palette, worldMat } from './px.js';
 import { K as KF } from './fx.js';
 import { rng } from './sculpt.js';
 import { clamp, damp, smooth } from './util.js';
-const P = 'pelvis', PI = Math.PI, C = (c) => new THREE.Color(c), R = Math.random, two = (f) => { f(1); f(-1); };
+const P = 'pelvis', C = (c) => new THREE.Color(c), R = Math.random, two = (f) => { f(1); f(-1); };
 /** Luz por fase, paleta propia y tinte del paisaje */
 export const ESC = {
   dragon: { pal: [['#12060f', '#260c1a', '#451222', '#6e1a26', '#a02a28', '#d0482a'], ['#ff6a22', '#ff9a30', '#ffc848', '#ffee9c', '#fffbe0'], ['#1c1420', '#32222e', '#50343c', '#785048', '#a87858'], ['#5a0c1c', '#8c1424', '#c02430', '#e85038', '#ff8a5a'], ['#2a1a38', '#4a2a50', '#7a4468', '#b06c7c', '#e0a898'], ['#e8d8c0', '#fff4dc']], luz: [['#3a1030', '#ffb060', '#6a1c24'], ['#4a0c24', '#ff9048', '#8c2020'], ['#5a0818', '#ff7030', '#b02c1c']], sun: [.15, .35, -.92] },
