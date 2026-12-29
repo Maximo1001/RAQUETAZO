@@ -134,7 +134,7 @@ for n,ob in SAL:
     me.color_attributes.active_color=me.color_attributes.new('AO','FLOAT_COLOR','POINT')
 S_.render.engine='CYCLES';S_.cycles.samples=48;S_.render.bake.target='VERTEX_COLORS';S_.world.light_settings.distance=.16
 for n,ob in SAL: bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.bake(type='AO')
-Ps,Ns,Cs,Ks,Fs,SI,SW,IX=[[] for _ in range(8)];b=0;pid=20;PID_=[];INFO_={o['n']:o for o in OB}
+Ps,Ns,Cs,Ks,Fs,SI,SW,IX=[[] for _ in range(8)];b=0;pid=20;PID_=[];GRP_={};PB_=21;INFO_={o['n']:o for o in OB}
 for n,ob in SAL:
     me=ob.data;me.calc_loop_triangles();nv=len(me.vertices);nl=len(me.loops);g=lambda a,k,m:(lambda x:(a.foreach_get(k,x),x.reshape(-1,m))[1])(np.empty(len(a)*m));v=g(me.vertices,'co',3);nn=g(me.vertex_normals,'vector',3);vi=g(me.loops,'vertex_index',1).astype(int).ravel()
     c=g(me.color_attributes['Col'].data,'color',4)[:,:3];c=np.where(c<=.0031308,c*12.92,1.055*np.clip(c,0,None)**(1/2.4)-.055);ao=g(me.color_attributes['AO'].data,'color',4)[:,:3].mean(1);ao=np.clip(ao/max(np.percentile(ao,80),.15),0,1)**.6
@@ -152,7 +152,7 @@ for n,ob in SAL:
     for q in me.vertices:
         for z in q.groups: W_[q.index,nm[z.group]]=z.weight
     o2=np.argsort(-W_,1)[:,:2];w2=np.take_along_axis(W_,o2,1);w2/=np.maximum(w2.sum(1,keepdims=True),1e-6)
-    kl=KL.get(n,0);gl=INFO[n]['gl'] if INFO[n]['gl'] is not None else .5 if INFO[n]['m'] in('plas','brillo') else 0 if kl else .0515;pid+=1;PID_.append(bool(INFO_.get(n,{}).get('fj',INFO_.get(n,{}).get('m','tela') in('piel','cara','pelo','luz') or n.startswith(('globo','brillo','ceja','parpado')))));print(n,len(T),end=' ')
+    kl=KL.get(n,0);gl=INFO[n]['gl'] if INFO[n]['gl'] is not None else .5 if INFO[n]['m'] in('plas','brillo') else 0 if kl else .0515;gp_='cuerpo' if n.split('.')[0].replace('n_','') in('cenidoCuello','Torso','Pecho','Brazo','Antebrazo','Mano') and INFO_.get(n,{}).get('m')=='piel' else n;nu_=gp_ not in GRP_;pid=GRP_.setdefault(gp_,len(PID_)+PB_);(PID_.append(bool(INFO_.get(n,{}).get('fj',INFO_.get(n,{}).get('m','tela') in('piel','cara','pelo','luz') or n.startswith(('globo','brillo','ceja','parpado'))))) if nu_ else None);print(n,len(T),end=' ')
     Ps.append(v);Ns.append(nn);Cs.append(np.clip(c,0,1));Ks.append(np.stack([np.full(nv,pid/255),np.full(nv,kl/255),ao,np.full(nv,gl)],1));Fs.append(uv);SI.append(o2);SW.append(w2);IX.append(T+b);b+=nv
 cat=np.concatenate;P_=cat(Ps);nt=sum(map(len,IX));print('\nTRI',nt,'VERT',b,'y',P_[:,1].min(),P_[:,1].max(),'suelo',-O_['pel'])
 R['cue']=np.column_stack([np.eye(3),CU0]);print('cuello',CU0.round(3),CU1.round(3),R['head'][:,3].round(3))

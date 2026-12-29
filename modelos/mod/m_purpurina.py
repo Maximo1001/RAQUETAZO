@@ -2,7 +2,7 @@ from kit import *
 # Johnny Purpurina, desde cero: rey de la pista en 1981. Traje blanco, capa de ondas setenteras, cuello de pelo, afro perfecto y plataformas con la pista de baile dentro.
 BASE=dict(g='m',mus=.55,peso=.20,pier=.75,hom=.55,cint=.55,H=.285,mano=.6,carisma=dict(cab=1.36,baja=.012,pecho=[1.10,1.08],tripa=[1.0,1.0],cadera=[1.0,1.0],brazo=1.04,mano=1.18,pierna=1.0,pie=1.15))
 TOPE=58000
-TRIS=dict(Cara=8500,Tronco=3300,Pecho=1600,Dientes=560,FondoBoca=120,Ojo=1100,Brillo=120,ParpadoA=420,ParpadoB=260,Ceja=180,Bigote=560,NucleoAfro=420,Peine=400,Gafas=1000,Pendiente1=160,Pendiente2=160,VivosChaqueta=500,Tirilla=240,Cadenas=1100,Medallon=252,AlmaMedallon=260,Cinturon=560,Hebilla=580,GemasCinto=560,Micro=480,Manga=520,Mano=1400,Una1=40,Una2=40,Una3=40,Una4=40,Una5=40,Anillo1=220,Anillo2=220,Anillo3=220,Pulseras=260,Pantalon=900,Base=220,Pista1=220,Pista2=220,Tapa=220,Zapato=800,EstrellaZapato=180)
+TRIS=dict(cenidoCuello=1000,Cara=8500,Tronco=3300,Pecho=1600,Dientes=560,FondoBoca=120,Ojo=1100,Brillo=120,ParpadoA=420,ParpadoB=260,Ceja=180,Bigote=560,NucleoAfro=420,Peine=400,Gafas=1000,Pendiente1=160,Pendiente2=160,VivosChaqueta=500,Tirilla=240,Cadenas=1100,Medallon=252,AlmaMedallon=260,Cinturon=560,Hebilla=580,GemasCinto=560,Micro=480,Manga=520,Mano=1400,Una1=40,Una2=40,Una3=40,Una4=40,Una5=40,Anillo1=220,Anillo2=220,Anillo3=220,Pulseras=260,Pantalon=900,Base=220,Pista1=220,Pista2=220,Tapa=220,Zapato=800,EstrellaZapato=180)
 PI=pal('#3c1a18','#6e3a28','#a0603c','#cc8a56','#f0bc84');BL=pal('#6a5cae','#a89ce0','#ece6fc','#ffffff','#ffffff');PE=pal('#120a14','#24141c','#3e2428','#6a4038','#a06a50')
 OR,O2,ON,MG,RS,NA,AM,CR,TU,MO,NE='#f6b52e','#fff0a0','#a8641a','#e01c80','#ff6ab8','#ff7a1c','#ffd23a','#fff2d4','#1cb8b0','#4a1c7a','#140c18'
 GESTOS=lambda:dict(man=E(0,-.015,.085),par=E(0,-.1055,.1505))
@@ -106,13 +106,14 @@ def tronco(col):
     y,zc,L=medidas();z1=zc+L;v=Vol((-.29,y-.21,zc-.12),(.29,y+.20,z1+.13),.0050)
     for p in perf(): v.mas(v.ell((0,y+p[3],zc+L*p[0]),(p[1],p[2],p[4] if len(p)>4 else .095)),.06)
     for s,n in LA: a=hue('upperarm01.'+n,0);v.mas(v.tubo([(s*.06,y-.004,z1+.018),a+[0,0,.004]],[.060,.064]),.05);v.mas(v.ell((s*.066,y-.078,zc+L*.76),(.070,.040,.058)),.03)
-    v.mas(v.tubo([(0,y,z1),hue('neck01',1)+[0,.012,.01]],[.074,.060]),.05);global VT;VT=v
+    v.mas(v.ell((0,y+.004,z1+.004),(.085,.066,.046)),.05);global VT;VT=v
     V,F=v.malla();N=nrm(V,F);t=(V[:,2]-zc)/L;x=V[:,0];fr=V[:,1]<y-.01;ax=np.abs(x);w=vx(t);piel=fr&(ax<w)&(t>.10)|(V[:,2]>z1+.060)|fr&(ax<w+.034)&(t>.95);cam=fr&(ax<w+.026)&~piel&(t>.06)&(t<.97);cha=~piel&~cam
     C=tono(N,PA,PB)
     C=mix(C,PI[1],np.exp(-(x/.006)**2)*(t>.30)*(t<.86)*.6*fr);C=mix(C,PI[1],np.exp(-((V[:,2]-(zc+L*.60)-.10*ax)/.007)**2)*fr*(ax>.012)*.65);
     for h in(.46,.34): C=mix(C,PI[1],np.exp(-((t-h)/.016)**2)*fr*.45)
     C[cam]=hx(MG);a=np.arctan2(V[:,1]-y,x);ar=np.sin(V[:,2]*70+a*4+2*np.sin(a*2))*np.exp(-((t-.30)/.16)**2);C[cha]=tono(N,'#e2dcf6','#ffffff')[cha]
-    V=V+N*(.0125*cha+.0060*cam)[:,None]+N*(.0035*ar*cha)[:,None];HT=cerca(TR+['neck01','clavicle.L','clavicle.R','shoulder01.L','shoulder01.R'],.05)
+    V=V+N*(.0125*cha+.0060*cam)[:,None]+N*(.0035*ar*cha)[:,None];HT=cerca(TR+['clavicle.L','clavicle.R','shoulder01.L','shoulder01.R'],.05)
+    cuello(.0660,.0580,PA,PB,nuez=1,musc=1.,trap=.085)
     for no,si in(('Pecho',True),('Tronco',False)):
         G=[f for f in F if (piel[list(f)].mean()>=.5)==si];u=np.unique(np.concatenate([np.array(f) for f in G]));k=np.full(len(V),-1);k[u]=np.arange(len(u));C2=C[u].copy();mal=piel[u]!=si;C2[mal]=hx(PB) if si else hx(MG);pon(no,V[u],[tuple(k[list(f)]) for f in G],C2,'piel' if si else 'tela',HT)
     def sup(x_,t_,o=.0): 

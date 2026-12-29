@@ -221,3 +221,29 @@ def lados(V,F,m,nomA,nomB,C,matA,matB,H,colA,colB,impA=1.,impB=1.):
     """parte una malla en dos piezas segun la mascara m"""
     for no,si,ma,co,im in((nomA,True,matA,colA,impA),(nomB,False,matB,colB,impB)):
         G=[f for f in F if (m[list(f)].mean()>=.5)==si];u=np.unique(np.concatenate([np.array(f) for f in G]));k=np.full(len(V),-1);k[u]=np.arange(len(u));C2=C[u].copy();C2[m[u]!=si]=hx(co);pon(no,V[u],[tuple(k[list(f)]) for f in G],C2,ma,H,imp=im)
+def mecha(P,w,up,c,pt,m=8,g=.46,cor=.70,n=(6,3)):
+    """mechon liso de dos colores; up: hacia donde mira la cara plana"""
+    S=spl(P,80);T,I=tr([0,cor,1.],list(n),.006);T=np.array(T);Q=np.stack([np.interp(T,np.linspace(0,1,80),S[:,k]) for k in range(3)],1);r=[w*(.42+.58*sin(pi*min(1,t*1.55)*.5))*(1-max(0,t-.30)/.70)**.72+.0006 for t in T];V,F=tub(Q,r,m,up=tuple(up),forma=lambda q:(1,g));return V,F,np.repeat(np.array([hx(c),hx(pt)])[I],m,0)
+def ancho_t(i,n,punta): t=i/(n-1);return min(1,t*4+.12)*((1-t)**.6 if punta==1 else min(1,(1-t)*4+.12) if punta==2 else 1)
+def pega(v,P,w,c,n=12,sep=.0016,punta=1):
+    """tira pintada: se pega a la superficie del volumen v"""
+    S=spl(P,n)
+    for _ in range(9): d,N=v.muestra(S);S=S-N*np.clip(d,-.02,.02)[:,None]*.9
+    T=nor(np.gradient(S,axis=0));X=nor(np.cross(N,T));A=[]
+    for i in range(n):
+        for e in(-1,-.5,0,.5,1): A.append(S[i]+X[i]*e*(w*ancho_t(i,n,punta)+.0003))
+    A=np.array(A)
+    for _ in range(4): d,N2=v.muestra(A);A=A-N2*np.clip(d,-.01,.01)[:,None]*.9
+    A=A+N2*sep;F=[(i*5+j,i*5+j+1,i*5+j+6,i*5+j+5) for i in range(n-1) for j in range(4)];F=F if (nrm(A,F)*N2).sum(1).mean()>0 else [q[::-1] for q in F];return A,F,c
+def sobre(f,UV,w,c,ce,n=12,sep=.007,punta=1):
+    """tira cosida sobre una lamina f(u,v); ce: centro desde el que mira hacia fuera"""
+    Q=spl(np.c_[np.array(UV,float),np.zeros(len(UV))],n)[:,:2];S=np.array([f(*q) for q in Q]);h=.004;N=nor(np.cross([np.array(f(a+h,b))-np.array(f(a-h,b)) for a,b in Q],[np.array(f(a,b+h))-np.array(f(a,b-h)) for a,b in Q]));N=N*np.sign((N*((S-ce)*[1,1,0])).sum(1).mean());T=nor(np.gradient(S,axis=0));X=nor(np.cross(N,T));A=np.array([S[i]+X[i]*e*(w*ancho_t(i,n,punta)+.0004)+N[i]*sep for i in range(n) for e in(-1,0,1)]);F=[(i*3+j,i*3+j+1,i*3+j+4,i*3+j+3) for i in range(n-1) for j in(0,1)];F=F if (nrm(A,F)*np.repeat(N,3,0)).sum(1).mean()>0 else [q[::-1] for q in F];return A,F,c
+def cuello(r0,r1,a,b,nuez=0.,musc=1.,trap=.10,n='cenidoCuello'):
+    """cuello entero de una pieza: nace dentro del pecho, sube por dentro de la mandibula y lo dobla el hueso propio del cuello (nombre cenido*)"""
+    y,zc,L=medidas();z1=zc+L;O=CFG['O'];p0=hue('neck01',0);b0=V3(0,p0[1]+.004,min(p0[2],z1+.02)-.045);t0=O+V3(0,.036,.092);m=(b0*.45+t0*.55)+[0,.006,0];v=Vol(np.minimum(b0,t0)-[.16,.13,.03],np.maximum(b0,t0)+[.16,.12,.05],.0042)
+    v.mas(v.tubo(spl([b0,m,t0],9),np.interp(np.linspace(0,1,9),[0,.25,.6,1],[r0*1.10,r0,r1,r1*1.02])))
+    for s in(1,-1):
+        v.mas(v.tubo(spl([b0+[s*.012,-r0*.86,.040],m+[s*r1*.52,-r1*.72,0],t0+[s*r1*.92,-.004,-.006]],8),[.0085*musc+.003]*8),.018)   # esternocleidomastoideos
+        v.mas(v.tubo(spl([b0+[s*trap,.018,.022],b0+[s*(r0+.010),.026,.050],m+[s*r1*.66,.030,.010]],8),np.linspace(.030,.018,8)*musc),.034)
+    if nuez: v.mas(v.ell(m+[0,-r1*.96,-.004],(.0095,.0085,.0110)),.014)
+    V,F=v.malla();N=nrm(V,F);C=tono(N,a,b);h=nor(hx(a)*0+1);C=mix(C,hx(a)*.80,np.exp(-((V[:,0]/.008)**2+((V[:,2]-b0[2]-.045)/.018)**2))*(V[:,1]<p0[1])*.6);C=mix(C,hx(a)*.72,np.clip((V[:,2]-(t0[2]-.080))/.03,0,1)*(V[:,1]<p0[1]+.02)*.7);pon(n,V,F,C,'piel','neck01')

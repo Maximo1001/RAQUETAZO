@@ -3,7 +3,7 @@ from math import degrees
 # Kagura, desde cero: oni del trueno. Halo de siete tambores, taiko de guerra a la espalda, melena blanca de tormenta, hombreras lacadas y mascara de fiesta ladeada.
 BASE=dict(g='f',mus=.95,peso=.36,pier=.05,hom=.42,cint=.22,H=.294,mano=.75,carisma=dict(cab=1.36,baja=.012,pecho=[1.0,1.0],tripa=[1.0,1.0],cadera=[1.0,1.0],brazo=1.10,mano=1.20,pierna=1.0,pie=1.15))
 TOPE=60000
-TRIS=dict(Cara=7600,Dientes=520,Ojo=2016,Brillo=120,ParpadoA=460,ParpadoB=280,Ceja=260,Colmillo=120,Craneo=500,Oreja=420,Tronco=2200,Vendas=1500,Hombro=1100,Mano=1200,Una1=48,Una2=48,Una3=48,Una4=48,Una5=48,Pie=1200,Garras=200,Pelvis=900,Pecho=900,Mascara=1800)
+TRIS=dict(cenidoCuello=1000,Cara=7600,Dientes=520,Ojo=2016,Brillo=120,ParpadoA=460,ParpadoB=280,Ceja=260,Colmillo=120,Craneo=500,Oreja=420,Tronco=2200,Vendas=1500,Hombro=1100,Mano=1200,Una1=48,Una2=48,Una3=48,Una4=48,Una5=48,Pie=1200,Garras=200,Pelvis=900,Pecho=900,Mascara=1800)
 RO,R1,R2,CL='#e04a38','#a82a2c','#c83830','#ff8a66';AZ,A2,A3='#26408e','#16224e','#4a86e8';OR,O2,ON='#f6b52e','#fff0a0','#a8641a';CR,PL,NE='#fff4dc','#f4f0ff','#1a1226';EL='#62dcff';LA=((1,'L'),(-1,'R'));PA,PB='#c03a30','#e8563e'
 EY=(.0385,-.1040,.1430)
 GESTOS=lambda:dict(man=E(0,-.015,.080),par=E(0,EY[1],EY[2]))
@@ -109,8 +109,8 @@ def tronco(col):
     y,zc,L=medidas();z1=zc+L;v=Vol((-.29,y-.22,zc-.12),(.29,y+.20,z1+.13),.0050)
     for h,a,b,d,g in((1.02,.130,.082,0,.072),(.84,.148,.104,-.004,.095),(.68,.140,.112,-.014,.080),(.44,.112,.090,0,.095),(.22,.116,.092,0,.095),(.02,.142,.108,.002,.095)): v.mas(v.ell((0,y+d,zc+L*h),(a,b,g)),.06)
     for s,n in LA: a=hue('upperarm01.'+n,0);v.mas(v.tubo([(s*.05,y-.002,z1+.016),a+[0,0,.004]],[.055,.060]),.05)
-    v.mas(v.tubo([(0,y,z1),hue('neck01',1)+[0,.012,.01]],[.066,.052]),.05);global SUP;SUP=sup=superf(v,y,zc,L)
-    V,F=v.malla();N=nrm(V,F);t=(V[:,2]-zc)/L;x=V[:,0];ax=np.abs(x);fr=V[:,1]<y-.01;cen=(fr&(ax<ap(t)+.012))|(V[:,2]>z1+.045);H=cerca(TR+['neck01','clavicle.L','clavicle.R','shoulder01.L','shoulder01.R'],.05)
+    v.mas(v.ell((0,y+.004,z1+.002),(.078,.060,.042)),.05);cuello(.0590,.0510,PA,PB,nuez=0,musc=.9,trap=.080);global SUP;SUP=sup=superf(v,y,zc,L)
+    V,F=v.malla();N=nrm(V,F);t=(V[:,2]-zc)/L;x=V[:,0];ax=np.abs(x);fr=V[:,1]<y-.01;cen=(fr&(ax<ap(t)+.012))|(V[:,2]>z1+.045);H=cerca(TR+['clavicle.L','clavicle.R','shoulder01.L','shoulder01.R'],.05)
     C=tono(N,'#1c2f70','#2c4aa0');C[cen]=tono(N,PA,PB)[cen];V=V+N*(.012*~cen)[:,None];lados(V,F,cen,'Pecho','Tronco',C,'piel','tela',H,PB,'#26408e')
     # vendas del pecho: vueltas solapadas de verdad
     G=[];ex=lambda V:np.tile([0,-1.,0],(len(V),1));ed=np.linspace(.16,.90,9)
