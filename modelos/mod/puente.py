@@ -16,7 +16,7 @@ def trae(TA,ID,tope=41500):
         if p['wc']: wc=[p['wc'][j] for j in i[:,0]]
         m,gl=nucleo.acab(p['m']);TA.mete(p['n'],V-[0,0,off],T,C,m,W,wc=wc,gl=gl);TA.OB[-1]['fj']=p['m'] in('ojo','luz','piel','pelo','cabello') or p['n'].split('.')[0] in getattr(M,'FIJO',())
         if p['gesto']: g,a=p['gesto'];TA.OB[-1]['hx']=(g,a if np.isscalar(a) else np.asarray(a)[i[:,0]])
-    print('PIEZAS',len(P),'caras',int(N.sum()),'->',int(sum(len(o['F']) for o in TA.OB)))
+    print(sorted([(len(p_['F']) if isinstance(p_,dict) else 0,str(p_.get('nom',p_.get('n','')) if isinstance(p_,dict) else '')) for p_ in P])[-16:]);print('PIEZAS',len(P),'caras',int(N.sum()),'->',int(sum(len(o['F']) for o in TA.OB)))
 def suma(TA,ID,tope=15000):
     """anade piezas nuevas (m_<id>.PARTES) encima de una receta del taller ya montada"""
     import os

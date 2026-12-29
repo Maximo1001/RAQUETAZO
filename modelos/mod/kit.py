@@ -386,3 +386,45 @@ def tira_fija(nom,hueso,f,edges,cols,o,seg=4,nu=5,g=.0045,mat='tela'):
     W,iw=tr(edges,[max(1,int(round((edges[i+1]-edges[i])*seg))) for i in range(len(edges)-1)],.0015);S=[];o=np.asarray(o,float)
     for q in(1,-1): V,F,p,w=m3(lambda u,v:np.array(f(u,v))+o*q*g*np.sqrt(max(.04,1-(2*u-1)**4)),np.linspace(0,1,nu),W,lambda V:np.tile(o*q,(len(V),1)));S.append((V,F,np.array([hx(c) for c in cols])[np.array(iw)[w]]*(1 if q>0 else .82)))
     pon(nom,*une(S),mat,hueso,imp=JUSTO)
+def caja_(c,t,R,cs,b=.006):
+    """caja con cantos vivos biselados; cs: (frente, lados, canto)"""
+    x,y,z=t;V=[];F=[];C=[];ax=[(0,1,2),(1,2,0),(2,0,1)];c=np.asarray(c,float)
+    for a,p,q in ax:
+        for s in(1,-1):
+            for k,(d,e) in enumerate(((0,b),(b,0))): pass
+            B=len(V)
+            for i,j in((-1,-1),(1,-1),(1,1),(-1,1)): v=np.zeros(3);v[a]=s*t[a];v[p]=i*(t[p]-b);v[q]=j*(t[q]-b);V.append(c+R@v);C.append(hx(cs[0] if (a==2) else cs[1]))
+            F.append((B,B+1,B+2,B+3)[::s])
+    for a,p,q in ax:   # biseles
+        for s1 in(1,-1):
+            for s2 in(1,-1):
+                B=len(V)
+                for e,(i,j) in((-1,(0,b)),(1,(0,b)),(1,(b,0)),(-1,(b,0))): v=np.zeros(3);v[q]=e*(t[q]-b);v[a]=s1*(t[a]-i);v[p]=s2*(t[p]-j);V.append(c+R@v);C.append(hx(cs[2]))
+                F.append((B,B+1,B+2,B+3))
+    V=np.array(V);N=[np.cross(V[f[1]]-V[f[0]],V[f[2]]-V[f[0]]) for f in F];F=[f if n@(V[list(f)].mean(0)-c)>0 else f[::-1] for f,n in zip(F,N)];return V,F,np.array(C)
+def plano_(c,R,x0,x1,y0,y1,co,z=0.): return np.array([c+R@V3(a,b,z) for a,b in((x0,y0),(x1,y0),(x1,y1),(x0,y1))]),[(0,1,2,3)],np.tile(hx(co),(4,1))
+def aro_(c,R,r,cols,h,g=.010,m=36,e=1.):
+    """anillo cilindrico por bandas: cols de abajo arriba"""
+    c=np.asarray(c,float);n=len(cols);G=[];A=np.linspace(0,2*pi,m,endpoint=False)
+    for i,co in enumerate(cols):
+        z0,z1=-h+2*h*i/n,-h+2*h*(i+1)/n;gg=g*(1.25 if (i%2) else 1.);V=np.array([c+R[:,2]*z+(R[:,0]*cos(a)+R[:,1]*sin(a)*e)*(r+q) for z,q in((z0,0),(z0,gg),(z1,gg),(z1,0)) for a in A]);F=[(k*m+j,k*m+(j+1)%m,(k+1)*m+(j+1)%m,(k+1)*m+j) for k in range(3) for j in range(m)];ce=np.tile(np.array([c]),(len(V),1));F=F if (nrm(V,F)*(V-ce)).sum(1).mean()>0 else [q_[::-1] for q_ in F];G.append((V,F,co))
+    return G
+def placa2(g,gr,c,cb,ex,nu=3,nw=3,b=.13,b2=None):
+    b2=b2 or b;h=lambda u,w:gr*(min(1,min(u,1-u)/b+.001)*min(1,min(w,1-w)/b2+.001))**.5;return tabla2(lambda u,w:g(u,w,h(u,w)),[0,b,1-b,1.],lambda i,j:c if i==1 and j==1 else cb,[0,b2,1-b2,1.],None,ex,nu,nw)
+def supel(q,a,b,n=4.): return (abs(sin(q)/a)**n+abs(cos(q)/b)**n)**(-1./n)
+def almohada(f,a,b,nr=8,nq=64,h=.0,n=4.,bajo=.0):
+    """cojin de contorno redondeado sobre f(x,z,o): malla en anillos con canto metido"""
+    R=[.001,.25,.5,.7,.84,.93,.985,1.0][:nr];Q=np.linspace(0,2*pi,nq,endpoint=False);V=[]
+    for r in R:
+        for q in Q: k=supel(q,a,b,n)*r;V.append(f(sin(q)*k,cos(q)*k,h*(1-r**3.2)-bajo*(r>.99)))
+    V=np.array(V);F=[(i*nq+j,i*nq+(j+1)%nq,(i+1)*nq+(j+1)%nq,(i+1)*nq+j) for i in range(len(R)-1) for j in range(nq)];o=np.array(f(0,0,.05))-np.array(f(0,0,0));F=F if (nrm(V,F)@o).mean()>0 else [q[::-1] for q in F];return V,F
+def vivo_(f,a,b,g,c,o=0.,n=4.,nq=65): return (*tub([f(sin(q)*supel(q,a,b,n),cos(q)*supel(q,a,b,n),o) for q in np.linspace(0,2*pi,nq)],g,7,cap=False),c)
+def tubo_v(P,rf,m,nom,mat,hueso,cf,nz=None,forma=None,up=(0,-1,0),**k):
+    """tubo por vueltas dobladas: rf(i,t)->radio y cf(i)->color por tramo, sin degradados entre tramos"""
+    n=nz or len(P);S=spl(P,n+1);T=nor(np.gradient(S,axis=0));x=nor(np.cross(up,T[0]));V=[];C=[];B=[]
+    for t in T: x=nor(x-t*(x@t));B.append((x,np.cross(t,x)))
+    for i in range(n):
+        for j in(i,i+1): r=rf(i,j/n);V+=[S[j]+(B[j][0]*cos(a)*(forma(a)[0] if forma else 1)+B[j][1]*sin(a)*(forma(a)[1] if forma else 1))*r for a in np.linspace(0,2*pi,m,endpoint=False)];C+=[hx(cf(i))]*m
+    V=np.array(V);F=[(q*m+j,q*m+(j+1)%m,(q+1)*m+(j+1)%m,(q+1)*m+j) for q in range(2*n-1) for j in range(m)];ce=np.repeat(np.array([S[j] for i in range(n) for j in(i,i+1)]),m,0);F=F if (nrm(V,F)*(V-ce)).sum(1).mean()>0 else [q[::-1] for q in F]
+    if nom is None: return V,F,np.array(C)
+    pon(nom,V,F,np.array(C),mat,hueso,imp=JUSTO,**k)
