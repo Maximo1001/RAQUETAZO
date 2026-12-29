@@ -305,7 +305,7 @@ def manga_(n,s,rr,edges,cols,H=None,fin=.12,dentro='#40202c',cae=.012,nu=29,ini=
     a,b,w,U=ejes(n);e=nor(b-a);P=spl([a+[-s*.022,0,.004],a+e*ini,a+(b-a)*.5,b+(w-b)*fin],40);B0=base(e)
     def f(u,t,o=0.):
         x_=np.clip(t,0,1)*39;i=min(38,int(x_));c=P[i]+(P[i+1]-P[i])*(x_-i);r=np.interp(t,np.linspace(0,1,len(rr)),rr)*(1+pliegue*sin(2*pi*u*np_)*t)+o;q=2*pi*u;return c+B0[:,0]*cos(q)*r+B0[:,1]*sin(q)*r-V3(0,0,cae*t)
-    W,iw=tr(edges,[max(1,int((edges[i+1]-edges[i])*9)) for i in range(len(edges)-1)]);ex=lambda V:V-(a+e*((V-a)@e)[:,None]);V,F,p_,q_=m3(f,np.linspace(0,1,nu),W,ex);G=[(V,F,np.array([hx(c) for c in cols])[np.array(iw)[q_]])];V,F,_,_=m3(f,np.linspace(0,1,19),[mez,.7,1.],ex,-.006);G.append((V,F,hx(dentro)))
+    W,iw=tr(edges,[max(1,int((edges[i+1]-edges[i])*9)) for i in range(len(edges)-1)]);ex=lambda V:V-(a+e*((V-a)@e)[:,None]);V,F,p_,q_=m3(f,np.linspace(0,1,nu),W,ex);G=[(V,F,np.array([hx(c) for c in cols])[np.array(iw)[q_]])];V,F,_,_=m3(f,np.linspace(0,1,nu),[mez,(mez+1)/2,1.],ex,-.006);G.append((V,F,hx(dentro)))
     if extra: extra(f,G,a,e)
     pon(nom+'.'+n,*une(G),'tela',H or cerca(U,sup),imp=JUSTO);return f
 def falda_piernas(pre,g,n=10,seg=3,k=20,r=.024,gv=6,lado=(1,2,3)):

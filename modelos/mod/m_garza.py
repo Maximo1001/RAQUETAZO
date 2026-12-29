@@ -2,7 +2,7 @@ from kit import *
 import lib
 # Garza, la Duelista del Juncal, desde cero: cuello largo y mirada quieta. Antifaz negro que acaba en penachos, plumas de gala en el pecho, kimono con un hombro
 # fuera, ala vendada, hakama que baja del indigo al blanco como la orilla de un rio, alas plegadas a modo de capa y katana de laca roja.
-KC=1.30;SUBE=.150
+KC=1.42;SUBE=.140
 BASE=dict(g='f',piel='#f4f6fb',piel2='#a8b4cc',mus=.42,peso=.05,pier=.85,hom=.05,cint=.55,H=.290,mano=.45,carisma=dict(cab=KC,baja=.0,pecho=[1.,1.],tripa=[1.,1.],cadera=[1.,1.],brazo=1.,mano=1.12,pierna=1.,pie=1.25))
 TOPE=92000
 TRIS=dict(cenidoCuello=1500,Cabeza=4600,Kimono=2000,Escote=1000,Brazo=1100,Mano=1200,Pelvis=600,PiernaB=800)
@@ -14,29 +14,26 @@ PI=lambda t,L=.250:E(0,-.076-L*t*cos(.20),.158-L*t*sin(.20))
 def cara(col):
     global VH;CFG['O']=CFG['O']+[0,-.024,SUBE];cabk(KC);O=CFG['O'];VH=v=Vol(E(-.110,-.150,.040),E(.110,.150,.275),.0028)
     v.mas(v.ell(E(0,.022,.178),(.066,.092,.062)));v.mas(v.ell(E(0,.030,.120),(.048,.056,.050)),.045);v.mas(v.ell(E(0,-.052,.158),(.042,.050,.034)),.028)
-    for s in(1,-1): v.mas(v.ell(E(s*.036,-.034,.150),(.030,.044,.030)),.024);v.mas(v.tubo([E(s*.014,-.078,.200),E(s*.044,-.062,.212),E(s*.066,-.018,.206)],[.0075,.0115,.008]),.018)
-    V,F=v.malla();N=nrm(V,F);q=V-O;x,y,z=q.T;ax=np.abs(x);C=tono(N,PA,PB);C=mix(C,tono(N,'#d8452c','#ff8a54'),ss(-.074,-.092,y)*ss(.205,.190,z)*ss(.120,.135,z));pon('Cabeza',V,F,C,'piel','head')
-    ojos_dib(v,[(E(s*.0480,-.0560,.1700),(s*.66,-.74,.08),s) for s in(1,-1)],.0345,.248,lambda V,N:tono(N,PA,PB),caja=(1.10,.96),ojo=('#8a4a08','#f6b020','#fff2a0'),blanco='#fffbe8',ab=.66,baja=.66,inc=.052,R=.080,pest=1.5,sinceja=1,parpado='#d8452c',tinta='#121426',linea='#7a86ac',pliegue='#8a94b8')
+    for s in(1,-1): v.mas(v.ell(E(s*.036,-.034,.150),(.030,.044,.030)),.024);v.mas(v.tubo([E(s*.020,-.062,.196),E(s*.044,-.056,.211),E(s*.066,-.018,.206)],[.0075,.0115,.008]),.018)
+    V,F=v.malla();N=nrm(V,F);q=V-O;x,y,z=q.T;ax=np.abs(x);C=tono(N,PA,PB);pon('Cabeza',V,F,C,'piel','head')
+    ojos_dib(v,[(E(s*.0455,-.0610,.1700),(s*.56,-.82,.06),s) for s in(1,-1)],.0345,.248,lambda V,N:tono(N,PA,PB),caja=(1.10,.96),ojo=('#8a4a08','#f6b020','#fff2a0'),blanco='#fffbe8',ab=.66,baja=.66,inc=.052,R=.080,pest=1.5,sinceja=1,parpado='#d8452c',tinta='#121426',linea='#7a86ac',pliegue='#8a94b8')
     # antifaz: banda negra que nace en el ojo y se va hacia la nuca
     G=[]
     for s in(1,-1):
         G+=[pega(v,[E(s*.020,-.082,.196),E(s*.050,-.056,.2075),E(s*.066,-.010,.2085),E(s*.064,.050,.204),E(s*.034,.104,.194)],.0150,NE,18,.0020,2),pega(v,[E(s*.058,-.036,.150),E(s*.068,-.004,.164),E(s*.066,.044,.180)],.0065,NE,12,.0018,1)]
+        G+=[pega(v,[E(s*.016,-.092,.176),E(s*.028,-.084,.180),E(s*.040,-.074,.183)],.0085,RO,10,.0022,1),pega(v,[E(s*.018,-.090,.150),E(s*.030,-.080,.148),E(s*.044,-.066,.144)],.0075,RO,10,.0022,1)]
     pon('Antifaz',*une(G),'pelo','head',imp=JUSTO)
     # pico daga de dos piezas
     n=16;T=np.linspace(0,1,n);w=lambda t:np.interp(t,[0,.15,.6,1.],[.0275,.0225,.0135,.0020]);h=lambda t:np.interp(t,[0,.15,.6,1.],[.0260,.0190,.0110,.0015]);up=V3(0,-sin(.20),cos(.20))
     A=[-1.5708,-1.05,-1.0,-.36,-.31,.31,.36,1.0,1.05,1.5708];cu=[ON,ON,AM,AM,A3,A3,AM,AM,ON,ON]
     def media(sg,k,cols,x0=.0): 
         V=np.array([PI(t)+V3(sin(a)*(w(t)+x0),0,0)+up*sg*(cos(a)*h(t)*k+.0008) for t in T for a in A]);nu=len(A);F=[(i*nu+j,i*nu+j+1,(i+1)*nu+j+1,(i+1)*nu+j) for i in range(n-1) for j in range(nu-1)]+[(i*nu,(i+1)*nu,(i+1)*nu+nu-1,i*nu+nu-1) for i in range(n-1)];o=(V-np.repeat(np.array([PI(t)+up*sg*h(t)*.3 for t in T]),nu,0));Fa=F[:-(n-1)];Fa=Fa if (nrm(V,Fa)*o).sum(1).mean()>0 else [q[::-1] for q in Fa];Fb=F[-(n-1):];z=np.cross(V[Fb[0][1]]-V[Fb[0][0]],V[Fb[0][2]]-V[Fb[0][0]])@(up*sg);Fb=Fb if z<0 else [q[::-1] for q in Fb];C=np.tile(np.array([hx(c) for c in cols]),(n,1));C[np.repeat(T,nu)>.80]=hx(N2);return V,Fa+Fb,C
-    pon('PicoA',*media(1,1.,cu),'coraza','head',imp=JUSTO);pon('PicoB',*media(-1,.62,[A2,A2,ON,ON,A2,A2,ON,ON,A2,A2]),'coraza','head',gesto=('man',1.),imp=JUSTO);pon('Narinas',*une([(*tub([PI(.13)+V3(s*.0165,0,0)+up*.0165,PI(.25)+V3(s*.0135,0,0)+up*.0130],lambda t:.0026*(1-.6*t),6),N2) for s in(1,-1)]),'coraza','head',imp=JUSTO)
-    # barbilla de plumas finas
-    G=[]
-    for i in range(7): a=(i-3)*.30;G+=plum(E(sin(a)*.034,-.052+.012*abs(i-3),.112),V3(sin(a)*.4,-.15,-1),(0,-1,.1),.060-.005*abs(i-3),.0085,PB,G3,None,-.10,5)
-    pon('Barba',*une(G),'pelo','head',imp=JUSTO)
+    pon('PicoA',*media(1,1.,cu),'coraza','head',imp=JUSTO);pon('PicoB',*media(-1,.62,[A2,A2,ON,ON,A2,A2,ON,ON,A2,A2]),'coraza','head',gesto=('man',.36),imp=JUSTO);pon('Narinas',*une([(*tub([PI(.13)+V3(s*.0165,0,0)+up*.0165,PI(.25)+V3(s*.0135,0,0)+up*.0130],lambda t:.0026*(1-.6*t),6),N2) for s in(1,-1)]),'coraza','head',imp=JUSTO)
 def penacho(col):
     n0=E(0,.108,.204);G=[]
     for i in range(7): a=(i-3)*.30;G+=plum(E(sin(a)*.040,.040+.020*abs(i-3)*0,.236-.006*abs(i-3)),V3(sin(a)*.9,1,.36-.10*abs(i-3)),(0,-.2,1),.120-.012*abs(i-3),.0160,[NE,N2][i%2],N3,None,.12,7)
     pon('Cresta',*une(G),'pelo','head',imp=JUSTO);G=[(*bola(n0,(.0185,.0150,.0185),8,12),R2),(*aro(n0+[0,.010,0],rot(90,0,0),.0165,.0050,18,7),OR)];pon('AtaduraP',*une(G),'coraza','head',imp=JUSTO)
-    for j,(dx,l,w_,c,pt) in enumerate(((-.075,.50,.017,NE,N3),(.075,.46,.017,NE,N3),(0,.58,.019,'#eef2fa',NE))):
+    for j,(dx,l,w_,c,pt) in enumerate(((-.075,.50,.013,NE,N3),(.075,.46,.013,NE,N3),(0,.58,.014,'#eef2fa',NE))):
         f=lambda u,v:n0+V3(dx*v**.8+(u-.5)*w_*(1.6*sin(pi*min(1,.12+v*.88))**.7+.05)*1.3,.020+.150*sin(v*1.9),.030*sin(v*3)-l*v*v**.35);cinta_('Penacho%d'%j,'pn%d'%j,'head',f,[0,.76,.84,1.],[c,c,pt] if j<2 else [c,OR,pt],V3(0,1,.2),5,5,k=6,g=3,mat='pelo')
     q=[n0+[.012,.012,-.004],n0+[.034,.020,-.050],n0+[.036,.020,-.110]];W=cadena('borl','head',q,r=.02,g=8,k=12,kf=.6,d=.88,c=80);p=q[-1];pon('Borla',*une([(*tub(q,.0030,5),RO),(*bola(p,(.0085,)*3,7,10),OR),*[(*tub([p-[0,0,.004],p+V3(sin(a)*.008,cos(a)*.008,-.046)],[.0040,.0032],5),[RO,R2][k%2]) for k,a in enumerate(np.linspace(0,2*pi,8)[:-1])]]),'tela',W,imp=JUSTO)
 # ------------------------------------------------ tronco
@@ -47,21 +44,21 @@ def torso(col):
     for s,n in LA: a=hue('upperarm01.'+n,0);v.mas(v.tubo([(s*.04,y+.002,z1+.002),a+[-s*.028,0,.002]],[.044,.044]),.045)
     SUP,RAD=medidas_v(v,y,zc,L);V,F=v.malla();N=nrm(V,F);t=(V[:,2]-zc)/L;x=V[:,0];lim=np.interp(t,[.55,.72,1.02,1.2],[-.30,-.045,.020,.030]);cen=((t>.55)&(x<lim))|((V[:,2]>z1+.026)&(np.abs(x)<.066))|((V[:,1]<y-.01)&(t>.74)&(np.abs(x-.01)<.004+.17*np.clip(t-.74,0,1)));H=cerca(TR+['clavicle.L','clavicle.R','shoulder01.L','shoulder01.R'],.05);C=tono(N,Z2,AZ);C[cen]=tono(N,PA,PB)[cen];V=V+N*(.0095*~cen)[:,None];lados(V,F,cen,'Escote','Kimono',C,'pelo','tela',H,PB,AZ)
     # cuello largo en ese
-    p0=hue('neck01',0);P=spl([V3(0,p0[1]+.016,z1-.05),V3(0,p0[1]+.002,z1+.045),V3(0,p0[1]-.010,(z1*.55+(O[2]+.12)*.45)),V3(0,O[1]+.020,O[2]+.030),O+V3(0,.030,.120)],18);v2=Vol(np.min(P,0)-.11,np.max(P,0)+.10,.0040);v2.mas(v2.tubo(P,np.interp(np.linspace(0,1,18),[0,.25,.6,1],[.066,.052,.0435,.052])));V,F=v2.malla();N=nrm(V,F);pon('cenidoCuello',V,F,tono(N,PA,PB),'piel','neck01');G=[]
+    p0=hue('neck01',0);P=spl([V3(0,p0[1]+.016,z1-.05),V3(0,p0[1]+.002,z1+.045),V3(0,p0[1]-.010,(z1*.55+(O[2]+.12)*.45)),V3(0,O[1]+.020,O[2]+.030),O+V3(0,.030,.120)],18);v2=Vol(np.min(P,0)-.11,np.max(P,0)+.10,.0040);v2.mas(v2.tubo(P,np.interp(np.linspace(0,1,18),[0,.25,.6,1],[.066,.053,.0450,.056])));V,F=v2.malla();N=nrm(V,F);pon('cenidoCuello',V,F,tono(N,PA,PB),'piel','neck01');G=[]
     for j in range(5):   # motas alargadas por delante del cuello, como las garzas de verdad
         for s in(1,-1): q=P[6+2*j]+V3(s*(.010+.003*j),-.0435,0);a=corte(v2,q+[0,-.03,0],q+[0,.05,0]);G.append(pega(v2,[a+[0,0,.014],a,a-[0,0,.014]],.0042,NE,6,.0014,2)) if a is not None else None
-    pon('Motas',*une(G),'pelo','neck01',imp=JUSTO)
+    pon('cenidoMotas',*une(G),'pelo','neck01',imp=JUSTO)
     # vendas del pecho y del costado descubierto
     G=[];m=6
-    for i in range(m):
-        z0=.30+.082*i;f=lambda u,w:RAD(-2.75+3.35*u,zc+L*(z0+.092*w+.020*sin(u*5+i*2.1)),.0050+.0030*sin(pi*w)+.0014*(i%2));V,F,_,q=m3(f,np.linspace(0,1,27),[0,.5,1.],fuera_((0,y,0)));G.append((V,F,np.array([hx(BL),hx(BL),hx(B2)])[q]))
+    for i in range(4):
+        z0=.50+.066*i;f=lambda u,w:RAD(-2.75+2.45*u,zc+L*(z0+.092*w+.020*sin(u*5+i*2.1)),.0050+.0030*sin(pi*w)+.0014*(i%2));V,F,_,q=m3(f,np.linspace(0,1,27),[0,.5,1.],fuera_((0,y,0)));G.append((V,F,np.array([hx(BL),hx(BL),hx(B2)])[q]))
     pon('Vendas',*une(G),'tela',H,imp=JUSTO)
     # solapa cruzada con vuelta blanca y vivo rojo, y ribete del hombro caido
     G=[];ex=lambda V:np.tile([0,-1.,0],(len(V),1));cx=lambda u:.066-.180*u**1.05;f=lambda u,w:SUP(cx(u)+.050*w*(1-.2*u),1.09-.80*u,.0140+.006*sin(pi*w));W,iw=tr([0,.16,.34,.86,1.],[1,1,2,1]);V,F,_,q=m3(f,np.linspace(0,1,20),W,ex);G.append((V,F,np.array([hx(c) for c in(RO,BL,Z3,OR)])[np.array(iw)[q]]));S=[RAD(2*pi-1.05-(1.05)*k,zc+L*(.60+.42*k**.8),.0130) for k in np.linspace(0,1,9)];G.append(rollo(S,.0120,Z3,8,22));pon('Solapa',*une(G),'tela',H,imp=JUSTO)
     # plumas de gala: caen sobre el pecho
     G=[]
-    for j,(n,r,z,l,w_) in enumerate(((13,.070,z1+.020,.150,.0145),(11,.060,z1+.050,.120,.0135))):
-        for i in range(n): a=(i-(n-1)/2)*.40;o=V3(sin(a),-cos(a),0);k=max(0,cos(a*.62))**1.5;G+=plum(V3(0,y+.004,z)+o*r,o*(.62-.30*k)+V3(0,0,-1),o+V3(0,0,.35),l*(.62+1.0*k),w_,[PB,'#eef2fa'][i%2],G3,None,-.04,8)
+    for j,(n,dx,t0,l,w_,sp) in enumerate(((11,.0165,1.02,.205,.0125,.014),(8,.0175,1.10,.170,.0125,.022),(5,.0170,1.17,.130,.0115,.030))):
+        for i in range(n): k=i-(n-1)/2;x=k*dx;p=SUP(x,t0-.012*abs(k),sp);q=SUP(x*1.25,t0-.012*abs(k)-.30,sp+.006);G+=plum(p,q-p,V3(x*4,-1,.25),l-.017*abs(k),w_,[PB,'#eef2fa'][i%2],G3,None,.0,9)
     pon('Gala',*une(G),'pelo',{'spine01':.8,'spine02':.2},imp=JUSTO)
     # juncos bordados en el costado del kimono
     G=[]
@@ -79,7 +76,7 @@ def brazos(col):
         if G: pon('AlaA.'+n,*une(G),'pelo',cerca(U[:3],.04),imp=JUSTO)
         pon('AlaB.'+n,*une(K),'pelo',cerca(U[1:],.04),imp=JUSTO)
         if s>0:   # manga ancha con olas
-            f=manga_(n,s,[.052,.066,.078,.094,.114,.128],[0,.12,.50,.60,.66,.92,1.],[AZ,AZ,AZ,Z3,BL,AZ,RO],fin=.46,dentro=RO,cae=.030,nu=37,pliegue=.050,np_=6,mez=.55);G=[];ce=a+(b-a)*.6
+            f=manga_(n,s,[.052,.066,.078,.094,.114,.128],[0,.12,.50,.60,.66,.92,1.],[AZ,AZ,AZ,Z3,BL,AZ,RO],fin=.46,dentro=RO,cae=.030,nu=37,pliegue=.050,np_=6,mez=.84);G=[];ce=a+(b-a)*.6
             for j in range(9):
                 for r_,c_ in((.030,BL),(.020,Z3),(.0105,BL)): pass
             for j in range(8):

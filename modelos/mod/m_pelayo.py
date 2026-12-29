@@ -45,13 +45,13 @@ def cara(col):
         c=eje(t)-V3(0,0,.020);x,zz=cos(q)*(w(t)*1.02+.020*sin(pi*min(1,t*1.1))*sin(q)),-abs(sin(q))**.82*dp(t);p=c+V3(x,0,zz);k=0
         for a,b,_ in BOL: k+=np.exp(-(((t-a)/.055)**2+((cos(q)*w(t)-b*1.6)/.020)**2+((zz+.046+.02*sin(a*40))/.026)**2))
         n_=nor(V3(cos(q),0,-sin(q)-.02));return p+n_*(.0085*k+o)
-    qs,iq=tr([0,.045,.20,.225,.38,.405,.485,.515,.595,.62,.775,.80,.955,1.],[1,2,1,2,1,1,1,1,1,2,1,2,1],.001);W=np.linspace(0,1,25);V,F,p_,q_=m3(lambda u,t:bf(pi*u,t),qs,W,lambda V:V-np.array([eje(t)-V3(0,0,.04) for t in np.repeat(W,len(qs))]));C=np.array([hx([CO,C3][i%2] if 0<i<12 else NA) for i in iq])[p_];pon('Buche',V,F,C,'piel','head',gesto=('man',1.),imp=JUSTO)
+    qs,iq=tr([0,.045,.20,.225,.38,.405,.485,.515,.595,.62,.775,.80,.955,1.],[1,2,1,2,1,1,1,1,1,2,1,2,1],.001);W=np.linspace(0,1,25);V,F,p_,q_=m3(lambda u,t:bf(pi*u,t),qs,W,lambda V:V-np.array([eje(t)-V3(0,0,.04) for t in np.repeat(W,len(qs))]));C=np.array([hx([CO,C3][i%2] if 0<i<12 else NA) for i in iq])[p_];pon('Buche',V,F,C,'piel','head',gesto=('man',.55),imp=JUSTO)
     G=[]
     for s in(1,-1): G.append((*tub([bf(0 if s>0 else pi,t)+[0,0,.001] for t in np.linspace(0,1,18)],lambda t:.0056*(1-.45*t),7),N3))
-    pon('BordeB',*une(G),'coraza','head',gesto=('man',1.),imp=JUSTO);G=[]
+    pon('BordeB',*une(G),'coraza','head',gesto=('man',.55),imp=JUSTO);G=[]
     for k,(a,b,_) in enumerate(BOL+[(.15,-.034,0),(.27,.034,0),(.38,-.030,0)]):
         c=eje(a)+V3(b*1.25,0,-.0165);r=.0195;G.append((*bola(c,(r,r,r),9,14),PE));q=np.linspace(0,2*pi,25);S=nor(np.stack([np.cos(q)*.8,np.sin(q)*.8,.6*np.cos(2*q)],1))*r*1.01;G.append((*tub(S@rot(40*k,25*k,70*k).T+c,.0014,4,cap=False),'#ffffff'))
-    pon('PelotasB',*une(G),'tela','head',gesto=('man',.75),imp=JUSTO)
+    pon('PelotasB',*une(G),'tela','head',gesto=('man',.42),imp=JUSTO)
     # copete alborotado
     G=[]
     for i,(x,a,l) in enumerate(((0,0,.110),(-.018,-.35,.095),(.018,.35,.095),(-.034,-.75,.075),(.034,.75,.075))): G+=plum(E(x,.086-.10*abs(x),.190-.012*(i>2)),V3(a,1,.10-.25*(i>2)),(0,.1,1),l,.0135,PB,G1,G2 if i%2 else NE,.35,7)
