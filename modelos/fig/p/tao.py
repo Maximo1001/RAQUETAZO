@@ -80,3 +80,5 @@ for s in 'LR':
 dB[np.abs(dB).sum(1)<.1]=[0,0,-1.];escamas(Vc,Nc,wc_,lambda q:(((azb>.4)&(bt>1.1)&(bt<1.98))|((pzb>.5)&(pt_>.95)&(pt_<1.62))).astype(float),lambda q:.036,lambda q:np.where((ruido3(q,22)>.20)[:,None],hx(M3),np.where((ruido3(q,24,4)>.12)[:,None],hx(M2),hx(MA))),lambda q:dB,n=360,nom='plumBr',alza=.28,mat='pelo',forma=(.9,1.8))
 piesA(OR,ON,NE,g=.0190,l=(.125,.150,.125,.075),tarso=1.55,anc=.034);X['unas']=NE;garras(NE,.020)
 termina();caraw(sinojos=1,sinceja=1,sinboca=1,sinnariz=1,piel=MA,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'tao')

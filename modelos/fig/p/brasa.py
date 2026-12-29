@@ -61,3 +61,5 @@ for t_ in(1.46,1.64,1.82):
 calza(C2,'#1c1218',punta=ME,talon=M2,vira=OR,cordon=None,cana=.050,alto=.042,ancho=1.22,mat='plas')
 def mk(k,po,**q): return [po([(.10,.33),(.245,.37),(.25,.325),(.12,.285)],'#2a1a20',.55)] if k else [po([(-.17,.60),(-.145,.60),(-.185,.49),(-.200,.49)],'#4a2a1c',.75)]
 termina();caraw(ojo=('#a03800','#ff8a1e','#ffe88a'),ceja='#5a1a18',cg=.024,ct=.09,ca=-.03,labio='#8a3230',labio2='#b85a50',pest=.9,parpado='#c84a2a',rubor=.18,bs='torcida',colm=0,bw=.115,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'brasa')

@@ -1,0 +1,175 @@
+"""kit: piezas parametricas reutilizables. Cada personaje las combina con su propio diseno; nada sale igual dos veces."""
+from lib import *
+rs=np.random.RandomState
+def pal(*c): return [hx(x) for x in c]
+def sombra(V,N,P,f=14,s=0,luz=1.):
+    """5 tonos: hondo, sombra, base, luz, brillo, con manchas suaves"""
+    a,b,c,d,e=(list(P)+[P[-1]]*4)[:5];C=mix(b,c,np.clip(N[:,2]*.6+.5,0,1));C=mix(C,d,np.clip(N[:,2]*.95-.30+.28*ruido(V,f,s),0,1)*.85*luz);C=mix(C,e,np.clip(N[:,2]*1.5-1.02+.30*ruido(V,f*1.4,s+2),0,1)*.6*luz);return mix(C,a,np.clip(-N[:,2]*.95-.25,0,1)*.85)
+def ojo(n,c,r,mira,blanco=('#fff8ea','#d8b490'),iris=('#ffb030','#8a3a10'),pup='#120c18',tam=(16,30),raja=0,forma=(1,1,1),mat='ojo',brillo=1.,H='head'):
+    """globo con pupila redonda o rajada (raja: 1 vertical, -1 horizontal), iris con contorno y brillos"""
+    c=np.asarray(c,float);mira=nor(np.asarray(mira,float));M=base(mira,(0,0,-1));x=nor(np.cross((0,0,1),-mira));z=np.cross(-mira,x);M=np.stack([x,z,mira],1);p,i=tam;A=np.r_[0,np.linspace(p*.3,p*.96,4),p*1.05,np.linspace(p*1.3,i*.94,4),i,i*1.08,np.linspace(i*1.2,85,7),110,145,180];m=48;V=[];C=[]
+    for a in A:
+        for q in np.linspace(0,2*pi,m,endpoint=False):
+            V.append([sin(radians(a))*cos(q),sin(radians(a))*sin(q),cos(radians(a))]);h=sin(q);u,v=a*cos(q),a*sin(q)
+            if raja: pu=(u/(p*.42))**2+(v/(p*1.25))**2<1 if raja>0 else (u/(p*1.35))**2+(v/(p*.45))**2<1
+            else: pu=a<=p
+            if pu and a<=i: k=hx(pup)
+            elif a<i*.97: k=mix(hx(iris[1]),hx(iris[0]),np.array([np.clip(.62-.55*h+.25*(a<(p+i)/2),0,1)]))[0]*(.86 if int(q/(2*pi)*20)%2 else 1)
+            elif a<=i*1.09: k=hx(iris[1])*.55
+            else: k=mix(hx(blanco[0]),hx(blanco[1]),np.array([max(0,h*.8+.1)*min(1,max(0,a-i)/25)]))[0]
+            C.append(k)
+    F=[(a*m+j,(a+1)*m+j,(a+1)*m+(j+1)%m,a*m+(j+1)%m) for a in range(len(A)-1) for j in range(m)];pon('Ojo.'+n,(np.array(V)*forma@M.T)*r+c,F,np.array(C),mat,H)
+    if brillo:
+        G=[]
+        for q,w in((-.27*x+.27*z,.19),(.25*x-.22*z,.085)): e=nor(mira+q);G.append((*bola(c+e*r*.99*min(forma),(w*r*brillo,w*r*brillo,w*r*.3),7,12,base(e)),'#ffffff'))
+        pon('Brillo.'+n,*une(G),'luz',H)
+def parpado(n,c,r,alto,inc,s,P,arriba=1,gros=.0055,borde=None,mat='coraza',forma=(1,1,1),gesto=True,atras=.014,H='head',h=.0026):
+    """parpado como concha. alto: altura del borde respecto al centro (en radios); inc: grados, + hacia fuera abajo"""
+    c=np.asarray(c,float);f=np.array(forma);rr=(r+gros)*f;v=Vol(c-rr*1.12,c+rr*1.12,h);v.mas(v.ell(c,rr));v.menos(v.ell(c,(r+.0006)*f));sg=-1 if arriba else 1;q=nor(V3(s*sin(radians(inc))*(1 if arriba else -1),0,sg*cos(radians(inc))));z0=c+[0,0,alto*r];v.y(v.plano(z0,q),.003);v.y(v.plano(c+[0,atras,0],(0,1,0)),.004);V,F=v.malla();N=nrm(V,F);C=sombra(V,N,P,18)
+    if borde: C=mix(C,hx(borde),np.clip((gros*1.15+((V-z0)@q))*420+.3,0,1))
+    pon(('ParpadoA.' if arriba else 'ParpadoB.')+n,V,F,C,mat,H,gesto=('par',1.) if arriba and gesto else None,imp=1.6)
+def ceja(n,L,g,col,mat='cuerno',fl=.7): V,F=tub(spl(L,18),lambda t:g*(1-.72*t)*(.5+.5*min(1,t*6))+.0008,10,up=(0,-1,0),forma=lambda q:(1,fl));pon('Ceja.'+n,V,F,col,mat,'head',imp=1.4)
+def mechones(n,Q,D,L,w,cols,mat='pelo',H='head',pt=None,caida=.35,seed=0,rizo=0.):
+    """mechones en los puntos Q con direcciones D"""
+    r=rs(seed);G=[]
+    for i,(q,d) in enumerate(zip(Q,D)):
+        q=np.asarray(q,float);d=nor(d);l=(L[i%len(L)] if hasattr(L,'__len__') else L)*(.85+.3*r.rand());e=nor(d+V3(0,0,-caida));P=spl([q-d*w*.6,q+d*l*.45+V3(rizo*(r.rand()-.5),0,0),q+d*l*.45+e*l*.55],9);V,F=tub(P,lambda t:w*(1-t)**.62*(.62+.7*min(1,t*3))+.0005,8,up=tuple(nor(np.cross(d,(.3,1,.2)))),forma=lambda a:(1,.62));t=np.repeat(np.linspace(0,1,9),8);c=hx(cols[i%len(cols)]);C=np.tile(c,(len(V),1))
+        if pt: C=mix(C,hx(pt),np.clip((t-.6)*5,0,1))
+        G.append((V,F,C))
+    pon(n,*une(G),mat,H)
+def torno(c,prof,R=None,m=28,col='#ffffff',cols=None):
+    """perfil [(radio,altura)] girado alrededor del eje z de R; cols: color por anillo"""
+    R=np.eye(3) if R is None else R;c=np.asarray(c,float);V=np.array([c+R[:,2]*h+(R[:,0]*cos(t)+R[:,1]*sin(t))*r for r,h in prof for t in np.linspace(0,2*pi,m,endpoint=False)]);k=len(prof);F=[(i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j) for i in range(k-1) for j in range(m)]
+    if prof[0][0]>1e-6: F.append(tuple(range(m))[::-1])
+    if prof[-1][0]>1e-6: F.append(tuple(range((k-1)*m,k*m)))
+    ce=V.mean(0)
+    if (nrm(V,F)*(V-ce)).sum(1).mean()<0: F=[f[::-1] for f in F]
+    return V,F,(np.repeat(np.array([hx(x) for x in cols]),m,0) if cols else col)
+def miembro(n,P,r,fc,mat,hu,suav=.05,surcos=0,extra=None,h=.005):
+    """brazo o pierna organica: puntos P, radios r. fc(V,N,t)->color. surcos: anillos por longitud"""
+    P=spl(P,24);R=np.interp(np.linspace(0,1,24),np.linspace(0,1,len(r)),r);v=Vol(P.min(0)-max(r)-.02,P.max(0)+max(r)+.02,h);v.mas(v.tubo(P,R))
+    if extra: extra(v)
+    V,F=v.malla();N=nrm(V,F);i=((V[:,None]-P[None])**2).sum(-1).argmin(1);T=nor(np.gradient(P,axis=0));t=np.clip((i+((V-P[i])*T[i]).sum(1)/np.linalg.norm(P[1]-P[0]))/23,0,1)
+    if surcos: a=np.abs((t*surcos)%1-.5);V=V-N*(.006*np.exp(-(a/.13)**2))[:,None]
+    C=fc(V,N,t)
+    if surcos: C=mix(C,C*.45,np.exp(-(a/.11)**2))
+    pon(n,V,F,C,mat,cerca(hu,suav) if isinstance(hu,list) else hu);return v,P
+def ejes(n): return hue('upperarm01.'+n,0),hue('upperarm02.'+n,1),hue('wrist.'+n,0),['upperarm01.'+n,'upperarm02.'+n,'lowerarm01.'+n,'lowerarm02.'+n]
+def ejesp(n): return hue('upperleg01.'+n,0),hue('lowerleg01.'+n,0),hue('foot.'+n,0),['upperleg01.'+n,'upperleg02.'+n,'lowerleg01.'+n,'lowerleg02.'+n]
+def dedos(n): return [[hue(f'finger{k}-1.{n}',0)]+[hue(f'finger{k}-{j}.{n}',1) for j in(1,2,3)] for k in(1,2,3,4,5)]
+def mano(n,rd,fc,mat='pelo',palma=(.033,.026),garra=None,lg=.026,gordo=1.,corte=None,mat2=None,h=.0034):
+    """mano entera. fc(V,N)->color. garra: color de las unas. corte: (color de guante, color de piel) deja media falange al aire"""
+    w0,w1=hue('wrist.'+n,0),hue('wrist.'+n,1);mt=[hue(f'metacarpal{k}.{n}',1) for k in(1,2,3,4)];DE=dedos(n);d=nor(w0-hue('lowerarm01.'+n,0));v=Vol(np.minimum.reduce([w0]+[D[3] for D in DE])-.06*gordo-.01,np.maximum.reduce([w0]+mt+[D[0] for D in DE])+.06*gordo+.01,h);v.mas(v.tubo([w0-d*.03,w0,w1],[palma[0]]*3))
+    for q in mt: v.mas(v.tubo([w1,q],[palma[1],palma[1]*.92]),.022)
+    for k,D in enumerate(DE): r=rd*(1.12 if k==0 else 1);v.mas(v.tubo(D,[r,r*.96,r*.90,r*.80]),.010)
+    V,F=v.malla();N=nrm(V,F);C=fc(V,N)
+    if corte:
+        for D in DE:
+            e=nor(D[3]-D[1]);p=D[1]*.35+D[2]*.65;u=(V-p)@e;m=(np.linalg.norm(V-D[2],axis=1)<.065*gordo)&(np.linalg.norm(np.cross(V-D[2],e),axis=1)<rd*1.6);a=m&(u>0);C[a]=sombra(V[a],N[a],pal(*corte),20);C[m&(np.abs(u)<.004)]*=.5
+    pon('Mano.'+n,V,F,C,mat,cerca(['lowerarm02.'+n,'wrist.'+n]+[f'metacarpal{k}.{n}' for k in(1,2,3,4)]+[f'finger{k}-{j}.{n}' for k in(1,2,3,4,5) for j in(1,2,3)],.018))
+    if garra:
+        for k,D in enumerate(DE): e=nor(D[3]-D[2]);g=nor(V3(0,0,-1)*.4+e);r=rd*.62;pon(f'Una{k+1}.{n}',*tub([D[3]+e*rd*.1,D[3]+e*(rd*.6+lg*.45),D[3]+e*(rd*.6+lg*.8)+g*lg*.5],[r,r*.72,.0010],8),garra,'coraza',f'finger{k+1}-3.{n}')
+    return DE
+def pantalon(P,ancho,fin,fc=None,mat='tela',arr=.006,f=60,tiro=.10,n='Pantalon'):
+    """pantalon: ancho = radios de cadera a bajo; fin = fraccion de la pierna (1=rodilla, 2=tobillo)"""
+    PE=['root','pelvis.L','pelvis.R']+[f'{b}.{s}' for s in 'LR' for b in('upperleg01','upperleg02','lowerleg01','lowerleg02')];PE=[p for p in PE if p in CFG['HU']];h,k,t,_=ejesp('L');z0=min(k[2],t[2] if fin>1 else 9)-.08;w=max(ancho)+abs(k[0])+.05;v=Vol((-w,-max(ancho)-.12,(k[2] if fin<=1 else t[2])-.06),(w,max(ancho)+.12,h[2]+tiro+.06),.0062);y=hue('root',0)[1];v.mas(v.ell((0,y+.004,h[2]+.015),(abs(h[0])+ancho[0]*.72,ancho[0]*1.12,tiro)))
+    for s,n_ in((1,'L'),(-1,'R')):
+        h,k,t,_=ejesp(n_);L=[h+[s*.004,.0,.0],h+(k-h)*.5+[s*.006,0,0],k] if fin<=1 else [h+[s*.004,0,0],h+(k-h)*.5+[s*.006,0,0],k,k+(t-k)*(fin-1)*.5+[0,.010,0],k+(t-k)*(fin-1)]
+        if fin<1: L=[h+[s*.004,0,0],h+(k-h)*fin*.5,h+(k-h)*fin]
+        P_l=spl(L,22);v.mas(v.tubo(P_l,np.interp(np.linspace(0,1,22),np.linspace(0,1,len(ancho)),ancho)),.028)
+    V,F=v.malla();N=nrm(V,F);sx=np.where(V[:,0]>0,1,-1);a=np.arctan2(V[:,1]-y,V[:,0]*sx-abs(k[0]));pl=np.sin(V[:,2]*f+np.sin(a*2)*1.6+a)*(.5+.5*np.sin(V[:,2]*17+a*2));V=V+N*(arr*pl)[:,None];N=nrm(V,F);C=sombra(V,N,P,9);C=mix(C,P[0],np.clip(-pl-.45,0,1)*.6);C=fc(V,N,C) if fc else C;pon(n,V,F,C,mat,cerca(PE,.05));return v
+def bota(n,s,P,cana=.0,radio=(.060,.050),pie=(.062,.108,.052),punta=1.,suela=('#2a1a14','#e0c79a'),mat='cuero',arr=.003,vuelta=None,fc=None,alza=.0):
+    """bota o zapato. cana: altura de la cana sobre el tobillo; punta: alarga la puntera"""
+    h,k,t,L=ejesp(n);f=hue('foot.'+n,0);y0=f[1];x0=f[0];z1=f[2]+cana;v=Vol((x0-pie[0]-.05,y0-.20*punta-.06,-.012),(x0+pie[0]+.05,y0+.14,z1+.06),.0050);top=t+(k-t)*min(1,cana/max(.01,(k-t)[2])) if cana else f+[0,.012,.01];v.mas(v.tubo(spl([top+[0,.010,.01],(top+f)/2+[0,.012,0],f+[0,.014,.0]],10),np.linspace(radio[0],radio[1],10)));v.mas(v.ell((x0,y0-.030,pie[2]+alza),(pie[0]*.95,pie[1]*.95,pie[2]*1.05)),.035);v.mas(v.ell((x0+s*.003,y0-.115*punta,pie[2]*.88+alza),(pie[0],pie[1]*.88,pie[2]*.92)),.035);v.y(v.plano((0,0,.010),(0,0,-1)),.010)
+    V,F=v.malla();N=nrm(V,F);z=V[:,2];a=np.arctan2(V[:,1]-y0,V[:,0]-x0);ar=np.clip((z1-.03-z)/.05,0,1)*np.clip((z-.09)/.05,0,1);V=V+N*(arr*np.sin(z*95+np.sin(a*2)*1.2)*ar)[:,None];N=nrm(V,F);C=sombra(V,N,P,16,s+3);C=fc(V,N,C) if fc else C;H=cerca([L[2],L[3],'foot.'+n],.05) if cana>.03 else 'foot.'+n;pon('Bota.'+n,V,F,C,mat,H)
+    v=Vol((x0-pie[0]-.04,y0-.20*punta-.06,-.012),(x0+pie[0]+.04,y0+.12,.06+alza),.0048);v.mas(v.ell((x0,y0-.020,.018),(pie[0]*1.08,pie[1]*.92,.030+alza)));v.mas(v.ell((x0+s*.003,y0-.115*punta,.018),(pie[0]*1.12,pie[1]*.98,.030+alza)),.05);v.y(v.plano((0,0,.004),(0,0,-1)),.004);v.y(v.plano((0,0,.028+alza),(0,0,1)),.006);V,F=v.malla();pon('Suela.'+n,V,F,mix(hx(suela[0]),hx(suela[1]),np.clip(V[:,2]/(.028+alza),0,1)),'cuero','foot.'+n)
+    if vuelta: Q=top+[0,.010,.0];A=np.linspace(0,2*pi,33);r=radio[0]+.012;pon('Vuelta.'+n,*une([(*tub([Q+V3(sin(b)*r,-cos(b)*r,-.018+.010*cos(b*2)) for b in A],.024,10,cap=False,forma=lambda q:(.42,1.2)),vuelta[0]),(*tub([Q+V3(sin(b)*(r+.004),-cos(b)*(r+.004),-.046+.010*cos(b*2)) for b in A],.0062,7,cap=False),vuelta[1])]),'cuero',L[2])
+def pata(n,s,P,dedos_=((-.045,-.150,.022),(-.015,-.176,.025),(.017,-.176,.025),(.046,-.148,.022)),garra='#2a2030',ancho=1.,talon=.036,mat='pelo',fc=None,lg=.034,cana=.06):
+    """pie de animal con dedos"""
+    f=hue('foot.'+n,0);q=f*[1,0,0]+[0,f[1]+.019,0];v=Vol((q[0]-.10*ancho-.02,q[1]-.26*max(1,ancho*.9),-.006),(q[0]+.10*ancho+.02,q[1]+.12,f[2]+cana+.05),.0048);v.mas(v.tubo([f+[0,.006,cana],f,q+[0,.018,.040]],[talon*1.05,talon,talon*1.12]));v.mas(v.tubo([q+[0,.026,.034],q+[s*.002,-.060,.046],q+[s*.004,-.115,.036]],np.array([.034,.042,.044])*ancho),.03)
+    for x,y,r in dedos_: v.mas(v.tubo([q+[s*.004+x*.7*ancho,-.100,.036],q+[s*.004+x*ancho,y,.030]],[.024*ancho,r*ancho]),.010)
+    v.y(v.plano((0,0,.004),(0,0,-1)),.006);V,F=v.malla();N=nrm(V,F);C=sombra(V,N,P,20);C=fc(V,N,C) if fc else C;pon('Pie.'+n,V,F,C,mat,cerca(['lowerleg02.'+n,'foot.'+n],.04))
+    if garra: pon('Garras.'+n,*une([(*tub([q+[s*.004+x*ancho,y-r*.62*ancho,.034],q+[s*.004+x*1.08*ancho,y-r*.62*ancho-lg*.5,.038],q+[s*.004+x*1.14*ancho,y-r*.62*ancho-lg,.012]],[r*.52*ancho,r*.40*ancho,.0010],9),garra) for x,y,r in dedos_]),'coraza','foot.'+n)
+def cinto(z,rx,ry,y,g,P,tachon=None,n='Cinturon',mat='cuero',H=None,inc=0.,fl=.34):
+    E=[V3(sin(a)*rx,y-cos(a)*ry,z+inc*sin(a)-.008*cos(a)) for a in np.linspace(0,2*pi,73)];V,F=tub(E,g,12,cap=False,forma=lambda q:(fl,1.));C=np.tile(P[2],(len(V),1));q=np.tile(np.arange(12),73);C[np.isin(q,(2,3,4,8,9,10))]=P[1];C[np.isin(q,(1,5,7,11))]=P[3];pon(n,V,F,C,mat,H or {'root':.5,'spine05':.5})
+    if tachon: pon(n+'Tachones',*une([(*bola(V3(sin(a)*(rx+g*fl),y-cos(a)*(ry+g*fl),z+inc*sin(a)-.008*cos(a)),g*.30,6,9),tachon) for a in np.linspace(0,2*pi,17)[:-1] if abs(((a+pi)%(2*pi))-pi)>.3]),'metal',H or {'root':.5,'spine05':.5})
+def bolsa(n,p,ang,t,P,H='root',tapa=None,boton='#f0b83e'):
+    p=np.asarray(p,float);R=rot(0,0,ang);w,d,h=t;v=Vol(p-max(t)*1.9,p+max(t)*1.9,.0048);v.mas(v.caja(p,t,min(t)*.6,R));v.mas(v.caja(p+R@V3(0,-d*.4,h*.45),(w*1.1,d*.9,h*.52),min(t)*.45,R));V,F=v.malla();N=nrm(V,F);u=(V-p)@R;C=sombra(V,N,P,20);m=(u[:,2]>-h*.06)&(u[:,1]<-d*.45);C[m]=mix(C[m],hx(tapa) if tapa else P[3],.6);C[(np.abs(u[:,2]+.0)<.003)&(u[:,1]<-d*.6)]=P[0];pon('Bolsa'+n,V,F,C,'cuero',{H:1});pon('Boton'+n,*bola(p+R@V3(0,-d*1.38,-.002),(.0095,.006,.0095),7,10,R),boton,'metal',{H:1})
+def capa(pre,f,us,nu,nv,fc,padre='spine01',seg=5,gros=.010,mat='tela',imp=1.4,n='Capa',**k):
+    """capa o faldon con fisica. f(u,v)->punto; fc(u,v,cara,V)->color"""
+    V,F,u,v,ca=malla2(f,nu,nv,gros);ce=np.array([0,V[:,1].mean()*.0+hue('spine01',0)[1],0])
+    if ((nrm(V,F)*(V-ce))[:nu*nv]*[1,1,0]).sum(1).mean()<0: V,F,u,v,ca=malla2(f,nu,nv,-gros);F=[q[::-1] for q in F]
+    W=cads(pre,padre,f,us,seg,**k);pon(n,V,F,fc(u,v,ca,V),mat,W,imp=imp);return W
+def medidas(): y=hue('spine03',0)[1];zc=hue('upperleg01.L',0)[2];return y,zc,hue('upperarm01.L',0)[2]-zc
+def torsoK(perf,fc,mat='tela',n='Torso',k=.06,extra=None,h=.0054,suav=.06,H=None):
+    """tronco por secciones [(altura 0 cadera..1 hombro, ancho, fondo, adelanto)]"""
+    y,zc,L=medidas();w=max(p[1] for p in perf)+.05;d=max(p[2]+abs(p[3] if len(p)>3 else 0) for p in perf)+.05;v=Vol((-w,y-d,zc+L*min(p[0] for p in perf)-.13),(w,y+d,zc+L*max(p[0] for p in perf)+.13),h)
+    for p in perf: v.mas(v.ell((0,y+(p[3] if len(p)>3 else 0),zc+L*p[0]),(p[1],p[2],p[4] if len(p)>4 else .095)),k)
+    if extra: extra(v)
+    V,F=v.malla();N=nrm(V,F);pon(n,V,F,fc(V,N),mat,H or cerca(TR,suav));return v
+def falda(n,z,largo,rx,ry,vuelo,fc,ang=(0,360),pl=12,hond=.010,nu=97,nv=22,cad=8,seg=3,mat='tela',gros=.007,caida=None,imp=1.3,**k):
+    """falda, faldon o tunica con fisica. fc(u,v,cara,V)->color; caida(u)->largo extra"""
+    y=medidas()[0];a0,a1=radians(ang[0]),radians(ang[1]);ce=ang[1]-ang[0]>=359
+    def f(u,v): a=a0+(a1-a0)*u;q=(hond*(.25+v))*sin(u*pi*2*pl);l=largo+(caida(u) if caida else 0);return V3(sin(a)*(rx+vuelo*v+q),y-cos(a)*(ry+vuelo*v+q),z-l*v)
+    V,F,u,v,ca=malla2(f,nu,nv,gros)
+    if ((nrm(V,F)*(V-[0,y,0]))[:nu*nv]*[1,1,0]).sum(1).mean()<0: V,F,u,v,ca=malla2(f,nu,nv,-gros);F=[q[::-1] for q in F]
+    W=cads(n[:4]+'_','pelvis',f,[(i+(0 if ce else .5))/cad for i in range(cad)],seg,**{'c':80,'r':.022,'k':14,**k});pon(n,V,F,fc(u,v,ca,V),mat,W,imp=imp);return f,W
+def bandas(v,B,C):
+    """pinta franjas [(v0,v1,color)] sobre C"""
+    for a,b,c in B: C[(v>=a)&(v<b)]=hx(c)
+    return C
+def sq(t): return float(np.sqrt(max(0,1-t*t)))
+def lazo(c,R,a,b,cA,cB,cN,k=1.):
+    G=[]
+    for s in(1,-1):
+        P=spl([c,c+R[:,0]*s*a*.55+R[:,1]*b*.55,c+R[:,0]*s*a+R[:,1]*b*.1,c+R[:,0]*s*a*.55-R[:,1]*b*.45,c],20);V,F=tub(P,lambda t:.012*k+.022*k*sin(pi*t),10,up=tuple(R[:,2]),forma=lambda q:(.45,1.));N=nrm(V,F);G.append((V,F,mix(hx(cB),hx(cA),np.clip(N[:,2]*.6+.6,0,1))))
+    G.append((*bola(c+R[:,2]*.008,(.016*k,.018*k,.014*k),8,12,R),cN));return G
+
+OJOS=('globo','parpado','brilloN','aroOj','aroG','pest','iris','pup','brilloO')
+def ojos0():
+    """centro y radio de los ojos que traia el personaje: {'L':(c,r),'R':(c,r)}"""
+    import lib;R={}
+    for o in lib.VIEJO:
+        if o['n'].split('~')[0].startswith('globo'): V=o['V'];c=(V.max(0)+V.min(0))/2;R['L' if c[0]>0 else 'R']=(c+[0,0,CFG['off']],np.ptp(V,0).max()/2)
+    return R
+def mirada(blanco,iris,pup,tam,raja,parp,alto,inc,bajo=-.62,borde=None,k=1.,abre=.30,cae=-.03,mat='coraza',forma=(1,1,1),d=(0,0,0)):
+    """ojos nuevos con caracter en el sitio de los viejos. alto=(izq,der), inc=(izq,der)"""
+    Q=ojos0()
+    for s,n in((1,'L'),(-1,'R')):
+        c,r=Q[n];c=c+[s*d[0],d[1],d[2]];r=r*k;ojo(n,c,r,(s*abre,-1,cae),blanco,iris,pup,tam,raja,forma)
+        i=0 if s>0 else 1;parpado(n,c,r,alto[i],inc[i],s,parp,1,r*.11,borde,mat,forma);
+        if bajo is not None: parpado(n,c,r,bajo,8,s,parp,0,r*.09,None,mat,forma)
+    return Q
+def instala(): pass
+def animal(c,R,k,P,ojo_='#120c18',pico=None):
+    """bicho pequeno acompanante hecho de bolas: devuelve piezas"""
+    X=lambda x,y,z:c+R@(V3(x,y,z)*k);return X
+def fij(*a,**k): pon(*a,**k)
+def bk(x,z,d=0.): y,zc,L=medidas();return V3(x,y+.150+d,zc+L*z)     # punto en la espalda
+def fr(x,z,d=0.): y,zc,L=medidas();return V3(x,y-.150-d,zc+L*z)     # punto en el pecho
+ESP={'spine02':.7,'spine03':.3}
+def correas_esp(P,x=.12,ancho=.013,z0=.35):
+    """tirantes de mochila"""
+    y,zc,L=medidas();return [(*tub(spl([(s*x*.7,y+.165,zc+L*1.02),(s*x,y+.05,zc+L*1.24),(s*x*1.12,y-.09,zc+L*1.10),(s*x*1.25,y-.155,zc+L*.76),(s*x*1.45,y-.02,zc+L*(z0+.06)),(s*x*.75,y+.170,zc+L*z0)],26),ancho,8,forma=lambda q:(.5,1.2)),P) for s in(1,-1)]
+def lamina(poly,c,R,g,col,borde=None,gb=.006):
+    """plancha con contorno poly [(x,y)] en los ejes de R"""
+    p=np.asarray(poly,float);n=len(p);A=c+np.outer(p[:,0],R[:,0])+np.outer(p[:,1],R[:,1]);ce=A.mean(0);V=np.vstack([A+R[:,2]*g,A-R[:,2]*g,[ce+R[:,2]*g*1.25],[ce-R[:,2]*g*1.25]]);F=[(i,(i+1)%n,2*n) for i in range(n)]+[((i+1)%n+n,i+n,2*n+1) for i in range(n)]+[(i,i+n,(i+1)%n+n,(i+1)%n) for i in range(n)]
+    if (nrm(V,F)[2*n]@R[:,2])<0: F=[q[::-1] for q in F]
+    G=[(V,F,col)]
+    if borde: G.append((*tub(np.vstack([A,A[:1]]),gb,7,up=tuple(R[:,2]),cap=False),borde))
+    return G
+def llama(c,h,r,cs=('#ff5a1c','#ff9a2a','#ffe06a'),s=0,inc=(0,0)):
+    """llama de varias lenguas; usar mat 'luz'"""
+    q=rs(s);G=[];c=np.asarray(c,float)
+    for k,(e,cc) in enumerate(((1.,cs[0]),(.72,cs[1]),(.44,cs[2]))):
+        for i in range(3 if k==0 else 2 if k==1 else 1):
+            a=2.1*i+s+k;d=V3(cos(a),sin(a),0)*r*(.55 if i or k==0 else 0)*e;H=h*e*(1-.22*i*(k==0));G.append((*tub(spl([c+d*.6-[0,0,r*.2],c+d+[inc[0]*.3*H,inc[1]*.3*H,H*.32],c+d*.5+V3(cos(a+1.5),sin(a+1.5),0)*r*.35+[inc[0]*.7*H,inc[1]*.7*H,H*.68],c+[inc[0]*H,inc[1]*H,H]+d*.7],11),lambda t:r*e*.80*sin(pi*min(1,.30+t*.70))**.9+.0008,9),cc))
+    return G
+def nube(c,R,n,k,s=0,cs=('#8aa0d8','#ffffff'),apl=.85):
+    """bolas apiladas en una elipse R alrededor de c"""
+    q=rs(s);G=[]
+    for i in range(n):
+        d=q.randn(3);d/=np.linalg.norm(d);p=np.asarray(c)+d*np.array(R)*(.55+.45*q.rand());g=k*(.65+.6*q.rand());V,F=bola(p,(g,g,g*apl),10,15);N=nrm(V,F);G.append((V,F,mix(hx(cs[0]),hx(cs[1]),np.clip(N[:,2]*.75+.62,0,1))))
+    return G
+def rayo(c,R,k,col='#ffe14a',b='#ff9a1c'): return lamina([(-.45*k,1*k),(.30*k,1.05*k),(.02*k,.28*k),(.48*k,.34*k),(-.30*k,-1.1*k),(-.04*k,-.12*k),(-.50*k,-.16*k)],np.asarray(c,float),R,.10*k,col,b,.07*k)
+FRONTAL=np.stack([V3(1,0,0),V3(0,0,1),V3(0,-1,0)],1);TRASERO=np.stack([V3(-1,0,0),V3(0,0,1),V3(0,1,0)],1)

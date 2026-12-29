@@ -87,3 +87,5 @@ for s in 'LR':
 aro('p',1.90,.026,.0075,M2,alto=.014,mat='plas')
 calza(MA,'#2e1c14',punta=M3,talon=M2,vira=OR,cordon=CR,cana=.050,alto=.032,ancho=1.06,ojal=OR)
 termina();caraw(ojo=('#1a5a4a','#34b48a','#d0ffdc'),ceja='#a8441f',cg=.020,ct=.05,ca=.02,labio='#c4544e',labio2='#e08478',pecas=9,rubor=.42,bs='sonrisa',bw=.115,pest=1.0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'pluma')

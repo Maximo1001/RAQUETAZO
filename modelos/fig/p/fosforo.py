@@ -51,3 +51,5 @@ for s in 'LR':
     q=P[cuer][(wf[s][cuer]>.5)];sg=1 if s=='L' else -1;x0,y1,zb=q[:,0].mean(),q[:,1].max(),q[:,2].min();fijo([pluma1([x0+sg*.052,y1-.030,zb+.050+.024*j],[sg*.35,1,.42+.22*j],[sg,.1,0],.060-.006*j,.0125,[NA,AM,NA][j],pt=BL,curva=-.1,m=6) for j in range(3)],{'foot.'+s:1},'alasZ','tela')
 def mk(k,po,**q): return [po([(.185,.300),(.180,.335),(.198,.328),(.206,.375),(.222,.338),(.240,.352),(.246,.310),(.216,.285)],'#ff9a2a',.95),po([(.205,.300),(.206,.325),(.216,.338),(.228,.315),(.218,.298)],'#ffd43a',.95)] if k else [po([(-.285,.350),(-.200,.366),(-.200,.348),(-.285,.330)],'#fff6e8',.95),po([(-.255,.375),(-.235,.378),(-.225,.330),(-.245,.326)],'#fff6e8',.95)]
 termina();caraw(**{**HOMBRE,**dict(ojo=('#a03800','#ff8a1a','#fff08a'),ceja='#a01e20',cg=.026,ct=.08,ca=-.02,bs='sonrisa',bw=.13,colm=1,rubor=.24,pecas=4,eh=.076,pest=.6,labio='#c0685a',labio2='#e09080',lb=.7,marcas=mk)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'fosforo')

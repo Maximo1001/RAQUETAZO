@@ -64,3 +64,5 @@ cola([[0,.0,0],[0,.10,-.04],[.03,.17,-.18],[.05,.20,-.34],[.05,.21,-.46]],.024,M
 for i in range(12): a=i/12*2*PI_;o=np.array([np.cos(a),np.sin(a),0]);L.append((*tubo([b+[0,0,.03]+o*.006,b+o*.030+[0,0,-.030],b+o*.034+[0,0,-.090],b+o*.012+[0,0,-.160-.012*(i%3)]],lambda t,q:.0155*np.sin(PI_*np.clip(t*.72+.24,0,1))**.8+.001,m=6)[:2],[NE,M4,N2][i%3]))
 v,f,c=une(L);mete('borlonC',v,f,c,'pelo',None,wc=reparte('cola',v));X['unas']='#1c1418'
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=MA)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'astado')

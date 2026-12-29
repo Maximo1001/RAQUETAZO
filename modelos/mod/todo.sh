@@ -1,0 +1,3 @@
+# todo.sh id... : modelo, hoja, recolores, retrato e icono guardados -> /tmp/<id>_g.jpg y /tmp/<id>_r.png
+cd /home/claude/mod; bash hoja.sh "$@"; for i in "$@"; do [ $i = maximo ] || python3 recolor.py $i; done; L=""; for i in "$@"; do [ $i = maximo ] && continue; for k in 0 1; do [ -f /home/claude/rk5/assets/${i}_s$k.bin ] && L="$L ${i}_s$k"; done; done; bash /home/claude/meshopt/pon.sh $L | tail -n 4
+cd /home/claude/t; for i in "$@"; do timeout 200 python3 uno.py $i retrato guarda 2>&1 | grep -v KHR | tail -1; cp /tmp/u_retrato.png /tmp/${i}_r.png; done; cd /home/claude/meshopt && node junta.mjs >/dev/null

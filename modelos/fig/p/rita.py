@@ -58,3 +58,5 @@ for s in 'LR':
     q=P[cuer][(wf[s][cuer]>.5)];x0,y1,zb=q[:,0].mean(),q[:,1].max(),q[:,2].min();an=np.array([x0,y1,zb+.064]);L=[(*tubo([an+[np.sin(t)*.046,-.040+np.cos(t)*.062,0] for t in np.linspace(-2.0,2.0,19)],.0062,up=(0,0,1),m=6)[:2],ME),(*tubo([an+[0,.018,0],an+[0,.052,.004]],.0058,m=6)[:2],ME)];v,f=placa(np.zeros(3),estrella(.030,.42,8),.0035,giro(0,0,90));L+=[(v+an+[0,.062,.004],f,OR),(*elip(an+[0,.062,.004],(.008,.007,.007),6,9),ME)];fijo(L,{'foot.'+s:1},'espuela','metal')
 def mk(k,po,**q): return None if k else [po([(-.255,.330),(-.235,.342),(-.180,.285),(-.200,.272)],'#c0523e',.8),po([(-.200,.340),(-.180,.330),(-.232,.275),(-.250,.285)],'#c0523e',.8)]
 termina();caraw(ojo=('#1a5a3a','#3aa86e','#ccffc0'),ceja='#7a3a1c',cg=.021,ct=.07,labio='#b8483c',labio2='#dc7a6a',pecas=8,rubor=.36,bs='torcida',pest=1.0,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'rita')

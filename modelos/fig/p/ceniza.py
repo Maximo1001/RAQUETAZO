@@ -80,3 +80,5 @@ mari('ma0',O+T_([-.16,-.10,.115]),'head',1.15,(30,-20,20));mari('ma1',O+T_([.27,
 pant(N2,z1=.02,t1=1.90,off=.004,sim=None,arr=0,dec=.6,sub=0,nom='medias')
 funda2('p',1.62,1.98,.010,NE,nom='botin',suav=2,sub=0,dec=.7,gl=.3,mat='brillo',alto_=(RO,.0075,.013,'tela'));calza(NE,'#5a1420',punta=RO,talon=RO,vira=OR,cordon=RO,cana=.040,alto=.016,ancho=.86,afila=.9,taco=.050,puntera=.12,mat='brillo')
 termina();caraw(ojo=('#8a2a10','#f07a2a','#ffe0a0'),ceja='#3a1626',cg=.017,ct=.06,ca=.055,cy=.545,labio='#96142a',labio2='#cc3044',boca1='#4a0a18',parpado='#8a3050',pest=1.4,ab=.86,rubor=.16,lunar=(-.12,.13),bs='torcida')
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'ceniza')

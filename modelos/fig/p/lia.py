@@ -61,3 +61,5 @@ def mk(k,po,**q):
     if k: return [po([(s*.235,.345),(s*.205,.300),(s*.235,.240),(s*.265,.300)],c_,.95) for s,c_ in((1,'#fb4f98'),(-1,'#34c8d8'))]+[po([(s*.225,.560),(s*.205,.610),(s*.225,.690),(s*.245,.610)],c_,.95) for s,c_ in((1,'#fb4f98'),(-1,'#34c8d8'))]+[po([(np.sin(i*PI_/5)*(.030 if i%2==0 else .013)-.0,.660+np.cos(i*PI_/5)*(.036 if i%2==0 else .016)) for i in range(10)],'#ffd43a',.95)]
     return None
 termina();caraw(ojo=('#8a3a00','#f0982a','#fff0a0'),ceja='#2a2040',cg=.020,ct=.05,ca=.03,labio='#c03a66',labio2='#e86a90',rubor=.45,rub='#ff5a88',bs='sonrisa',bw=.12,eh=.088,R=.074,pest=1.3,parpado='#5ad8e4',marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'lia')

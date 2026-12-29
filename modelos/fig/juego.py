@@ -3,12 +3,14 @@ import sys,json,struct,importlib
 mod,ID=sys.argv[1],sys.argv[2];m_=importlib.import_module(mod);globals().update({k:v for k,v in vars(m_).items() if not k.startswith('__')})
 import os
 SKN=os.environ.get('SKIN');CADS={}
-if SKN is not None: # las skins usan el taller comun: se le pasa el cuerpo de este personaje
+if True: # las skins usan el taller comun: se le pasa el cuerpo de este personaje
     import taller as TA,viste;TA.cuerpo('rumi',g='f',mus=.5,peso=.35,pier=.55,hom=-.3,cint=.3,H=globals().get('H',.262))
     for k in('P','HU','B','W','iH','wh','wa','wf','FB','cuer','T'): setattr(TA,k,globals()[k])
     TA.wl={s:W[:,[i for i,b in enumerate(B) if TA.baja(b,'upperleg01.'+s)]].sum(1) for s in 'LR'};h0_=bon('head');TA.O=np.array([0,h0_[1]+.012,h0_[2]-.074*TA.HC/.272]);TA.z_cad=bon('upperleg01.L')[2];TA.z_pec=bon('shoulder01.L')[2];TA.TP=P[cuer][(wa['L']+wa['R']<.45)[cuer]&(wh<.3)[cuer]];TA.cw0=TA.TP[np.abs(TA.TP[:,2]-TA.z_cad)<.02][:,1].mean();TA.X['N']=TA.normales(P,FB);TA.OB.clear();TA.cabeza();TA.OB.clear();TA.CADS.clear();import cara as _c
     for o in OB: TA.OB.append({**dict(wc=None,dec=0,torso=False,gl=None,nv=0),**o,'C':o['C'] if o['C'] is not None else np.tile(hx('#f6c49c'),(len(o['V']),1)),'m':'cara' if o['n']=='cabeza' else 'piel' if o['n']=='piel' else 'pelo' if o['n']=='pelo' else o['m']})
-    viste.aplica(TA,'rumi',int(SKN));OB=TA.OB;CADS=TA.CADS
+    if SKN is not None: viste.aplica(TA,'rumi',int(SKN))
+    else: sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(TA,'rumi')
+    OB=TA.OB;CADS=TA.CADS
 ESC=1.10;G=lambda v:np.stack([-np.asarray(v)[...,0],np.asarray(v)[...,2],np.asarray(v)[...,1]],-1)
 BON=['pelvis','chest','head','uaR','faR','haR','uaL','faL','haL','thR','shR','ftR','thL','shL','ftL','deR','ddR','inR','idR','puR','deL','ddL','inL','idL','puL']
 # ---- hueso de MakeHuman -> hueso del juego
@@ -86,7 +88,7 @@ _kv={}
 for o in OB:
     _kv[o['n']]=_kv.get(o['n'],0)+1
     if _kv[o['n']]>1: o['n']+=f'~{_kv[o["n"]]}'
-    if SKN is not None and o['n'].startswith('sk'): KL[o['n']]={'piel':1,'pelo':6,'metal':2,'luz':4}.get(o['m'],0)
+    if o['n'].startswith(('sk','n_')): KL[o['n']]={'piel':1,'pelo':6,'metal':2,'luz':4}.get(o['m'],0)
 for o in OB:
     n=o['n'];Vv=o['V'];w=o['w'] if o['w'] is not None else (pw(Vv) if n!='falda' else pw(Vv,solo={'spine05':1}));Q=piel(Vv,w,B,MM);gw=w@A_J
     if n in('camiseta','chaqueta','elastico','lazo'): # ropa del torso: sin tirones de brazo ni de cuello
@@ -131,7 +133,7 @@ for n,ob in SAL:
     me.color_attributes.active_color=me.color_attributes.new('AO','FLOAT_COLOR','POINT')
 S_.render.engine='CYCLES';S_.cycles.samples=48;S_.render.bake.target='VERTEX_COLORS';S_.world.light_settings.distance=.16
 for n,ob in SAL: bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.bake(type='AO')
-Ps,Ns,Cs,Ks,Fs,SI,SW,IX=[[] for _ in range(8)];b=0;pid=20
+Ps,Ns,Cs,Ks,Fs,SI,SW,IX=[[] for _ in range(8)];b=0;pid=20;PID_=[];INFO_={o['n']:o for o in OB}
 for n,ob in SAL:
     me=ob.data;me.calc_loop_triangles();nv=len(me.vertices);nl=len(me.loops);g=lambda a,k,m:(lambda x:(a.foreach_get(k,x),x.reshape(-1,m))[1])(np.empty(len(a)*m));v=g(me.vertices,'co',3);nn=g(me.vertex_normals,'vector',3);vi=g(me.loops,'vertex_index',1).astype(int).ravel()
     c=g(me.color_attributes['Col'].data,'color',4)[:,:3];c=np.where(c<=.0031308,c*12.92,1.055*np.clip(c,0,None)**(1/2.4)-.055);ao=g(me.color_attributes['AO'].data,'color',4)[:,:3].mean(1);ao=np.clip(ao/max(np.percentile(ao,80),.15),0,1)**.6
@@ -149,11 +151,13 @@ for n,ob in SAL:
     for q in me.vertices:
         for z in q.groups: W_[q.index,nm[z.group]]=z.weight
     o2=np.argsort(-W_,1)[:,:2];w2=np.take_along_axis(W_,o2,1);w2/=np.maximum(w2.sum(1,keepdims=True),1e-6)
-    kl=KL.get(n,0);gl=.5 if n in('gafas','lazo','adornos','zapaL','zapaR') else 0 if kl else .0515 if n in('falda','camiseta') else .058;pid+=1;print(n,len(T),end=' ')
+    kl=KL.get(n,0);gl=.5 if n in('gafas','lazo','adornos','zapaL','zapaR') else 0 if kl else .0515 if n in('falda','camiseta') else .058;pid+=1;PID_.append(bool(INFO_.get(n,{}).get('fj',INFO_.get(n,{}).get('m','tela') in('piel','cara','pelo','luz') or n.startswith(('globo','brillo','ceja','parpado')))));print(n,len(T),end=' ')
     Ps.append(v);Ns.append(nn);Cs.append(np.clip(c,0,1));Ks.append(np.stack([np.full(nv,pid/255),np.full(nv,kl/255),ao,np.full(nv,gl)],1));Fs.append(uv);SI.append(o2);SW.append(w2);IX.append(T+b);b+=nv
 cat=np.concatenate;P_=cat(Ps);nt=sum(map(len,IX));print('\nTRI',nt,'VERT',b,'y',P_[:,1].min(),P_[:,1].max(),'suelo',-O_['pel'])
 R['cue']=np.column_stack([np.eye(3),CU0]);print('cuello',CU0.round(3),CU1.round(3),R['head'][:,3].round(3))
 rest={k:np.round(np.concatenate([np.vstack([R[k],[0,0,0,1]])[:,i] for i in range(4)]),5).tolist() for k in R}
 hd=json.dumps(dict(v=b,t=nt,O={k:round(float(v),5) for k,v in O_.items()},rest=rest,cuello=[CU0.round(5).tolist(),CU1.round(5).tolist()],telas=TEL,extra=EX)).encode();hd+=b' '*((-len(hd))%4)
+import os
+if not os.path.exists(f'/home/claude/mod/pid_{ID}.json') or not os.path.isdir(f'/home/claude/mod/m_{ID}') or 1: json.dump(PID_,open(f'/home/claude/mod/pid_{ID}.json','w')) if SKN is None else 0
 u8=lambda a:np.round(a*255).astype('u1').tobytes()
 with open(f'/home/claude/rk5/assets/{ID}'+(f'_s{SKN}' if SKN is not None else '')+'.bin','wb') as f: f.write(struct.pack('<I',len(hd))+hd+np.round(P_*20000).astype('<i2').tobytes()+np.round(cat(Fs)*20000).astype('<i2').tobytes()+cat(IX).astype('<u2').tobytes()+(b'\0\0' if nt*3%2 else b'')+np.round(cat(Ns)*127).astype('i1').tobytes()+u8(cat(Cs))+u8(cat(Ks))+cat(SI).astype('u1').tobytes()+u8(cat(SW)))

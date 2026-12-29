@@ -86,3 +86,5 @@ for s in 'LR':
     w=bon('wrist.'+s);k3=bon('finger3-1.'+s);k2=bon('finger2-1.'+s);k5=bon('finger5-1.'+s);d=nor(k3-w);kk=nor((k5-k2)-((k5-k2)@d)*d);n=np.cross(d,kk);n=n if n@(bon('finger3-3.'+s)-k3)<0 else -n;R=np.column_stack([kk,d,n]);p=w*.45+k3*.55+n*.030;roca('dorsoG'+s,{'wrist.'+s:1},[(p,[.050,.046,.016],R,GC)],n=200,s=41,rd=.008);fijo([(*tubo([p+n*.0175+R@np.array(a) for a in L_],.0052,m=5)[:2],AM) for L_ in([[-.026,-.02,0],[0,.02,0],[.026,-.02,0]],[[0,.02,0],[0,-.03,0]])],{'wrist.'+s:1},'runaM','luz')
 cuelloB(.070,G4,z_=.98);X['unas']=GC;X['suela']=0;sincuerpo(False)
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=GR)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'gravo')

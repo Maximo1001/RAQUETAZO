@@ -1,3 +1,4 @@
+import sys;sys.path.insert(0,'/home/claude/mod')
 cuerpo('maximo',g='m',mus=.66,peso=.28,pier=.30,hom=.22,cint=.45,H=.300,piel='#c98a5e',baj=.070,mano=.45)
 cabeza(mand=1.10,menton=1.14,moflete=.96,nariz=1.0,narizx=1.15,labio=.8,ceno=.45,pomulo=.45)
 TE,TO,CR,LA,PA,PO,RO,CU,CO,OR='#1f7a80','#175c64','#fbf4ea','#f6eee2','#5d5470','#4a4260','#d8323a','#8a5a34','#5e3a22','#e8c060'
@@ -72,3 +73,5 @@ q=sobre(0,.700,.218);AC+=[(*placa(q,[(-.029,-.014),(.029,-.014),(.029,.015),(-.0
 for i,(dx,l) in enumerate([(.03,.26),(-.012,.33)]): cinta(f'tira{i}','head',[b,b+[dx,.06,-.01],b+[dx*2,.11,-.02-l*.5],b+[dx*2.6,.13,-.02-l]],.024,RO,th=.20,g=4.2,k=4,d=.93,up=(1,0,0),seg=4,pt='#a81e2c')
 cab([(*torno(sobre(-90,.33,.02)+[-.002,-.004,-.022],[(-.004,.0075),(.004,.0075)],8,giro(0,90)),OR)],'aro','metal')
 termina();caraw(**{**HOMBRE,**dict(ojo=('#0f5a5a','#2aa89a','#b8f6d8'),piel='#c98a5e',ceja='#2c1a12',cg=.027,ct=.055,cy=.522,eh=.076,R=.069,ab=.88,bs='media',pecas=2,rubor=.20,marcas=lambda k,tr,**q:tr([(.262,.520),(.238,.565)],.012,'#c98a5e') if k else None)})
+
+import puente;puente.suma(sys.modules['taller'],'maximo')

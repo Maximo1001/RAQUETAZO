@@ -134,7 +134,7 @@ for n,ob in SAL:
     me.color_attributes.active_color=me.color_attributes.new('AO','FLOAT_COLOR','POINT')
 S_.render.engine='CYCLES';S_.cycles.samples=48;S_.render.bake.target='VERTEX_COLORS';S_.world.light_settings.distance=.16
 for n,ob in SAL: bpy.ops.object.select_all(action='DESELECT');ob.select_set(True);bpy.context.view_layer.objects.active=ob;bpy.ops.object.bake(type='AO')
-Ps,Ns,Cs,Ks,Fs,SI,SW,IX=[[] for _ in range(8)];b=0;pid=20
+Ps,Ns,Cs,Ks,Fs,SI,SW,IX=[[] for _ in range(8)];b=0;pid=20;PID_=[];INFO_={o['n']:o for o in OB}
 for n,ob in SAL:
     me=ob.data;me.calc_loop_triangles();nv=len(me.vertices);nl=len(me.loops);g=lambda a,k,m:(lambda x:(a.foreach_get(k,x),x.reshape(-1,m))[1])(np.empty(len(a)*m));v=g(me.vertices,'co',3);nn=g(me.vertex_normals,'vector',3);vi=g(me.loops,'vertex_index',1).astype(int).ravel()
     c=g(me.color_attributes['Col'].data,'color',4)[:,:3];c=np.where(c<=.0031308,c*12.92,1.055*np.clip(c,0,None)**(1/2.4)-.055);ao=g(me.color_attributes['AO'].data,'color',4)[:,:3].mean(1);ao=np.clip(ao/max(np.percentile(ao,80),.15),0,1)**.6
@@ -152,7 +152,7 @@ for n,ob in SAL:
     for q in me.vertices:
         for z in q.groups: W_[q.index,nm[z.group]]=z.weight
     o2=np.argsort(-W_,1)[:,:2];w2=np.take_along_axis(W_,o2,1);w2/=np.maximum(w2.sum(1,keepdims=True),1e-6)
-    kl=KL.get(n,0);gl=INFO[n]['gl'] if INFO[n]['gl'] is not None else .5 if INFO[n]['m'] in('plas','brillo') else 0 if kl else .0515;pid+=1;print(n,len(T),end=' ')
+    kl=KL.get(n,0);gl=INFO[n]['gl'] if INFO[n]['gl'] is not None else .5 if INFO[n]['m'] in('plas','brillo') else 0 if kl else .0515;pid+=1;PID_.append(bool(INFO_.get(n,{}).get('fj',INFO_.get(n,{}).get('m','tela') in('piel','cara','pelo','luz') or n.startswith(('globo','brillo','ceja','parpado')))));print(n,len(T),end=' ')
     Ps.append(v);Ns.append(nn);Cs.append(np.clip(c,0,1));Ks.append(np.stack([np.full(nv,pid/255),np.full(nv,kl/255),ao,np.full(nv,gl)],1));Fs.append(uv);SI.append(o2);SW.append(w2);IX.append(T+b);b+=nv
 cat=np.concatenate;P_=cat(Ps);nt=sum(map(len,IX));print('\nTRI',nt,'VERT',b,'y',P_[:,1].min(),P_[:,1].max(),'suelo',-O_['pel'])
 R['cue']=np.column_stack([np.eye(3),CU0]);print('cuello',CU0.round(3),CU1.round(3),R['head'][:,3].round(3))
@@ -169,5 +169,7 @@ if _mp: TRO['m']=max(TRO['m'],min(.19,max(_mp)+.026))
 print('tronco',{k:round(v,3) for k,v in TRO.items()})
 rest={k:np.round(np.concatenate([np.vstack([R[k],[0,0,0,1]])[:,i] for i in range(4)]),5).tolist() for k in R}
 hd=json.dumps(dict(v=b,t=nt,O={k:round(float(v),5) for k,v in O_.items()},rest=rest,tr=TRO,cuello=[CU0.round(5).tolist(),CU1.round(5).tolist()],telas=TEL,extra=EX,gestos=GP)).encode();hd+=b' '*((-len(hd))%4)
+import os
+if not os.path.exists(f'/home/claude/mod/pid_{ID}.json') or not os.path.isdir(f'/home/claude/mod/m_{ID}') or 1: json.dump(PID_,open(f'/home/claude/mod/pid_{ID}.json','w')) if SKN is None else 0
 u8=lambda a:np.round(a*255).astype('u1').tobytes()
 with open(f'/home/claude/rk5/assets/{ID}'+(f'_s{SKN}' if SKN is not None else '')+'.bin','wb') as f: f.write(struct.pack('<I',len(hd))+hd+np.round(P_*20000).astype('<i2').tobytes()+np.round(cat(Fs)*20000).astype('<i2').tobytes()+cat(IX).astype('<u2').tobytes()+(b'\0\0' if nt*3%2 else b'')+np.round(cat(Ns)*127).astype('i1').tobytes()+u8(cat(Cs))+u8(cat(Ks))+cat(SI).astype('u1').tobytes()+u8(cat(SW)))

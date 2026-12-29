@@ -85,3 +85,5 @@ piesE(MA,M2,M4,ancho=.92,largo=1.02,garra=.010,mat='tela')
 for s in 'LR': r=rama(s,'p');fijo(musgo([r(1.92)+np.array([np.sin(a)*.040,-.004-np.cos(a)*.044,0]) for a in np.linspace(0,2*PI_,9)],.0145,(VE,V3,V4),11,3),{'foot.'+s:.5,'lowerleg01.'+s:.5},'musgoP','tela')
 def mk(k,po,**q): return [po([(s*.255,.355),(s*.285,.325),(s*.268,.262),(s*.240,.312)],'#8ccc44',.9) for s in(1,-1)]+[po([(s*.215,.300),(s*.235,.285),(s*.225,.245),(s*.205,.275)],'#4a9a3a',.85) for s in(1,-1)]+[po([(0,.700),(.011,.665),(0,.615),(-.011,.665)],'#8ccc44',.9)]+[po([(s*.020,.665),(s*.040,.655),(s*.046,.625),(s*.026,.640)],'#4a9a3a',.85) for s in(1,-1)]
 termina();caraw(ojo=('#2a6a1a','#8ad02a','#f8ffb0'),ceja='#2a6438',cg=.020,ct=.08,ca=.030,labio='#a04a4a',labio2='#cc7468',parpado='#a8d050',nariz='#8c6238',rub='#f07a6a',rubor=.32,bs='sonrisa',pest=1.2,pecas=4,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'sauce')

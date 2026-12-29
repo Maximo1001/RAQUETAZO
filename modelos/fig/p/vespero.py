@@ -1,3 +1,4 @@
+import sys;sys.path.insert(0,'/home/claude/mod')
 cuerpo('vespero',g='m',edad=.15,mus=.62,peso=.20,pier=.60,hom=.45,cint=.55,H=.282,piel='#ead6d0',baj=.066,mano=.5)
 cabeza(mand=1.0,menton=1.16,moflete=.92,nariz=1.2,labio=.7,ceno=.6,pomulo=1.25)
 NO,N2,RO,R2,OR,ON,BL,PE,P2,P3='#1b1a3a','#2c2a58','#8a1a36','#5a1026','#f0be3c','#b07a1e','#fbf7ff','#e8e3f2','#cfc6e2','#ffffff'
@@ -37,12 +38,6 @@ for i in range(4):
 fijo(G_,'spine01','chorrera','tela');p=frente(1.09,0,.040);fijo([(*torno(p,[(-.004,.021),(.004,.022),(.008,.016)],14,giro(90)),OR)]+[(*elip(p+[np.sin(a)*.021,0,np.cos(a)*.021],.0045,5,7),ON) for a in np.linspace(0,2*PI_,9)[:-1]],'spine01','broche','metal');fijo([(*elip(p+[0,-.008,0],(.012,.008,.015),7,11),'#e02a48')],'spine01','rubi','brillo')
 # cuello alto de dos caras con ribete y puntas
 cuelloV([(.100,.0),(.122,.055),(.172,.115),(.205,.150)],NO,RO,canto=OR,ab=2.15,ond=.060,rc=.0075)
-# ---- hombreras de plumas negras con remate dorado
-for s,q in(('L',1),('R',-1)):
-    a0=bon('upperarm01.'+s);L=[]
-    for j,(n_,l_,w_,dz) in enumerate(((9,.150,.026,-.004),(8,.115,.024,.018),(6,.080,.022,.036))):
-        for i in range(n_): t=(i/(n_-1)-.5)*2.3;dd=nor([q*np.cos(t)*.9,np.sin(t),.10+.16*j]);b0=a0+[q*(-.012),0,.040+dz]+dd*.020;LL=spl([b0,b0+dd*l_*.5+[0,0,.026],b0+dd*l_+[0,0,-.018]],7);v,f,t_,_=tubo(LL,lambda t_,qq:(w_*np.sin(PI_*np.clip(t_*.80+.18,0,1))**.75+.001)*np.sqrt(1/((np.cos(qq)/.16)**2+np.sin(qq)**2)),up=(0,0,1),m=4);L.append((v,f,np.where((t_>.80)[:,None],hx(OR if j==0 and i%2==0 else '#5a56a0'),hx(N2 if (i+j)%2 else NO))))
-    fijo(L,{'upperarm01.'+s:.75,'shoulder01.'+s:.25},'plumas','tela');c0=a0+[-q*.016,0,.070];R=giro(0,q*16,0);fijo([(*torno(c0,[(-.012,.050),(.0,.058),(.010,.048),(.020,.026),(.024,0)],18,R),OR),(*torno(c0,[(-.014,.058),(-.006,.063),(.002,.058)],18,R),ON),(*elip(c0+R@np.array([0,0,.026]),(.013,.013,.010),6,10),'#e02a48')],{'upperarm01.'+s:.75,'shoulder01.'+s:.25},'remate','metal')
 fijo([(*tubo(spl([[-.165,bon('neck01')[1]-.055,Z(1.10)],frente(.92,-.09,.045),frente(.84,0,.050),frente(.92,.09,.045),[.165,bon('neck01')[1]-.055,Z(1.10)]],24),lambda t,q:.0052*(1+.5*np.sin(t*150)),m=6)[:2],OR)],'spine01','cadena','metal')
 # ---- capa pesada y faldones con cenefa
 def bor(t,a,v): d=np.degrees(a)%360;return np.where((t>.93)[:,None],hx(OR),np.where(((t>.84)&(t<.87))[:,None],hx(OR),np.where(((t>.84)&(np.sin(a*30)>.2))[:,None],hx(ON),hx(NO))))
@@ -56,3 +51,5 @@ for s in 'LR': funda2('p',1.02,1.20,.030,RO,lados=s,alto_=(OR,.006,.009,'metal')
 calza('#1c1a34','#0c0c18',punta='#2c2a58',vira=OR,cordon=None,cana=.030,alto=.030,ancho=1.0,puntera=.018,afila=.5,dientes=0,taco=.012)
 for s in 'LR': an=bon('foot.'+s);fijo([(*tubo([an+[-.038,-.03,.0],an+[-.034,.03,.004],an+[0,.056,.006],an+[.034,.03,.004],an+[.038,-.03,0]],.0048,m=5)[:2],OR),(*tubo([an+[0,.056,.006],an+[0,.084,.010]],.0045,m=5)[:2],OR),(*placa(an+[0,.092,.010],estrella(.016,.45,6),.004,giro(0,0,90)),OR)],{'foot.'+s:1},'espuela','metal')
 termina();caraw(**{**HOMBRE,**dict(ojo=('#7a0c20','#e8382c','#ffd86a'),ceja='#b8accc',cg=.018,cy=.518,ct=.075,ca=.026,eh=.064,inc=.046,R=.060,ab=.80,bs='torcida',boca1='#5a1a2a',lb=.55,labio='#a86a74',labio2='#c88a90',ojeras=1,arrugas=0,rubor=0,pest=.7,frunce=1,colm=1,parpado='#7a3a6a')})
+
+import puente;puente.suma(sys.modules['taller'],'vespero')

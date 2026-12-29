@@ -59,3 +59,5 @@ def mk(k,po,**q):
     if k: return [po([(s*.310,.372),(s*.205,.338),(s*.215,.322),(s*.310,.332)],'#fff0c8',.95) for s in(1,-1)]+[po([(s*.310,.312),(s*.220,.290),(s*.228,.276),(s*.310,.280)],'#fff0c8',.95) for s in(1,-1)]+[po([(-.016,.745),(.020,.745),(.006,.700),(.022,.700),(-.014,.625),(-.004,.682),(-.020,.682)],'#ffec5a',.98)]+[po([(s*.050,.715),(s*.066,.708),(s*.078,.655),(s*.066,.655)],'#fff0c8',.95) for s in(1,-1)]
     return None
 termina();caraw(ojo=('#8a5a00','#ffcc2e','#fff8b0'),pup=.34,ceja='#fbf6fa',cg=.032,ct=.11,cy=.520,labio='#7a1220',labio2='#b02a38',boca1='#4a0812',colm=1,bw=.13,nariz='#8a1c20',linea='#8a2024',pliegue='#b03234',rubor=0,bs='sonrisa',pest=1.0,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'kagura')

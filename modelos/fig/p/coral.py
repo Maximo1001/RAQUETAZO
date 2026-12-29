@@ -83,3 +83,5 @@ pant(TE,z1=.02,t1=1.95,off=.004,sim=None,arr=0,dec=.6,sub=0,nom='medias',gl=.24,
 calza(CO,OR,punta=PR,talon=C2,vira=OR,cordon=None,cana=.040,alto=.018,ancho=.88,afila=.7,taco=.035,puntera=.08,mat='brillo');[fijo(concha(np.array([bon('foot.'+s)[0],bon('foot.'+s)[1]-.062,P[cuer][(wf[s][cuer]>.5)][:,2].min()+.098]),FR@giro(-38),.030,T4,TE,n=7),{'foot.'+s:1},'conchaZ','brillo') for s in 'LR']
 def mk(k,po,**q): return [po([(x+dx,u+.012),(x+dx+.011,u),(x+dx,u-.012),(x+dx-.011,u)],c_,.9) for s in(1,-1) for x,dx,u,c_ in((s*.225,0,.335,'#5ad8cc'),(s*.255,0,.312,'#8ed0ff'),(s*.232,0,.288,'#5ad8cc'),(s*.268,0,.340,'#b4f4e8'))] if k else None
 termina();caraw(ojo=('#1a5a9a','#3ac0e8','#e0fff8'),ceja='#d8648c',cg=.017,ct=.03,ca=.02,labio='#d83e66',labio2='#f88aa0',parpado='#7ae8d8',rubor=.42,rub='#ff7a9a',bs='sonrisa',pest=1.5,eh=.090,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'coral')

@@ -30,8 +30,13 @@ for a in range(108,253,24):
 for s in(1,-1):
     b=np.array([s*.094,.046,.905*H]);pon((*elip(b+[s*.012,.004,.006],(.034,.034,.034),7,10),RUB2));no='c'+('L' if s>0 else 'R');e=np.array([s,1,1]);LL=.56
     CA[no]=np.array([b+e*[.045,.006,.035],b+e*[.128,.044,.0],b+e*[.150,.072,-.14],b+e*[.152,.084,-.28],b+e*[.156,.084,-.42],b+e*[.152,.076,-.58]])
+    # tirabuzones gordos que se abrazan: volumen de verdad, puntas rosas que se abren
+    ce=spl(np.vstack([[b],CA[no]]),60);tt=np.linspace(0,1,40)
     for i in range(9):
-        q=i/8*2*PI_ if i<8 else 0;R_=1 if i<8 else .1;d=np.array([np.cos(q),np.sin(q)])*R_;L0=LL+.07*np.sin(i*2.3);sa=.138
-        p=[b,b+e*[.052,.004+.022*d[1],.044+.010*d[0]],b+e*[sa*.80+.024*d[0],.040+.044*d[1],.018+.034*d[0]],b+e*[sa+.046*d[0],.072+.062*d[1],-L0*.28],b+e*[sa*.98+.066*d[0],.084+.074*d[1],-L0*.56],b+e*[sa*1.08+.050*d[0],.082+.058*d[1],-L0*.82],b+e*[sa*1.0+.030*d[0]+.03*np.sin(i*1.7),.068+.036*d[1],-L0*1.05]]
-        rosa=i in(2,6);pon(gordo(np.array(p),.052,.030,col=PK if rosa else RUB,pt=hx('#ff9ad2') if rosa else PK,g0=.56+.06*(i%3),g1=.84+.05*(i%2),n=11,ref=b+e*[sa*.97,.036,-L0*.5],pr=lambda t:.42+.72*np.sin(PI_*np.clip(t*.92+.03,0,1))**.8),no)
+        nu_=i==8;ph0=i/8*2*PI_+(.3 if s>0 else -.3);lar=1.0 if nu_ else .84+.16*np.sin(i*2.4+1);tz=tt*lar;C0=np.stack([np.interp(tz,np.linspace(0,1,60),ce[:,k]) for k in range(3)],1)
+        gi=ph0+s*tz*5.2;Ro=np.zeros(40) if nu_ else .012+.062*np.sin(PI_*np.clip(tz*.86+.10,0,1))**.85;Tg=np.gradient(C0,axis=0);Tg/=np.linalg.norm(Tg,axis=1,keepdims=True);X_=np.cross(Tg,[0,1.,0]);X_/=np.linalg.norm(X_,axis=1,keepdims=True);Y_=np.cross(Tg,X_)
+        L_=C0+X_*(np.cos(gi)*Ro)[:,None]+Y_*(np.sin(gi)*Ro)[:,None]+e*np.array([1,0,0])*(np.clip((tt-.86)/.14,0,1)**2*.050*(1+.5*np.cos(ph0)))[:,None]+np.array([0,0,1.])*(np.clip((tt-.90)/.10,0,1)**2*.022)[:,None]
+        m=12;R1_=(.030+.0125*np.sin(PI_*tt)**.8)*(1-suave((tt-.72)/.28)*.96)*(.55+.45*suave(tt/.12));an=np.linspace(0,2*PI_,m,endpoint=False);T_=np.gradient(L_,axis=0);T_/=np.linalg.norm(T_,axis=1,keepdims=True);nA=L_-C0 if not nu_ else X_;nA=nA-(nA*T_).sum(1,keepdims=True)*T_;nA/=np.linalg.norm(nA,axis=1,keepdims=True)+1e-9;nB=np.cross(T_,nA)
+        sr=1+.13*np.cos(an*3+.4);Q_=(L_[:,None]+R1_[:,None,None]*(np.cos(an)*sr)[None,:,None]*nA[:,None]*.92+R1_[:,None,None]*(np.sin(an)*sr)[None,:,None]*nB[:,None]*1.15).reshape(-1,3);f_=[(a*m+j_,a*m+(j_+1)%m,(a+1)*m+(j_+1)%m,(a+1)*m+j_) for a in range(39) for j_ in range(m)]+[tuple(range(m))[::-1],tuple(39*m+j_ for j_ in range(m))]
+        TT=np.repeat(tt,m);AN=np.tile(an,40);rosa=i in(1,5);bs=PK if rosa else RUB;c=np.tile(bs,(len(Q_),1));lu=np.cos(AN);c=mix(c,CLARO if not rosa else hx('#ffb8de'),.75*suave((lu-.55)/.35)*(np.abs(np.sin(TT*9+i))>.25));c=mix(c,np.array(RUB2 if not rosa else hx('#d8408c')),.85*suave((-lu-.15)/.5));k_=suave((TT+.03*np.cos(AN*3)-.60-.05*np.sin(i*1.9))/.16);pt_=mix(np.tile(PK,(len(Q_),1)),hx('#ffb0dc'),.8*suave((lu-.5)/.35));pt_=mix(pt_,hx('#c8357e'),.8*suave((-lu-.15)/.5));c=mix(c,pt_,k_);pon((Q_,f_,np.clip(c,0,1)),no)
 v,f,c=une(PL);mete('pelo',v+O,f,c,'pelo',hw(v));CAD_PELO=(GR,CA,O)

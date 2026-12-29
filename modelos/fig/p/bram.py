@@ -48,3 +48,5 @@ funda2('p',1.16,2.0,.030,NE,nom='botaA',sub=1,dec=.5,arr=.8,gl=.28,mat='plas',al
 calza(NE,'#8a5a14',punta=NE,talon='#3a3648',vira=AM,cordon=None,cana=.050,alto=.040,ancho=1.26,mat='brillo')
 def mk(k,po,E,**q): return [E(0,.262,.060,.040,'#e85a4a',.55,'b2')]
 termina();caraw(**{**HOMBRE,**dict(ojo=('#1a3a6a','#4a92d8','#d0f0ff'),ceja='#f0ecf0',cg=.001,cy=.525,ct=.02,eh=.060,R=.054,arrugas=2,rubor=.60,rub='#e8604a',bs='sonrisa',pest=.4,marcas=mk)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'bram')

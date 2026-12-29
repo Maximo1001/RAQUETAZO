@@ -71,3 +71,5 @@ for s in 'LR':
     for k in range(1,6): h,t,_=HU[f'finger{k}-3.{s}'];fijo([(*elip(h*.35+t*.65,(.0170,.0170,.0170),7,10),NA)],{f'finger{k}-3.{s}':1},'yemaC','plas')
 cuelloB(.070,B3,z_=.98,anill=.08)
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel='#2a2350')
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'cometa')

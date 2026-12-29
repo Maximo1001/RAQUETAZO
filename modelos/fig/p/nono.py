@@ -64,3 +64,5 @@ for s in(1,-1): ribete([espalda(1.0,s*.100,.030),[s*.150,bon('neck01')[1]+.0,Z(1
 cola([[0,.03,-.05],[0,.09,-.06],[.02,.15,-.03],[.03,.19,.02]],.020,PI,k=9)
 calza('#8a5834',CO,punta=ME,talon='#6a4026',lengua=C3,vira=CO,cordon=AM,cana=.080,alto=.036,ancho=1.20,ojal=OR)
 termina();caraw(ojo=('#1a1420','#4a3a5a','#c8b0e0'),piel=FU,sinojos=1,sinceja=1,sinboca=1,sinnariz=1,rubor=0,pest=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'nono')

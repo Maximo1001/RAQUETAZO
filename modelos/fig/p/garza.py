@@ -81,3 +81,5 @@ X['suela']=0
 # ---- manos con guante de seda rojo hasta el codo y uñas doradas
 funda2('b',1.20,2.40,.0055,RO,nom='guanteG',suav=2,sub=1,dec=.6,bajo=(OR,.0035,.005,'metal'));X['unas']=OR;garras(OR,.018)
 termina();caraw(sinojos=1,sinceja=1,sinboca=1,sinnariz=1,piel=BL,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'garza')

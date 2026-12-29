@@ -66,3 +66,5 @@ for s in 'LR':
 funda2('b',1.90,9,.0055,BL,nom='guanteH',suav=2,sub=0,dec=.55);calza(NE,'#14101c',punta=NE,talon=NE,vira='#4a4260',cordon=None,cana=.050,alto=.022,ancho=.98,afila=.35,taco=.018,mat='brillo')
 def mk(k,po,**q): return None if k else [po([(-.140,.600),(-.110,.600),(-.165,.490),(-.180,.490)],'#b4705c',.85),po([(-.205,.330),(-.180,.330),(-.215,.250),(-.232,.250)],'#b4705c',.85)]
 termina();caraw(**{**HOMBRE,**dict(ojo=('#3a3e58','#7a8eb0','#e4f2f8'),ceja='#2c2634',cg=.030,ct=.12,cy=.530,ca=.05,eh=.062,R=.056,ab=.82,bs='seria',arrugas=1.1,rubor=.24,pest=.5,marcas=mk)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'hollin')

@@ -96,3 +96,5 @@ for s in 'LR':
 aro('b',.86,.010,.0085,OR,alto=.015,mat='metal');aro('b',.92,.008,.0055,TU,alto=.009);pant(R2,z1=.04,t1=.34,off=.006,sim=None,arr=0,dec=.7,sub=0,nom='short');X['suela']=.004
 def mk(k,po,**q): return [po([(s*.305,u),(s*.165,u+.004),(s*.165,u-.012),(s*.305,u-.018)],c,.95) for s in(1,-1) for u,c in((.330,'#dc3e30'),(.300,'#2cb8ac'))]+[po([(s*.300,u),(s*.270,u+.002),(s*.270,u-.010),(s*.300,u-.012)],'#f4c044',.95) for s in(1,-1) for u in(.268,)] if k else [po([(-.012,.120),(.012,.120),(.009,.040),(-.009,.040)],'#2cb8ac',.9)]
 termina();caraw(ojo=('#1a5a4a','#2cc8a4','#d0ffd8'),ceja='#1c1212',cg=.024,ct=.09,ca=.0,labio='#a03a30',labio2='#cc6a56',rubor=.20,bs='sonrisa',pest=1.0,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'itzel')

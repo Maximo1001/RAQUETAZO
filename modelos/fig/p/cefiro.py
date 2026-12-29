@@ -56,3 +56,5 @@ calza(BL,'#8f7ae8',punta=AZ,talon=AZ,vira=OR,cordon=None,cana=.034,alto=.030,anc
 for s in 'LR': q=P[cuer][(wf[s][cuer]>.5)];x0=q[:,0].mean();p=np.array([x0,q[:,1].min()-.030,q[:,2].min()+.030]);fijo([(*tubo(spl([p+[0,.030,-.010],p+[0,-.008,.004],p+[0,-.018,.030],p+[0,.0,.046],p+[0,.012,.034]],12),lambda t,qq:.0145*(1-t)**.7+.003,up=(1,0,0),m=8)[:2],OR)],{'foot.'+s:1},'puntaZ','tela')
 def mk2(k,po,**q): return [po([(-.012+x,.700-abs(x)*.9),(x+.0,.712-abs(x)*.9),(.012+x,.700-abs(x)*.9),(x+.004,.640-abs(x)*.3),(x-.004,.640-abs(x)*.3)],c_,.95) for x,c_ in((0,'#4f8ede'),(.034,'#8ae0e4'),(-.034,'#8ae0e4'))]+[po([(s*.150,.302),(s*.235,.322),(s*.262,.352),(s*.205,.322)],'#8f7ae8',.75) for s in(1,-1)]
 termina();caraw(**{**HOMBRE,**dict(ojo=('#3a4ac0','#7aaeff','#ecfbff'),ceja='#b4bce0',cg=.018,ct=.06,ca=.02,eh=.076,pest=.75,rubor=.26,rub='#f08aa0',bs='sonrisa',parpado='#8ab8ff',lb=.7,labio='#cc7a84',labio2='#e8a4a4',marcas=mk2)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'cefiro')

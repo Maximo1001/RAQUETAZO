@@ -69,3 +69,5 @@ def mk(k,po,**q):
     if k: return [po([(s*.20,u),(s*.30,u+.022),(s*.30,u+.004),(s*.20,u-.016)],HI,.95) for s in(1,) for u in(.335,.295)]
     return [po([(-.20,u),(-.30,u+.022),(-.30,u+.004),(-.20,u-.016)],HI,.95) for u in(.335,.295)]+[po([(-.10,.60),(-.075,.60),(-.115,.50),(-.128,.50)],'#5c3220',.6)]
 termina();caraw(ojo=('#1a5a7a','#2ac8dc','#d0fff8'),ceja='#8a5a2a',cg=.022,ct=.09,ca=-.02,labio='#7a2f3a',labio2='#a8505a',pest=.9,rubor=.16,bs='sonrisa',colm=1,bw=.125,pecas=3,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'sira')

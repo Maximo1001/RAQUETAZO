@@ -111,3 +111,5 @@ for s in(1,-1):
     v,f,c=une([(*tubo([J_[0],J_[1]],[lambda t,q:.026-.006*t][0],m=8)[:2],RO),(*tubo([J_[1],pu],lambda t,q:.022-.006*t,m=8)[:2],RO),(*elip(J_[1],.026,7,10),RO),(*tubo([pu,pu+[s*.012,-.01,.075]],lambda t,q:.015*(1-t)+.001,m=7)[:2],HU2)]+[(*tubo([pu if i<2 else J_[1]*.35+pu*.65,(pu+dd)/2+[s*.012,.012,0],dd],lambda t,q:.0115*(1-t*.8),up=(0,1,0),m=6)[:2],RD) for i,dd in enumerate(dedos)]);mete('huesosA',v,f,c,'piel',None,wc=reparte(k,v))
 X['pinta_piel']=lambda Q,N,c:mix(ton(Q),hx(RN)[None],.35*(np.abs(Q[:,0])>9))
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,piel=RO,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'drako')
