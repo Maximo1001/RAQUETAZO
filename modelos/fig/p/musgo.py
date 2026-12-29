@@ -50,3 +50,5 @@ piesE(VC,V3,V3,ancho=1.20,largo=1.12,alto=1.05,dedos=((-.45,1.15),(.45,1.15)),ma
 for s in 'LR': fn=rama(s,'p');fijo([(*tubo([fn(t_)+[np.sin(a_)*.060,-np.cos(a_)*.062,.003*np.sin(a_*2)] for a_ in np.linspace(0,2*PI_,23)],.0120,up=(0,0,1),m=8,cap=False)[:2],k) for t_,k in((1.62,BL),(1.70,RO),(1.78,BL))],{'lowerleg01.'+s:1},'calMu','tela')
 X['unas']=V3
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=VC)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'musgo')

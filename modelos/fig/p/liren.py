@@ -38,3 +38,5 @@ for s in 'LR':
     if s in X['boca']: t0,d,r_=X['boca'][s];lana([t0+np.array([np.sin(a)*r_,-np.cos(a)*r_,0]) for a in np.linspace(0,2*PI_,15)[:-1]],.024,BL,n=15,filas=3,nom='peloB',s=4,pesos=lambda v,s=s:pw(v,solo={'lowerleg01.'+s:1}))
 guante('#6a5ac0',1.74,dedos=False,off=.004)
 termina();caraw(ojo=('#1a4a7a','#3aa0e0','#c8fff4'),ceja='#b9aee0',labio='#7a4aa0',labio2='#a878cc',boca1='#4a2470',rub='#d060c0',pecas=2,rubor=.4,parpado='#7ae0e0',cy=.532,nariz='#6a44a0',linea='#5a3a90',pliegue='#7a5ab0',bs='sonrisa',marcas=lambda k,E,**q:[E(x,u,r,r,'#d8fbff',.95,'b0') for x,u,r in((.215,.325,.007),(.245,.305,.009),(.275,.325,.006),(-.215,.325,.007),(-.245,.305,.009),(-.275,.325,.006))] if k else None)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'liren')

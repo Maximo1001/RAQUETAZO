@@ -82,3 +82,5 @@ for s in 'LR':
 for t_,k,g_ in((1.70,OR,.0058),(1.75,TU,.0050),(1.80,OR,.0058)): aro('b',t_,.013,g_,k,mat='metal')
 pelajeC(lambda Q,c,b,p:((b>1.5)&(b<1.98)),(PC,P2,P3),tam=.030,n=110,nom='pelCa');X['unas']='#6a3a94'
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=PC)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'camelia')

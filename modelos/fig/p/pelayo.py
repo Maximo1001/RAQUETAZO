@@ -67,3 +67,5 @@ for s in(1,-1): L+=[(*elip(c+[s*.030,-.006,-.008],(.026,.010,.020),8,14,giro(-10
 L.append((*tubo([c+[-.006,-.008,.0],c+[.006,-.008,.0]],.004,m=5)[:2],NE));fijo(L,{'spine01':.6,'spine02':.4},'gafasP','brillo')
 X['unas']=B3
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=BL)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'pelayo')

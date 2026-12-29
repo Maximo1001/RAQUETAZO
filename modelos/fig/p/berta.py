@@ -57,3 +57,5 @@ for sc_,k1 in((1.,FU),(.64,F2),(.34,F3)): v,f,t,a=tubo(spl([b,b+nor(x)*.06*sc_+[
 v,f,c=une(G_);mete('llamaC',v,f,c,'luz',None,wc=reparte('colaBe',v))
 X['unas']=NE
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=NA)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'berta')

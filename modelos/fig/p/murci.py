@@ -54,3 +54,5 @@ v,f,k_=une(L);mete('llavesV',v,f,k_,'metal',None,wc=reparte('lla',v));cinto(.09,
 pant('#4a4458',z1=.09,t1=1.90,off=.010,sim=dict(frames=10,sobra=.03,rig=11,grav=.5),arr=.8,dec=.42,sub=1,nom='panV',bajo=(N2,.0065,.012),zonas=[(lambda Q,c:np.where(pz(c)>-.1,.0024-np.abs((np.degrees(np.arctan2(Q[:,1]-cw0,np.abs(Q[:,0])-.095))/20)%1-.5)*.024,-1),NE)])
 calza(NE,'#0a0810',punta=NE,talon=NE,vira=N3,cordon=N3,cana=.032,alto=.018,ancho=1.0,afila=.3,taco=.018,mat='brillo');funda2('b',1.90,9,.0048,BL,nom='guanV',suav=2,sub=0,dec=.6);X['unas']=None
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=GR)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'murci')

@@ -45,3 +45,5 @@ funda2('b',1.40,9,lambda Q,c:.008+.012*suave((1.6-bz(c))/.2),NA,nom='guanF',suav
 funda2('b',.0,1.46,.0025,AM,nom='pielF',suav=1,sub=1,dec=.6,mat='brillo',zonas=[(lambda Q,c:(ruido3(Q,14,8)-.20)*.03,A4),(lambda Q,c:(ruido3(Q,14,2)-.22)*.03,A3)],tapa=False)
 b=espalda(.02,0,.060);k='coF';cadena(k,'pelvis',np.array([b,b+[0,.09,.0],b+[0,.20,.03]]),r=.04,g=1,k=10,kf=.5,d=.87,c=64);F2_=[pluma1(b+[0,.04,.0],[.0,1.,np.tan((i-4)*.24)],[1,0,0],.190-.010*abs(i-4),.026,[NA,'#ff9a4a'][i%2],pt=N2,curva=.04,m=6) for i in range(9)];v,f,c=une([cierra2(F2_),(*tubo([b-[0,.04,0],b+[0,.07,0]],lambda t,q:.050-.018*t,m=12)[:2],AM)]);mete('colaF',v,f,c,'brillo',None,wc=reparte(k,v))
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=AM)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'fugu')

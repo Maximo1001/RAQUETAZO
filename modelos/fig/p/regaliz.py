@@ -44,3 +44,5 @@ an=lambda t:NE if ((t*7)%1<.45 or t>.92) else (G3 if (t*7)%1<.75 else GR)
 colaT([[0,.0,-.04],[.02,.150,-.10],[.10,.310,-.04],[.18,.390,.12],[.20,.380,.28]],.100,an,n='colaR',nm=150,l=.105,w=.030,g=.6,k=11,seg=5)
 funda2('b',1.64,9,.0030,NE,nom='pielR',suav=1,sub=0,dec=.7,mat='pelo');X['unas']=NE;garras(N2,.014)
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=GR)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'regaliz')

@@ -60,3 +60,5 @@ funda2('p',1.16,1.95,lambda Q,c:.026+.012*suave((1.4-pz(c))/.24),V2,nom='canaO',
 funda2('b',1.66,2.35,.012,RO,nom='mitonO',suav=3,sub=0,dec=.6,alto_=(CR,.0150,.026),bajo=(CR,.0065,.010));garras(N2,.030);X['unas']=N2
 cola([[0,0,-.03],[0,.055,-.05],[0,.085,-.06]],.046,BL,punta=B2,n='colaO',pr=lambda t:1.05-.4*t,seg=2,m=9) if 0 else None
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=BL)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'olga')

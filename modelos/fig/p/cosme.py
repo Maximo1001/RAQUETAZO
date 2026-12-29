@@ -50,3 +50,5 @@ calza(BL,NE,punta=CU,talon=CU,vira=K2,cordon=NE,cana=.035,alto=.020,ancho=1.10,m
 cola([[0,0,-.03],[-.05,.13,-.16],[-.16,.24,-.26],[-.30,.27,-.20],[-.38,.26,-.02],[-.33,.25,.10]],.0165,RS,punta=R2,n='colaC',pr=lambda t:1.03-t*.82,seg=6,m=8,g=1,k=8,mat='piel',pat=lambda t,a,v:np.where((((t*34)%1)<.22)[:,None],hx(R2),hx(RS)))
 pelajeC(lambda Q,c,b,p:((b>1.60)&(b<2.05)),(GR,G3,G2),tam=.024,n=100,nom='pelCo');X['unas']=RS
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=GR)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'cosme')

@@ -48,3 +48,5 @@ Lc=[[0,-.02,-.03],[0,.120,-.18],[-.05,.260,-.30],[-.16,.340,-.32],[-.27,.340,-.2
 for i,p in enumerate(PL_): t=i/25;tg=nor(PL_[min(25,i+1)]-PL_[max(0,i-1)]);n=nor(np.cross(tg,np.cross([0,0,1],tg)));h=.052*(1.03-t*.85)+.062*np.sin(PI_*np.clip(t*.80+.16,0,1))*(1+.10*np.sin(t*40));V_+=[p,p+n*h,p-n*h*.7]
 V_=np.array(V_);F_=[(3*i,3*i+3,3*i+4,3*i+1) for i in range(25)]+[(3*i,3*i+2,3*i+5,3*i+3) for i in range(25)];cc=np.tile(np.array([hx(RS),hx(RO),hx(RO)]),(26,1));mete('aletaA',np.concatenate([V_+[.002,0,0],V_-[.002,0,0]]),F_+[tuple(k+78 for k in q[::-1]) for q in F_],np.concatenate([cc,cc]),'brillo',None,wc=reparte('colaA',np.concatenate([V_,V_])));X['unas']=R4
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=RS)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'perla')

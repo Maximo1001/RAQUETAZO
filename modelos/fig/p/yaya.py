@@ -49,3 +49,5 @@ pant(R2,z1=.1,t1=1.96,off=.006,sim=None,arr=0,dec=.3,sub=0,zonas=[(lambda Q,c:.0
 calza('#e0cdb0','#7a4a2c',punta=RO,talon=RO,vira=AM,cordon=None,cana=.060,alto=.026,ancho=1.14,ojal=OR,zonas=[(lambda v,y,z,x:.0075-np.abs(v[:,2]-z-.075),TU)])
 for s in 'LR': r=rama(s,'p');lana([r(1.80)+np.array([np.sin(a)*.064,-np.cos(a)*.068,0]) for a in np.linspace(0,2*PI_,13)[:-1]],  .034,'#fbf6ea',n=15,filas=3,nom='vuelta',s=6,pesos=lambda v,s=s:pw(v,solo={'lowerleg01.'+s:1}))
 termina();caraw(ojo=('#3a2418','#7a5030','#e0b880'),ceja='#e6e2ea',cg=.018,cy=.545,eh=.062,R=.058,labio='#b86058',labio2='#cc8478',arrugas=2.4,rubor=.5,pest=0,bs='sonrisa',ex=.165)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'yaya')

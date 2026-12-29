@@ -53,3 +53,5 @@ b=espalda(.02,0,.050);L=[(*elip(b,(.040,)*3,9,14),B2)]
 for i in range(70): z=1-2*(i+.5)/70;q=i*2.39996;s_=np.sqrt(1-z*z);d=np.array([s_*np.cos(q),s_*np.sin(q),z]);L.append((*tubo([b+d*.030,b+d*.058*rg.uniform(.9,1.1)],lambda t,qq:.0100*(1-.5*t),m=5)[:2],[BL,BL,B2][i%3]))
 fijo(L,'spine05','rabito','pelo')
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=BL)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'truco')

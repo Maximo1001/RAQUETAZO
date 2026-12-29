@@ -54,3 +54,5 @@ huellaP(NE,N2,'#e8dcc8',anc=1.10,largo=1.0,garra=.008)
 for s in 'LR': 
     q=P[cuer][(wf[s][cuer]>.5)];cx=q[:,0].mean()+(1 if s=='L' else -1)*.004;yb=bon('foot.'+s)[1];z_=q[:,2].min();fijo([(*caja([cx,yb-.045,z_-.006],(.056,.120,.010),None,.3),MD),(*caja([cx,yb-.100,z_-.026],(.054,.014,.016),None,.2),M2),(*caja([cx,yb+.015,z_-.026],(.054,.014,.016),None,.2),M2),(*tubo(spl([[cx-.056,yb-.030,z_+.004],[cx-.030,yb-.066,z_+.070],[cx,yb-.100,z_+.058],[cx+.030,yb-.066,z_+.070],[cx+.056,yb-.030,z_+.004]],15),.0105,m=8)[:2],RO)],{'foot.'+s:1},'geta','plas')
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=RJ)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'bao')

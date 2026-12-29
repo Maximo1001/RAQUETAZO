@@ -1,6 +1,6 @@
 cuerpo('capitan',g='m',mus=1,peso=.42,pier=.40,hom=1.0,cint=.75,H=.268,piel='#f0be94',piel2='#b8805a',mano=.7)
 cabeza(mand=1.26,menton=1.26,nariz=1.05,labio=.9,ceno=.4,pomulo=.7)
-PE,P2,P3,AZ,A2,A3,NA,N2,N3,AM,AK,BL,B2,OR,ON,NE,RO,ME='#4a2c1c','#2c1810','#8a5a38','#2c62d8','#1c3f98','#5c94ff','#ff8a24','#c8581a','#ffb45c','#f4e83a','#b8b020','#fffaf0','#d8d4e8','#f2c044','#a87828','#1c1a34','#e43a34','#b8c0d6'
+PE,P2,P3,AZ,A2,A3,NA,N2,N3,AM,AK,BL,B2,OR,ON,NE,RO,ME='#4a2c1c','#2c1810','#8a5a38','#7a3ac8','#4c1f8c','#b07af4','#ff8a24','#c8581a','#ffb45c','#f4e83a','#b8b020','#fffaf0','#d8d4e8','#f2c044','#a87828','#1c1a34','#e43a34','#b8c0d6'
 yn=bon('neck01')[1]
 # ---- tupé de campeon: ola engominada con caracolillo, patillas en punta y laterales marcados
 casco(lo=.83,lat=.48,nuca=.24,vol=.040,surcos=24,col=PE,peina=1.)
@@ -58,3 +58,5 @@ for s in 'LR':
     sg=1 if s=='L' else -1;r=rama(s,'p');p=r(1.26)+[sg*.074,.004,0];fijo([pluma1(p+[0,.004*j,-.030*j],[sg*.55,.55,.75-.30*j],[sg*.8,-.5,0],.120-.022*j,.020,[AM,BL,AM][j],pt=RO,curva=-.06,m=7) for j in range(3)],{'lowerleg01.'+s:1},'alasB','plas');v,f=placa(r(1.30)+[0,-.090,0],[(-.004,.036),(.017,.036),(.006,.009),(.018,.009),(-.010,-.038),(-.003,-.007),(-.017,-.007)],.006);fijo([(v,f,AM)],{'lowerleg01.'+s:1},'rayoB','brillo')
 calza(NA,NE,punta=N2,talon=AM,vira=AM,cordon=None,cana=.044,alto=.032,ancho=1.14,mat='brillo')
 termina();caraw(**{**HOMBRE,**dict(ojo=('#1a4a9a','#3a90e8','#d0f0ff'),ceja='#3a2014',cg=.030,ct=.08,cy=.548,eh=.062,bs='sonrisa',bw=.145,rubor=.16,labio='#b87058',labio2='#d8947a',gb=1,pest=.5)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'capitan')

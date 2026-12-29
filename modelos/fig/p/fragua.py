@@ -32,3 +32,5 @@ for s in 'LR':
     for t in(1.45,1.68): r=rama(s,'p')(t);fijo([(*caja(r+[(1 if s=='L' else -1)*.072,-.030,0],(.007,.012,.013),giro(0,0,(1 if s=='L' else -1)*30)),OR)],{'lowerleg01.'+s:1},'hebB','metal')
 calza('#4a3028','#1c1418',punta=ME,vira=CO,talon=CO,banda=MO,cordon=OR,cana=.035,alto=.036,ancho=1.14,ojal=LA)
 termina();caraw(ojo=('#4a2a10','#b8702a','#ffd88a'),ceja='#a8a2ae',cg=.022,ct=.035,eh=.072,R=.066,labio='#a04a3c',labio2='#c07058',arrugas=1.6,rubor=.30,pest=.5,bs='torcida',nariz='#6a3020',marcas=lambda k,po,**q:(po([(.17,.26),(.26,.31),(.25,.25)],'#3a2a30',.7),po([(-.10,.66),(.02,.70),(.0,.66)],'#3a2a30',.6)) if k else None)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'fragua')

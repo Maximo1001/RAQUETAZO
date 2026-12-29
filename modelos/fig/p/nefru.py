@@ -51,3 +51,5 @@ cola([[0,0,-.03],[.04,.13,-.20],[.12,.22,-.34],[.24,.24,-.26],[.30,.24,-.06],[.2
 Vc,Tc,Nc,wc_=cuerpo_t(1)
 pelajeC(lambda Q,c,b,p:((b>1.12)&(b<1.36))|((b>1.84)&(b<2.02))|((p>.96)&(p<1.34)),(AR,A3,A4),tam=.026,n=210,nom='pelN');X['unas']=A4;garras(BL,.010)
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=AR)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'nefru')

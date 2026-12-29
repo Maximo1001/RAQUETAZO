@@ -62,3 +62,5 @@ for s in 'LR':
     q=P[cuer][(wf[s][cuer]>.5)];cx=q[:,0].mean();yb=bon('foot.'+s)[1];z_=q[:,2].min();n_=26;al=[(cx+np.sin(t)*.056,yb-.045-np.cos(t)*.112) for t in np.linspace(0,2*PI_,n_,endpoint=False)];V_=np.array([[x,y,z] for z in(z_-.012,z_+.012) for x,y in al]);F_=[(j,(j+1)%n_,n_+(j+1)%n_,n_+j) for j in range(n_)]+[tuple(range(n_))[::-1],tuple(range(n_,2*n_))];fijo([(V_,F_,TU),(*tubo([[cx-.056,yb-.02,z_+.012],[cx-.030,yb-.060,z_+.072],[cx,yb-.085,z_+.060],[cx+.030,yb-.060,z_+.072],[cx+.056,yb-.02,z_+.012]],.0105,m=8)[:2],FU)],{'foot.'+s:1},'chancla','plas')
 cuelloB(.076,R2,z_=.98,anill=.05);sincuerpo()
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=RO)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'kiko')

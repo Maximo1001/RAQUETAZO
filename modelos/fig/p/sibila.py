@@ -68,3 +68,5 @@ for s in 'LR':
     for f_,k in((2,CI),(4,RO)): b0=bon(f'finger{f_}-1.{s}');b1=bon(f'finger{f_}-2.{s}');p=b0*.45+b1*.55;d=nor(b1-b0);fijo([(*tubo([p+alinea([0,0,1],d)@np.array([np.cos(q)*.0115,np.sin(q)*.0115,0]) for q in np.linspace(0,2*PI_,15)],.0030,up=tuple(d),m=5,cap=False)[:2],OR),(*elip(p+nor(np.cross(d,[1,0,0]))*.013*(1 if np.cross(d,[1,0,0])[1]>-9 else -1),(.0062,)*3,6,8),k)],{f'finger{f_}-1.{s}':1},'anilloS','metal')
 funda2('p',.6,2.0,.005,P2,nom='mediaS',dec=.7,sub=0,zonas=[(lambda Q,c:.006-np.abs((pz(c)*9)%1-.5)*.05,P3)]);calza(M2,NO,punta=M3,talon=OR,vira=OR,cordon=None,cana=.0,alto=.016,ancho=1.0,afila=.6,mat='brillo');X['unas']=TU
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=PU)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'sibila')

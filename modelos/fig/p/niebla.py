@@ -53,3 +53,5 @@ funda2('b',1.80,9,.0055,NE,nom='guanteN',suav=2,sub=0,dec=.6,mat='plas',gl=.2)
 pant(N2,z1=.10,t1=1.9,off=.012,ancho=(.5,.6,.014),sim=None,arr=1.0,nom='pantalon',dec=.6,sub=0,bajo=(NE,.0065,.012))
 calza(T3,'#241c1a',punta=T2,talon=NE,vira=T4,cordon=T4,cana=.040,alto=.024,ancho=.96,afila=.4,taco=.020,mat='brillo',ojal=OR)
 termina();caraw(ojo=('#2a3a7a','#6a9ae8','#f0f8ff'),ceja='#4c5e8a',cg=.019,ct=.09,ca=.01,labio='#6a5aa0',labio2='#9c8cc8',boca1='#38386a',rub='#8a8ae0',rubor=.26,parpado='#7a90d8',ab=.80,pest=1.1,bs='torcida',nariz='#8a96bc',linea='#8a96bc',pliegue='#a4b0d0',lunar=(.12,.12))
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'niebla')

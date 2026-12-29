@@ -69,3 +69,5 @@ for q in 'LR': r=rama(q,'b');dB[cc_['b'+q+'w']>.4]=nor(r(2)-r(1))
 dB[np.abs(dB).sum(1)<.1]=[0,0,-1.];escamas(Vc,Nc,wc_,lambda q:((np.maximum(cc_['bLw'],cc_['bRw'])>.4)&(bzz>1.80)&(bzz<2.35)).astype(float),lambda q:.017,lambda q:np.where((ruido3(q,30)>.05)[:,None],hx(V3),hx(V2)),lambda q:dB,n=170,nom='escT',alza=.10)
 garras(CR,.020)
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=VC)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'tino')
