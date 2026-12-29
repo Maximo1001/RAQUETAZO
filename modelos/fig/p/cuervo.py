@@ -74,3 +74,5 @@ funda2('p',1.66,1.99,.016,BL,nom='polaina',sub=1,dec=.5,suav=4,alto_=(OR,.006,.0
 for s in 'LR': r=rama(s,'p');sg=1 if s=='L' else -1;fijo([(*elip(r(t_)+[sg*.056,-.012,0],(.007,.0085,.0085),6,8),OR) for t_ in(1.72,1.80,1.88)],{'lowerleg01.'+s:1},'botP','metal')
 calza(NE,'#0e0c16',punta=NE,talon=NE,banda=None,vira=OR,cordon=None,cana=.030,alto=.028,ancho=.98,taco=.02,afila=.7,mat='brillo')
 termina();caraw(ojo=('#8a1a1a','#f0402a','#ffd8a0'),piel=NE,sinojos=1,sinceja=1,sinboca=1,sinnariz=1,rubor=0,pest=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'cuervo')

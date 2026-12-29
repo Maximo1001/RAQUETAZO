@@ -46,3 +46,5 @@ PN=pant(TU,z1=.10,t1=1.06,off=.026,ancho=(.6,.5,.012),sim=True,dec=.36,zonas=[(l
 for s,x in((1,'L'),(-1,'R')): parche(PN,lambda Q,c,x=x:np.where((Q[:,1]<bon('lowerleg01.'+x)[1]+.01)&(c['p'+x+'w']>.4),.050-np.maximum(np.abs(Q[:,0]-rama(x,'p')(.90)[0]),np.abs(Q[:,2]-rama(x,'p')(.90)[2])*.8),-1),.009,T2,canto=OR,nom=f'rod{s}')
 garras('#e4ecfa',.026);vendas('b',1.76,1.90,RO,n=4,g_=.010);piesE(AZ,A2,'#e4ecfa',ancho=1.36,largo=1.14,alto=1.30)
 termina();caraw(**{**HOMBRE,**dict(ojo=('#7a4a00','#f0a828','#fff0a0'),ceja='#f4f7ff',cg=.001,cy=.54,ca=.01,eh=.080,R=.066,ew=.086,labio='#3a5e94',boca1='#1e2a50',linea='#3a5e94',pliegue='#5a8cc8',nariz='#2e5490',rubor=.5,bs='sonrisa',bw=.12)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'tundra')

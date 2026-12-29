@@ -156,8 +156,8 @@ for n,ob in SAL:
 cat=np.concatenate;P_=cat(Ps);nt=sum(map(len,IX));print('\nTRI',nt,'VERT',b,'y',P_[:,1].min(),P_[:,1].max(),'suelo',-O_['pel'])
 R['cue']=np.column_stack([np.eye(3),CU0]);print('cuello',CU0.round(3),CU1.round(3),R['head'][:,3].round(3))
 rest={k:np.round(np.concatenate([np.vstack([R[k],[0,0,0,1]])[:,i] for i in range(4)]),5).tolist() for k in R}
-hd=json.dumps(dict(v=b,t=nt,O={k:round(float(v),5) for k,v in O_.items()},rest=rest,cuello=[CU0.round(5).tolist(),CU1.round(5).tolist()],telas=TEL,extra=EX)).encode();hd+=b' '*((-len(hd))%4)
+hd=json.dumps(dict(v=b,t=nt,w=4 if b>65535 else 2,O={k:round(float(v),5) for k,v in O_.items()},rest=rest,cuello=[CU0.round(5).tolist(),CU1.round(5).tolist()],telas=TEL,extra=EX)).encode();hd+=b' '*((-len(hd))%4)
 import os
 if not os.path.exists(f'/home/claude/mod/pid_{ID}.json') or not os.path.isdir(f'/home/claude/mod/m_{ID}') or 1: json.dump(PID_,open(f'/home/claude/mod/pid_{ID}.json','w')) if SKN is None else 0
 u8=lambda a:np.round(a*255).astype('u1').tobytes()
-with open(f'/home/claude/rk5/assets/{ID}'+(f'_s{SKN}' if SKN is not None else '')+'.bin','wb') as f: f.write(struct.pack('<I',len(hd))+hd+np.round(P_*20000).astype('<i2').tobytes()+np.round(cat(Fs)*20000).astype('<i2').tobytes()+cat(IX).astype('<u2').tobytes()+(b'\0\0' if nt*3%2 else b'')+np.round(cat(Ns)*127).astype('i1').tobytes()+u8(cat(Cs))+u8(cat(Ks))+cat(SI).astype('u1').tobytes()+u8(cat(SW)))
+with open(f'/home/claude/rk5/assets/{ID}'+(f'_s{SKN}' if SKN is not None else '')+'.bin','wb') as f: f.write(struct.pack('<I',len(hd))+hd+np.round(P_*20000).astype('<i2').tobytes()+np.round(cat(Fs)*20000).astype('<i2').tobytes()+cat(IX).astype('<u4' if b>65535 else '<u2').tobytes()+(b'\0\0' if nt*3%2 and b<=65535 else b'')+np.round(cat(Ns)*127).astype('i1').tobytes()+u8(cat(Cs))+u8(cat(Ks))+cat(SI).astype('u1').tobytes()+u8(cat(SW)))

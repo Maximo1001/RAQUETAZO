@@ -68,3 +68,5 @@ def pint(Q,N,c):
     x0=.165;an=np.arctan2(Q[:,0]-x0,-(Q[:,1]-cw0));m=(Q[:,0]>.02)&(Q[:,2]<rama('L','p')(.62)[2])&(Q[:,2]>rama('L','p')(.95)[2]);w=(Q[:,2]*42+.9*np.abs(((an*2.2/PI_)%1)-.5)*4);return np.where((m&(np.abs((w%1)-.5)<.20))[:,None],hx('#4a2a24'),c)
 X['pinta_piel']=pint;pant(R2,z1=.06,t1=.36,off=.006,sim=None,arr=0,dec=.7,sub=0,nom='short');X['unas']=RO;piesE('#bd7a4a','#a46a40',RO,ancho=.86,largo=.98)
 termina();caraw(ojo=('#5a2c10','#a8622a','#ffdca0'),ceja='#2a1614',cg=.021,ct=.07,ca=.02,labio='#c4424e',labio2='#e87a7c',parpado='#f0a868',rubor=.32,rub='#ff7a5a',bs='sonrisa',bw=.115,pest=1.3,pecas=3)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'nalani')

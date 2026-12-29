@@ -70,3 +70,5 @@ def mk2(k,po,E,**q):
     if not k: return None
     ex=[(np.sin(t)*.040,.665-np.cos(t)*.040) for t in np.linspace(-2.1,2.1,17)];inn=[(np.sin(t)*.031,.679-np.cos(t)*.033) for t in np.linspace(1.9,-1.9,15)];return [po(ex+inn,'#ffe9a0',.95),po([(np.sin(t)*.010,.688+np.cos(t)*.012) for t in np.linspace(0,6.28,11)[:-1]],'#8ae8ff',.95)]+[po([(x,u+.014),(x+.005,u+.004),(x+.011,u),(x+.005,u-.004),(x,u-.014),(x-.005,u-.004),(x-.011,u),(x-.005,u+.004)],'#ffe9a0',.95) for s in(1,-1) for x,u in((s*.205,.318),(s*.245,.292),(s*.272,.330))]
 termina();caraw(ojo=('#5a3ac0','#b08aff','#fff8ff'),ceja='#e4dafa',cg=.017,ct=.05,ca=.03,labio='#8a3a72',labio2='#c06a9c',parpado='#d0a8ff',rub='#e070c0',rubor=.30,ab=.80,bs='sonrisa',pest=1.4,nariz='#3a2234',linea='#3a2234',pliegue='#8a6480',boca1='#2a0a24',marcas=mk2)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'mirela')

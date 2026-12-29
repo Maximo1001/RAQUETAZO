@@ -164,6 +164,10 @@ def llama(c,h,r,cs=('#ff5a1c','#ff9a2a','#ffe06a'),s=0,inc=(0,0)):
     for k,(e,cc) in enumerate(((1.,cs[0]),(.72,cs[1]),(.44,cs[2]))):
         for i in range(3 if k==0 else 2 if k==1 else 1):
             a=2.1*i+s+k;d=V3(cos(a),sin(a),0)*r*(.55 if i or k==0 else 0)*e;H=h*e*(1-.22*i*(k==0));G.append((*tub(spl([c+d*.6-[0,0,r*.2],c+d+[inc[0]*.3*H,inc[1]*.3*H,H*.32],c+d*.5+V3(cos(a+1.5),sin(a+1.5),0)*r*.35+[inc[0]*.7*H,inc[1]*.7*H,H*.68],c+[inc[0]*H,inc[1]*H,H]+d*.7],11),lambda t:r*e*.80*sin(pi*min(1,.30+t*.70))**.9+.0008,9),cc))
+    # nucleo claro abajo y punta de color: la capa de fuera no tapa el dibujo
+    K=[hx(q) for q in cs]
+    for i,(V,F,cc) in enumerate(G):
+        t=np.clip((V[:,2]-c[2])/(h if h else 1),0,1)*1.25-.12*(i%2);g=np.where((t<.34)[:,None],K[2],np.where((t<.64)[:,None],K[1],K[0]));G[i]=(V,F,g)
     return G
 def nube(c,R,n,k,s=0,cs=('#8aa0d8','#ffffff'),apl=.85):
     """bolas apiladas en una elipse R alrededor de c"""

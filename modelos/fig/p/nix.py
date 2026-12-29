@@ -55,3 +55,5 @@ for s in 'LR': an=bon('foot.'+s);lana([an+[np.sin(a)*.062,-np.cos(a)*.066,.062] 
 funda2('b',1.62,9,.0050,N3,nom='guanteN',suav=2,sub=0,dec=.42);garras('#dff4ff',.016)
 for i,(x,y) in enumerate(((-.21,.0),(.0,.12),(.21,.0))): colaT([[0,0,0],[x*.5,.13,-.03],[x*1.25,.28,.05+y*.4],[x*1.85,.38,.22+y],[x*2.05,.37,.40+y],[x*1.9,.30,.54+y]],.082,lambda t:C2 if t>.86 else CE if t>.72 else (B2 if (t*37)%1>.7 else BL),n=f'co{i}',nm=64,l=.105,w=.030,s=i)
 termina();caraw(sinojos=1,sinceja=1,sinboca=1,sinnariz=1,piel=BL,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'nix')

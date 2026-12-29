@@ -66,3 +66,5 @@ for s in 'LR':
     fijo(L,{'wrist.'+s:1},'copoM','tela')
 X['unas']=None
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=MA)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'boreas')

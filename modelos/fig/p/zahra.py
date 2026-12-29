@@ -78,3 +78,5 @@ def mk(k,po,**q):
     if k: return [po([(0,.715),(.013,.675),(0,.635),(-.013,.675)],'#34ccc0',.95)]+[po([(s*.030,.688),(s*.040,.672),(s*.030,.656),(s*.020,.672)],'#f2be48',.95) for s in(1,-1)]
     return [po([(s*.245,.415),(s*.375,.470),(s*.362,.440),(s*.255,.392)],'#1c1220') for s in(1,-1)]+[po([(s*.165,.310),(s*.185,.310),(s*.190,.230),(s*.178,.205),(s*.168,.230)],'#1c1220',.9) for s in(1,-1)]
 termina();caraw(ojo=('#8a3a00','#f4a42a','#fff0a0'),pup=.42,ceja='#1c1018',cg=.022,ct=.10,ca=.01,labio='#8a1a34',labio2='#c83a54',parpado='#34b8b0',inc=.052,ab=.82,pest=1.4,rubor=.18,bs='torcida',marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'zahra')

@@ -7,7 +7,7 @@ hx=lambda c:np.array([int(c[i:i+2],16) for i in(1,3,5)],float)
 def hsv(c):
     c=c/255;M=c.max(1);m=c.min(1);d=M-m;h=np.zeros(len(c));q=d>1e-6;r,g,b=c.T;h=np.where(M==r,((g-b)/np.where(q,d,1))%6,np.where(M==g,(b-r)/np.where(q,d,1)+2,(r-g)/np.where(q,d,1)+4))*60;return np.where(q,h,0),d/np.maximum(M,1e-6),c@[.3,.59,.11]
 def hace(id):
-    f=open(A+id+'.bin','rb').read();hl=struct.unpack('<I',f[:4])[0];H=json.loads(f[4:4+hl]);n,t=H['v'],H['t'];o=4+hl+n*6+n*4+t*6+(2 if t*3%2 else 0)+n*3;C=np.frombuffer(f,'u1',n*3,o).reshape(-1,3).astype(float);K=np.frombuffer(f,'u1',n*4,o+n*3).reshape(-1,4);fj=json.load(open(f'/home/claude/mod/pid_{id}.json'));fx=np.array([fj[(p-21)%255] if (p-21)%255<len(fj) else True for p in K[:,0]]) if len(fj)<=234 else np.zeros(n,bool)
+    f=open(A+id+'.bin','rb').read();hl=struct.unpack('<I',f[:4])[0];H=json.loads(f[4:4+hl]);n,t=H['v'],H['t'];o=4+hl+n*6+n*4+(t*12 if H.get('w')==4 else t*6+(2 if t*3%2 else 0))+n*3;C=np.frombuffer(f,'u1',n*3,o).reshape(-1,3).astype(float);K=np.frombuffer(f,'u1',n*4,o+n*3).reshape(-1,4);fj=json.load(open(f'/home/claude/mod/pid_{id}.json'));fx=np.array([fj[(p-21)%255] if (p-21)%255<len(fj) else True for p in K[:,0]]) if len(fj)<=234 else np.zeros(n,bool)
     h,s,l=hsv(C);z=np.stack([np.cos(np.radians(h))*s,np.sin(np.radians(h))*s],1);u=~fx;rng=np.random.RandomState(1);Z=z[u];c=Z[rng.choice(len(Z),1)]
     for _ in range(3): d=((Z[:,None]-c[None])**2).sum(-1).min(1);c=np.vstack([c,Z[d.argmax()]])
     for _ in range(12): a=((Z[:,None]-c[None])**2).sum(-1).argmin(1);c=np.array([Z[a==k].mean(0) if (a==k).any() else c[k] for k in range(len(c))])

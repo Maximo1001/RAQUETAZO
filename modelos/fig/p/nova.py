@@ -72,3 +72,5 @@ def mk(k,po,**q):
     st=lambda x,u,r,c:po([(x+np.sin(i*PI_/5)*(r if i%2<1 else r*.45),u+np.cos(i*PI_/5)*(r*1.1 if i%2<1 else r*.5)) for i in range(10)],c,.98)
     return [st(.235,.295,.034,'#ffd834'),st(.275,.335,.016,'#34d0e4')] if k else [po([(-.305,.318),(-.200,.340),(-.200,.318),(-.305,.296)],'#fff2e4',.95),po([(-.270,.352),(-.245,.356),(-.232,.284),(-.256,.280)],'#fff2e4',.95)]
 termina();caraw(ojo=('#1a5ab0','#2ad0f8','#e0fff8'),ceja='#a02a6c',cg=.020,ct=.08,ca=.01,labio='#e03a7a',labio2='#ff8ab4',parpado='#34d0e4',rubor=.36,bs='sonrisa',colm=1,pest=1.5,bw=.115,eh=.090,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'nova')

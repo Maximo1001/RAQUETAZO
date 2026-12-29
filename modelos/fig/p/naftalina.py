@@ -70,3 +70,5 @@ def mk(k,po,**q):
     if k: return [po([(s*.255,.300),(s*.275,.318),(s*.295,.300),(s*.275,.282)],TU,.95) for s in(1,-1)]+[po([(0,.735),(.018,.700),(0,.660),(-.018,.700)],OR,.98),po([(0,.718),(.010,.700),(0,.678),(-.010,.700)],NE,.98)]
     return []
 termina();caraw(sinojos=1,sinceja=1,ceja=V2,labio='#8a2f6e',labio2='#c8609e',boca1='#3a1838',rubor=.55,rub='#e88ab8',bs='sonrisa',bw=.090,linea='#7a5a98',marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'naftalina')

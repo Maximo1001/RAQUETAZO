@@ -101,3 +101,5 @@ X['unas']=PI;X['pinta_piel']=lambda Q,N,c:np.where((ruido3(Q,48,1)>.62)[:,None],
 for s in 'LR':
     r=rama(s,'b');LL=np.array([r(t) for t in np.linspace(1.15,1.80,8)]);fijo(ventosas(LL,lambda t:.038-.008*t,lambda i_,t:np.array([(-1 if s=='L' else 1)*.6,-.8,0]),6,t0=.0,t1=1.),{'lowerarm01.'+s:1},'ventB','piel')
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,piel=RS,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'tintero')

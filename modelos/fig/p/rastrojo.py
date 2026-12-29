@@ -79,3 +79,5 @@ for s in 'LR':
     q=P[cuer][wf[s][cuer]>.5];xc=q[:,0].mean();y0_=q[:,1].min();zf=q[:,2].min();G_=[paja([[xc+x,y0_+.012,zf+.026],[xc+x*1.2,y0_-.024,zf+.028+.01*(i%2)],[xc+x*1.5,y0_-.048,zf+.020+.014*(i%3)]],.0048,PJ[i%4]) for i,x in enumerate(np.linspace(-.022,.022,7))];fijo(G_,{'foot.'+s:1},'pajaBota','pelo')
 print('NAN',[o['n'] for o in OB if not np.isfinite(np.asarray(o['V'])).all()])
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=SA)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'rastrojo')

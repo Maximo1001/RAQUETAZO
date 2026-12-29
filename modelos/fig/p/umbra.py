@@ -53,3 +53,5 @@ funda2('p',1.26,1.88,lambda Q,c:.018+.012*np.abs(np.sin((pz(c)-1.26)*15)),VI,nom
 huellaP(NE,N2,LI,anc=1.02,largo=1.06,garra=.012)
 cola([[0,-.01,0],[.03,.12,-.07],[.09,.25,-.08],[.13,.36,.04],[.11,.42,.20],[.04,.42,.36],[-.04,.36,.46],[-.09,.28,.50]],.0290,NE,seg=7,g=.6,k=8.5,pr=lambda t:(1-t*.18)*(1+.05*np.sin(t*60)),m=10,pat=lambda t,a,v:np.where((t>.84)[:,None],hx(CY),np.where((np.abs(((t*8)%1)-.5)<.14)[:,None],hx(V3),hx(NE))))
 termina();caraw(sinojos=1,sinceja=1,sinboca=1,sinnariz=1,piel=NE,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'umbra')

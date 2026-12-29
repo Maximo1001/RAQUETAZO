@@ -85,3 +85,5 @@ for s in 'LR':
 pant(M2,z1=.06,t1=.40,off=.006,sim=None,arr=0,dec=.7,sub=0,nom='short')
 piesE(GR,GO,GC,ancho=1.22,largo=1.04,alto=1.2);X['suela']=0;X['unas']=GC
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=GR)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'moku')

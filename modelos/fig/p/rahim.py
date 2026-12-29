@@ -67,3 +67,5 @@ def mk(k,po,**q):
     if k: return [po([(0,.715),(.012,.680),(0,.640),(-.012,.680)],'#f2be44',.95)]+[po([(s*.300,u),(s*.205,u-.004),(s*.215,u-.018),(s*.300,u-.018)],'#f2be44',.95) for s in(1,-1) for u in(.300,.262)]
     return [po([(s*.250,.410),(s*.385,.460),(s*.375,.430),(s*.258,.388)],'#1c1418') for s in(1,-1)]+[po([(s*.150,.325),(s*.190,.325),(s*.200,.245),(s*.225,.205),(s*.180,.215),(s*.160,.255)],'#1c1418',.95) for s in(1,-1)]
 termina();caraw(**{**HOMBRE,**dict(ojo=('#8a5400','#f4b42e','#fff4b0'),pup=.36,ceja='#1e1212',cg=.028,ct=.10,cy=.510,eh=.064,R=.058,bs='seria',rubor=.06,labio='#8a4a34',labio2='#b06e50',marcas=mk)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'rahim')

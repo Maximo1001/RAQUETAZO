@@ -66,3 +66,5 @@ for s in 'LR':
     r=rama(s,'p');sg=1 if s=='L' else -1;yb=lambda t_:np.interp(t_,[1.05,1.4,1.95],[-.066,-.066,-.050]);fijo([(*elip(r(t_)+[sg*.016,yb(t_),0],(.0075,.0055,.0075),6,8),OR) for t_ in np.linspace(1.12,1.90,8)],{'lowerleg01.'+s:1},'botB','metal');c=r(1.06)+[sg*.072,-.006,.0];fijo(engr(c,.026,9,giro(0,90),OR,ON,g=.005),{'lowerleg01.'+s:1},'ruedaB','metal')
 calza(AZ,ON,punta=VI,talon=VI,vira=OR,cordon=None,cana=.030,alto=.028,ancho=.96,taco=.035,afila=.8,mat='brillo')
 termina();caraw(ojo=('#24348a','#4a78e0','#cfe4ff'),ceja='#4a3a5a',cg=.018,ct=.11,ca=.034,labio='#7a3aa0',labio2='#a868c8',rubor=.32,pest=1.2,parpado='#6a4ab0',bs='sonrisa',eh=.080,marcas=lambda k,po,**q:(po([(.105,.150),(.116,.158),(.124,.148),(.113,.138)],'#3a1a3a',1)) if k else None)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'minuta')

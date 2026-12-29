@@ -50,3 +50,5 @@ for s in(1,-1): p=np.array([s*.088,cw0+.160,Z(.56)]);L+=[(*torno(p,[(.018,.026),
 fijo(L+[(*caja([0,cw0+.217,Z(.90)+.013*i],(.030,.003,.0038),None,.3),NE) for i in range(4)],'spine01','mochilaC','plas');fijo(LZ,'spine01','fuego','luz')
 ribete([[np.sin(a)*.092,yn+.004-np.cos(a)*.092,Z(1.165)+.010*np.sin(a*2)] for a in np.linspace(0,2*PI_,26,endpoint=False)],.022,AM,m=8,cier=True,nom='bufanda',alto=.030,pat=lambda t,a,v:np.where((np.sin(t*75)>.3)[:,None],hx(OR),hx(AM)));b=np.array([-.040,yn+.085,Z(1.17)]);[cinta(f'buf{i}','spine01',[b,b+[-.02+dx,.085,.0],b+[-.05+dx*2,.200,-.06],b+[-.08+dx*3,.290,-.17]],.044,AM,th=.16,seg=4,g=1.8,k=4.5,up=(0,0,1),pt=OR,nn=13,m=8,c=1|2) for i,dx in enumerate((.0,.05))]
 sincuerpo(False);termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel='#dcdfea')
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'quark')

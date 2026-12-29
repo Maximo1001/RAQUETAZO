@@ -57,3 +57,5 @@ for z in(.205,-.205):
 fijo(L,{'spine01':.5,'spine02':.5},'monopatin','plas');correa((CM,CH),[frente(.99,-.110,.06),frente(.78,-.072,.06),frente(.44,.040,.07),frente(.14,.145,.07),espalda(.16,.140,.06),espalda(.55,.0,.06),espalda(.98,-.10,.06)],.0062,N2,alto=.015,alza=.012,nom='correaMo',n=60)
 b=espalda(.0,0,.02);v,f,c=cierra2([pluma1(b+[x,0,.01],[x*8,.62,-.55],[0,.6,1],.115-abs(x)*1.0,.026,NE if i%2 else N3,pt=N2,curva=-.05,m=7) for i,x in enumerate((-.032,-.016,0,.016,.032))]);fijo([(v,f,c)],'spine05','colitaP','pelo')
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=NE)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'pipa')

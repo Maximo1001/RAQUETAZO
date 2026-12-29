@@ -101,3 +101,5 @@ def mk(k,po,**q):
     return [rm(x,.505,.022,.040,C1),rm(x,.292,.024,.062,C1),rm(-x,.285,.012,.020,C2),rm(-x+.05*sA,.262,.010,.016,C1)]
 termina()
 caraw(ojo=('#7a1c3a','#f05a7a','#ffd8dc') if A_ else ('#1a4a9a','#3a9af0','#d8f4ff'),ceja='#2c3a9a' if A_ else '#a8501c',cg=.022,ct=.10,ca=.03,labio='#e0384a' if A_ else '#c85850',labio2='#ff8a90',parpado='#8ab0ff' if A_ else None,rubor=.42,bs='sonrisa',pest=1.5 if A_ else .9,bw=.118,eh=.090,pecas=0 if A_ else 2,marcas=mk)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'gemelos')
