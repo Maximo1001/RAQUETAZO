@@ -216,10 +216,11 @@ export class AIBrain {
   noteUserError(kind) { if (kind === 'fh') this.mem.errF++; else if (kind === 'bh') this.mem.errB++; }
 }
 
+export const RAD = 1.35; // radio del círculo de remate
 /** Control humano: te mueves tú, eliges el tiro con una tecla y la dirección pulsada apunta. Sin anillos ni ventanas de tiempo. */
 export class HumanBrain {
   constructor(p, input, match, settings) { this.p = p; this.in = input; this.m = match; this.set = settings; this.fc = {}; this.ic = {}; this.pend = null; this.has = false; this.swung = false; this.next = 0; this.early = null; p.speedMul = 1.22; }
-  newPoint() { this.pend = null; this.early = null; this.has = false; this.swung = false; this.plan = null; this.p.chg = 0; this.in.flush(); this.in.resetAim(); }
+  newPoint() { this.pend = null; this.early = null; this.has = false; this.swung = false; this.plan = null; this.rem = null; this.p.chg = 0; this.in.flush(); this.in.resetAim(); }
   onIncoming(shot) { this.p.chg = 0; this.swung = false; this.next = 0; this.serve = shot.type === 'serve'; this.has = true; this.plan = null; this.pend = this.early && this.m.now - this.early.t < .5 ? this.early : null; this.early = null; this.in.resetAim(); }
   onOwnHit() { this.p.chg = 0; this.has = false; this.pend = null; this.early = null; }
   /** Golpe al aire: si la bola sigue viva, se puede volver a intentar con el mismo tiro */
@@ -228,8 +229,8 @@ export class HumanBrain {
     const p = this.p, m = this.m, now = m.now, I = this.in, A = this.set.assist; if (m.phase !== 'rally') return;
     const incoming = this.has && m.lastHitter !== p.idx; let e; while ((e = I.take())) { if (e.k !== 'down') continue; if (e.shot === 'super') { this.fireSuper(); if (!p.supOn) continue; } if (e.shot === 'tech') { this.armTech(); continue; } if (e.shot === 'dash') { const pl = this.plan; let x = I.du, y = I.dv; if (!x && !y && incoming && pl) { x = pl.u - p.u; y = pl.v - p.v; } if (!p.swing && p.dash(x, y)) m.emit('dash', { p }); else m.emit('noDash', { p }); continue; } const q = { type: e.shot === 'super' ? 'top' : e.shot, t: now }; if (incoming && !this.swung) { if (!this.pend) q.t0 = now; else q.t0 = this.pend.t0 || this.pend.t; this.pend = q; } else this.early = q; }
     if (p.swing && !p.swing.hit) { I.aimKeys(dt); m.settle(p, dt); p.swing.req.tu = I.ax; p.swing.req.td = I.ay; return; }
-    const c = incoming ? findContact(p, m.traj, now, this.fc) : null; let du = I.du, dv = I.dv; const lat = Math.abs(du) > .1, dep = Math.abs(dv) > .1;
-    if (incoming && !this.swung && now >= this.next) { this.next = now + .08; this.plan = intercept(p, m.traj, now, { bh: wingBias(p) * .3, prefV: Math.min(12.6, p.v + .4), hurry: .3, air: p.v < 7 ? 0 : 3.6, hi: false }, this.ic); }
+    if (!incoming || this.swung) this.rem = null; let c = incoming ? findContact(p, m.traj, now, this.fc) : null; { const R = this.rem; if (R && Math.abs(p.u - R.u) < RAD && Math.abs(p.v - R.v) < RAD && R.t > now) { const T = m.traj, i = R.i * 3; c = this.fc; c.t = R.t; c.x = T.p[i]; c.y = T.p[i + 1]; c.z = T.p[i + 2]; c.du = c.x * p.side - p.u; c.dv = c.z * p.side - p.v; c.air = R.air; c.cost = 0; c.rem = 1; } else if (c) c.rem = 0; } let du = I.du, dv = I.dv; const lat = Math.abs(du) > .1, dep = Math.abs(dv) > .1;
+    if (incoming && !this.swung && now >= this.next) { this.next = now + .08; this.plan = intercept(p, m.traj, now, { bh: wingBias(p) * .3, prefV: Math.min(12.6, p.v + .4), hurry: .3, air: p.v < 7 ? 0 : 3.6, hi: false }, this.ic); this.remate(incoming, now); }
     if (this.pend && incoming && !this.swung && p.chargeShot(dt)) m.emit('charged', { p });
     const pl = incoming && !this.swung ? this.plan : null, T = m.traj;
     // Bola corta que se escapa: sprint hacia delante y, si está a punto de botar dos veces, estirada con el tiro que hayas pedido
@@ -245,8 +246,14 @@ export class HumanBrain {
     if (!incoming || this.swung) return;
     if (this.pend || (c && c.t - now < .5)) { p.prep = clamp(p.prep + dt * (this.pend ? 6 : 2.5), 0, this.pend ? 1 : .5); if (c) p.prepSide = Math.sign(c.du * p.hand) || 1; }
     if (!c || !this.pend) return; if (now < c.t - LEAD - .004) return; if (this.serve && m.traj.b1 > 0 && m.traj.t0 + m.traj.b1 * TRAJ_DT > now + LEAD) return;
-    const far = Math.abs(c.du); if (far > (m.lastShot && m.lastShot.fin ? 3.8 : 3.7) + p.rx || c.t < now - .05) return; if (Math.abs(c.dv + p.vz * p.side * -LEAD) > 1.25) return; const q = this.pend; this.swung = true; this.pend = null; if (far > 2.3 + p.rx * .5 && c.y < 2) m.startDive(p, c);
-    m.swingAt(p, c, { type: q.type, tu: I.ax, td: I.ay, power: .4 + .6 * p.chg, chg: p.chg, dev: 0, sup: p.supOn ? p.data.sup.kind : null, tech: p.techOn ? p.data.el : null, errMul: m.two ? .6 : .2 }, Math.max(c.t, now + .06));
+    const far = Math.abs(c.du); if (far > (m.lastShot && m.lastShot.fin ? 3.8 : 3.7) + p.rx || c.t < now - .05) return; if (!c.rem && Math.abs(c.dv + p.vz * p.side * -LEAD) > 1.25) return; const q = this.pend; this.swung = true; this.pend = null; if (!c.rem && far > 2.3 + p.rx * .5 && c.y < 2) m.startDive(p, c);
+    m.swingAt(p, c, { type: q.type, tu: I.ax, td: I.ay, power: .4 + .6 * p.chg, chg: p.chg, dev: 0, sup: p.supOn ? p.data.sup.kind : null, tech: p.techOn ? p.data.el : null, errMul: m.two ? .6 : .2, rem: !!c.rem }, Math.max(c.t, now + .06));
+  }
+  /** Bola alta para rematar: se elige un punto y ahí se queda el círculo. Dentro de él, cualquier tiro que no sea dejada ni globo es remate */
+  remate(incoming, now) {
+    const m = this.m, p = this.p, T = m.traj, S = m.lastShot; if (!incoming || !S || this.serve || !(m.chance === p.idx || S.type === 'lob')) { this.rem = null; return; }
+    const R = this.rem; if (R && R.t0 === T.t0 && R.t > now + .05 && Math.hypot(R.u - p.u, R.v - p.v) - RAD < p.maxSpeed(true) * 1.1 * (R.t - now)) { Object.assign(this.ic, R); return; }
+    const q = intercept(p, T, now, { bh: .4, prefV: p.v, hurry: .25, air: 0, hi: true }, this.ir || (this.ir = {})); this.rem = q && q.y > 1.7 && q.margin > -.12 ? { ...q, t0: T.t0 } : null; if (this.rem) { Object.assign(this.ic, this.rem); this.plan = this.ic; }
   }
   /** Tú decides dónde te plantas: nadie te devuelve a la línea de fondo */
   vuelta() { return 0; }

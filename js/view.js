@@ -159,7 +159,7 @@ export class View {
   closePlaza() { this.adK = (this.adK || 0) + 1; if (this.pl) this.pl.sleep(); if (this.zc) for (const z of this.zc.values()) z.sleep(); this.pzOn = false; this.post.otra = null; this.post.mezcla(null, 0); }
   framePlaza(dt, inp) {
     this.t += dt; tickRackets(this.t); const c = this.cam, d1 = Math.max(.001, dt); this.pz.step(d1, inp, this.w / this.h); let v = this.vecina(this.pz); if (v && v.d > 0) { this.pasa(v); v = this.vecina(this.pz); }
-    const Z = this.pz, P = this.post; c.position.copy(Z.cam.p); c.lookAt(Z.cam.l); if (Math.abs(c.fov - Z.cam.f) > .01) { c.fov = Z.cam.f; c.updateProjectionMatrix(); } setLight(Z.T); mide(c, this.lh || this.h); afina(Z);
+    const Z = this.pz, P = this.post; c.position.copy(Z.cam.p); c.lookAt(Z.cam.l); if (Math.abs(c.fov - Z.cam.f) > .01 || c.near !== .15) { c.fov = Z.cam.f; c.near = this.nr = .15; c.updateProjectionMatrix(); } setLight(Z.T); mide(c, this.lh || this.h); afina(Z);
     if (v) {
       // Dos zonas en la misma imagen: cada una con su escena y la cámara puesta en sus coordenadas; la luz y la paleta se funden en el camino
       const N = v.N, k = this.cam2 || (this.cam2 = c.clone()), x = clamp((v.d + 9) / 18, 0, 1), m = x * x * (3 - 2 * x); N.pos.x = Z.pos.x - v.dx; N.pos.z = Z.pos.z - v.dz; N.pos.vx = N.pos.vz = 0; N.cam.l.set(Z.cam.l.x - v.dx, Z.cam.l.y, Z.cam.l.z - v.dz); N.step(d1, QUIETO, this.w / this.h); LIT.uTime.value = Z.t; mixLight(Z.T, N.T, m); k.copy(c, false); k.position.x -= v.dx; k.position.z -= v.dz; k.updateMatrixWorld(); N.sky.visible = false; Z.fo.value = N.fo.value = 1; P.otra = [N.scene, k]; P.mezcla(N.zo ? N.zo.pal : 'plaza', m);
@@ -244,7 +244,7 @@ export class View {
       const w = on && b.live && dt > 0 ? m.mod === 'bomba' && m.fuse < 3.5 ? 1 : (L.sup ? 1.5 : L.tech ? 1.25 : L.fin ? 1.1 : L.chg >= 1 ? .7 : 0) : 0; if (w) { const v = Math.hypot(b.vx || 0, b.vy || 0, b.vz || 0), n = w > 1 ? 2 : 1; for (let i = 0; i < n; i++) { const f = i / n * dt; this.F.wake(m.mod === 'bomba' && !L.tech ? 'fuego' : el, b.x - (b.vx || 0) * f, b.y - (b.vy || 0) * f, b.z - (b.vz || 0) * f, w); } void v; }
       if (dt > 0 && this.set().effects) m.all.forEach((p) => { const k = p.supOn ? 1.35 : p.techOn ? 1.1 : p.chg >= 1 && m.lastHitter !== p.idx ? .7 : 0; if (k && Math.random() < k * 34 * dt) this.F.aura(p.data.el, p.x, p.z, k); }); }
     // Bola entregada: estrella donde hay que ir a rematarla
-    { const me = m.chance === 0 && m.phase === 'rally' && h0(m), S = this.star; S.visible = !!me && this.mode === 'play'; if (S.visible) { const q = me; S.position.set(q.u * m.P[0].side, .02, q.v * m.P[0].side); S.u.t.value = this.t; S.scale.setScalar(1.12 + Math.sin(this.t * 7) * .05); } }
+    { const me = m.phase === 'rally' && m.yo.br.in && m.yo.br.rem, S = this.star; S.visible = !!me && this.mode === 'play'; if (S.visible) { const q = me; S.position.set(q.u * m.P[0].side, .02, q.v * m.P[0].side); S.u.t.value = this.t; S.scale.setScalar(1.35 + Math.sin(this.t * 7) * .05); } }
     // Mira y punto de bote
     const h = m.yo.br, show = this.set().reticle && h.in && this.mode === 'play'; let av = false, lv = false;
     if (show) {

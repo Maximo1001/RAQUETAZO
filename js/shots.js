@@ -102,7 +102,7 @@ export function strike(p, ball, req) {
   if (type === 'volley' && p.v > 7) depth = Math.max(depth, 7);
   if (type === 'lob' && req.oppV !== undefined) depth = Math.max(depth, Math.min(10.6, req.oppV + 5));
   // Bola entregada: el que ha perdido el dominio solo puede levantarla, corta y centrada
-  if (req.weak) { angle = .80; top = 50; side = 0; tu *= .5; depth = 6.2; }
+  if (req.weak) { angle = 1.08; top = 30; side = 0; tu *= .5; depth = 6.4; }
   const to = { x: tu * p.side, z: -depth * p.side };
   let sol = solveShot(ball, to, { speed, angle, top, side, minClear: S.clear * (p.v < 8 ? .6 : 1) });
   // Con cualquier gravedad y desde cualquier sitio, el tiro que has pedido tiene que poder pasar la red

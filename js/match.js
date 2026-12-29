@@ -138,7 +138,7 @@ export class Match {
     p.swing = { kind, shot: req.type, tc: tc || c.t, c: { x: c.x, y: c.y, z: c.z }, h: kind === 'fh' ? 1 : -1, hit: false, req, air: c.air };
     const pre = resolveType(req.type, { air: c.air, y: c.y, stretch: 0 });
     if (req.sup) p.swing.sup = req.sup; if (this.chance === p.idx && req.type !== 'drop' && req.type !== 'lob') p.swing.big = 1;
-    p.swing.anim = pre === 'smash' ? 'smash' : pre === 'volley' ? 'volley' : req.type;
+    p.swing.anim = pre === 'smash' || (req.rem && req.type !== 'drop' && req.type !== 'lob') ? 'smash' : pre === 'volley' ? 'volley' : req.type;
   }
   /** Últimos pasos de ajuste mientras se golpea */
   settle(p, dt) {
@@ -152,15 +152,15 @@ export class Match {
     if (this.phase !== 'rally' || this.lastHitter === p.idx) return;
     const du = b.x * p.side - p.u, dv = b.z * p.side - p.v, a = Math.abs(du);
     const dive = !!p.dive, reach = p.rx + p.alc + (dive ? 2.6 + p.palo : p.arcade ? 2.45 : 1.98 + (p.data.height - 185) * .003);
-    if (a > reach || Math.abs(dv) > 1.35 || b.y > 3.05 || b.z * p.side < -.05) { this.emit('whiff', { p }); if (p.br && p.br.falla) p.br.falla(req); return; }
+    if (a > reach || Math.abs(dv) > (req.rem ? 2 : 1.35) || b.y > 3.05 || b.z * p.side < -.05) { this.emit('whiff', { p }); if (p.br && p.br.falla) p.br.falla(req); return; }
     const jam = a < .32 ? (.32 - a) * 1.6 : 0;
     if (this.mod === 'luna') req.errMul = (req.errMul || 1) * .55; const stretch = clamp((a - 1.05 - p.alc) / .9 + jam * .6 + Math.max(0, .35 - b.y) * .6, 0, 1);
     const kind = du * p.hand >= 0 ? 'fh' : 'bh', air = this.bounces === 0;
     const hs = this.lastShot && this.lastShot.sup; if (hs) req.errMul = (req.errMul || 1) * (this.P[1 - p.idx].arcade ? 1.7 : 1.35);
     if (p.nerv) { req.errMul = (req.errMul || 1) * (1 + p.nerv); p.nerv = 0; } if (req.sup) { p.sup = p.keep; p.supOn = false; } if (p.edge && Math.abs(req.tu) > .5) { req.errMul = (req.errMul || 1) * .45; req.k = (req.k || 1) * 1.06; }
     if (req.tech && p.sup < p.tc) req.tech = null; if (hs === undefined && this.lastShot && this.lastShot.tech && !p.arcade) req.errMul = (req.errMul || 1) * 1.25;
-    const L0 = this.lastShot, weak = this.broken === p.idx && !req.sup, fin = this.chance === p.idx && !weak && !dive && (req.sup || ((req.type === 'flat' || req.type === 'top' || req.type === 'smash') && (!p.arcade || b.y > 1.55))); if (this.chance === p.idx && !weak && !fin && !dive) { req.errMul = (req.errMul || 1) * .5; req.k = (req.k || 1) * 1.1; } if (weak) { req.tech = null; req.errMul = .1; }
-    let type = req.sup ? 'flat' : resolveType(req.type, { air, y: b.y, stretch }); if (dive && !req.sup) type = b.y < 1.9 ? (req.type === 'lob' || req.type === 'drop' ? req.type : 'def') : type; if (weak) type = 'lob'; else if (fin && !req.sup) { type = 'smash'; req.errMul = (req.errMul || 1) * .45; }
+    const L0 = this.lastShot, weak = this.broken === p.idx && !req.sup, fin = this.chance === p.idx && !weak && !dive && (req.sup || (p.arcade ? req.type !== 'drop' && req.type !== 'lob' && (req.rem || b.y > 1.4) : req.type === 'flat' || req.type === 'top' || req.type === 'smash')); if (this.chance === p.idx && !weak && !fin && !dive) { req.errMul = (req.errMul || 1) * .5; req.k = (req.k || 1) * 1.1; } if (weak) { req.tech = null; req.errMul = .1; }
+    let type = req.sup ? 'flat' : resolveType(req.type, { air, y: b.y, stretch }); if (dive && !req.sup) type = b.y < 1.9 ? (req.type === 'lob' || req.type === 'drop' ? req.type : 'def') : type; if (weak) type = 'lob'; else if (!fin && req.rem && !req.sup && req.type !== 'drop' && req.type !== 'lob' && !dive) type = 'smash'; else if (fin && !req.sup) { type = 'smash'; req.errMul = (req.errMul || 1) * .45; }
     const counter = !air && !weak && !dive && L0 && BEATS[type] === L0.type;
     const pace = speedOf(b);
     sw.c.x = b.x; sw.c.y = b.y; sw.c.z = b.z;
