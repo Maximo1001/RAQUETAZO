@@ -25,8 +25,17 @@ def ojo(n,c,r,mira,blanco=('#fff8ea','#d8b490'),iris=('#ffb030','#8a3a10'),pup='
         pon('Brillo.'+n,*une(G),'luz',H)
 def parpado(n,c,r,alto,inc,s,P,arriba=1,gros=.0055,borde=None,mat='coraza',forma=(1,1,1),gesto=True,atras=.014,H='head',h=.0026):
     """parpado como concha. alto: altura del borde respecto al centro (en radios); inc: grados, + hacia fuera abajo"""
-    c=np.asarray(c,float);f=np.array(forma);rr=(r+gros)*f;v=Vol(c-rr*1.12,c+rr*1.12,h);v.mas(v.ell(c,rr));v.menos(v.ell(c,(r+.0006)*f));sg=-1 if arriba else 1;q=nor(V3(s*sin(radians(inc))*(1 if arriba else -1),0,sg*cos(radians(inc))));z0=c+[0,0,alto*r];v.y(v.plano(z0,q),.003);v.y(v.plano(c+[0,atras,0],(0,1,0)),.004);V,F=v.malla();N=nrm(V,F);C=sombra(V,N,P,18)
-    if borde: C=mix(C,hx(borde),np.clip((gros*1.15+((V-z0)@q))*420+.3,0,1))
+    c=np.asarray(c,float);f=np.array(forma);sg=-1 if arriba else 1;q=nor(V3(s*sin(radians(inc))*(1 if arriba else -1),0,sg*cos(radians(inc))));e=-q;R=base(e);P=(list(P)+[P[-1]]*4)[:5]
+    tc=np.arccos(np.clip(alto*(e[2]),-.93,.93));A=list(np.linspace(.02,1,15)**.9*tc);m=40;V=[];C=[];g=max(gros,r*.10)
+    # casquete liso con el borde vuelto: pliegue oscuro, cuerpo limpio y filo
+    for a in A+[tc+g/r*.55,tc+g/r*.30,tc-.10]:
+        k=len(V)//m;rad=r+g*(1. if k<15 else (.75,.30,.04)[k-15])
+        if k==14: rad=r+g*1.12
+        for j in range(m):
+            t=2*pi*j/m;V.append(c+(R[:,2]*cos(a)+(R[:,0]*cos(t)+R[:,1]*sin(t))*sin(a))*rad*f);d=(tc-a)*r
+            C.append(hx(borde) if (borde and k>=13) else hx(P[3]) if k>=12 else hx(P[1]) if abs(d-r*.62)<r*.075 else hx(P[2]) if d<r*.62 else mix(hx(P[2]),hx(P[3]),.5))
+    n0=len(V)//m;V=np.array(V);C=np.array(C);F=[(i*m+j,i*m+(j+1)%m,(i+1)*m+(j+1)%m,(i+1)*m+j) for i in range(n0-1) for j in range(m)];F.append(tuple(range(m))[::-1])
+    if ((nrm(V,F)*(V-c))[m:12*m]).sum()<0: F=[z[::-1] for z in F]
     pon(('ParpadoA.' if arriba else 'ParpadoB.')+n,V,F,C,mat,H,gesto=('par',1.) if arriba and gesto else None,imp=1.6)
 def ceja(n,L,g,col,mat='cuerno',fl=.7): V,F=tub(spl(L,18),lambda t:g*(1-.72*t)*(.5+.5*min(1,t*6))+.0008,10,up=(0,-1,0),forma=lambda q:(1,fl));pon('Ceja.'+n,V,F,col,mat,'head',imp=1.4)
 def mechones(n,Q,D,L,w,cols,mat='pelo',H='head',pt=None,caida=.35,seed=0,rizo=0.):

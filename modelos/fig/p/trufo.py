@@ -52,3 +52,5 @@ pant(BL,z1=.14,t1=1.90,off=.018,ancho=(.7,.6,.014),sim=None,arr=1.0,dec=.8,sub=0
 calza(NE,'#14101a',punta=RO,talon=RO,vira=RO,cordon=None,cana=.0,alto=.036,ancho=1.20)
 garras('#3a2a2c',.018)
 termina();caraw(ojo=('#1a4a2a','#3a7a4a','#a0e0b0'),piel=MR,sinojos=1,sinceja=1,sinboca=1,sinnariz=1,rubor=0,pest=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'trufo')

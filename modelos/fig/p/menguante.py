@@ -53,3 +53,5 @@ L+=[(*elip(c+[0,0,.092],(.024,.024,.020),8,12),RO)]+[(*tubo([c+[0,0,.092],c+[np.
 b=c+[-.090,.0,-.005];fijo([(*torno(b,[(-.020,.030),(-.016,.036),(.016,.036),(.020,.030)],18,giro(0,90)),T2),(*torno(b+[0,0,.040],[(-.004,.010),(.012,.009),(.016,.011),(.022,.011),(.023,0)],10),OR),(*tubo([b+[0,np.cos(t)*.037,np.sin(t)*.037] for t in np.linspace(0,2*PI_,25)],.0060,up=(1,0,0),m=6,cap=False)[:2],CU)],{'spine01':.85,'spine02':.15},'cantimplora','plas')
 cola([[0,-.01,.0],[.03,.09,-.10],[.09,.20,-.20],[.15,.30,-.27],[.20,.40,-.26],[.23,.48,-.18]],.072,GR,punta=G4,k=9,g=2.4,seg=5,m=12,pr=lambda t:np.sin(PI_*np.clip(t*.80+.15,0,1))**.9*(1+.07*np.sin(t*46))+.02,pat=lambda t,a,v:np.where((t>.86)[:,None],hx(G4),np.where((np.sin(a*3+t*16)>.35)[:,None],hx(G2),np.where((np.sin(a)<-.3)[:,None],hx(CR),hx(GR)))))
 termina();caraw(sinojos=1,sinceja=1,sinboca=1,sinnariz=1,piel=GR,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'menguante')

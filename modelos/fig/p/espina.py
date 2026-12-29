@@ -89,3 +89,5 @@ for s in 'LR':
     an=bon('foot.'+s);q=P[cuer][wf[s][cuer]>.5];y1_=q[:,1].max();zf=q[:,2].min();xc=q[:,0].mean();fijo([(*tubo([[xc-.044,an[1]-.030,zf+.056],[xc-.048,y1_-.010,zf+.050],[xc,y1_+.020,zf+.048],[xc+.048,y1_-.010,zf+.050],[xc+.044,an[1]-.030,zf+.056]],.0060,m=6)[:2],OR),(*tubo([[xc,y1_+.018,zf+.048],[xc,y1_+.044,zf+.052]],.0055,m=6)[:2],OR)]+[(*tubo([[xc,y1_+.050,zf+.052],[xc,y1_+.050+np.cos(k)*.024,zf+.052+np.sin(k)*.024]],lambda t,qq:.0060*(1.05-t),m=5)[:2],O3) for k in np.arange(8)*PI_/4],{'foot.'+s:1},'espuela','metal')
 aro('b',1.62,.018,.0125,CU,alto=.026,mat='plas');aro('b',1.62,.024,.0045,OR,alto=.006,mat='metal');X['unas']=V3
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=VE)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'espina')

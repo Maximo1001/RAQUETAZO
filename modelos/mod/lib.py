@@ -3,7 +3,9 @@ import bpy,numpy as np
 from math import radians,pi,sin,cos
 V3=lambda *a:np.array(a,float)
 def nor(v): v=np.asarray(v,float);return v/(np.linalg.norm(v,axis=-1,keepdims=True)+1e-12)
-def hx(c): c=c.lstrip('#');return np.array([int(c[i:i+2],16)/255 for i in(0,2,4)])
+def hx(c):
+    if not isinstance(c,str): return np.asarray(c,float)
+    c=c.lstrip('#');return np.array([int(c[i:i+2],16)/255 for i in(0,2,4)])
 def rot(x=0,y=0,z=0):
     a,b,c=map(radians,(x,y,z));X=np.array([[1,0,0],[0,cos(a),-sin(a)],[0,sin(a),cos(a)]]);Y=np.array([[cos(b),0,sin(b)],[0,1,0],[-sin(b),0,cos(b)]]);Z=np.array([[cos(c),-sin(c),0],[sin(c),cos(c),0],[0,0,1]]);return Z@Y@X
 def spl(P,n):
@@ -84,7 +86,7 @@ def bola(c,r,a=10,b=16,R=None):
     return V+np.asarray(c),F
 def une(L):
     V=[];F=[];C=[];k=0
-    for v,f,c in L: V.append(v);F+=[tuple(int(i)+k for i in q) for q in f];C.append(np.tile(hx(c),(len(v),1)) if isinstance(c,str) else c);k+=len(v)
+    for v,f,c in L: V.append(v);F+=[tuple(int(i)+k for i in q) for q in f];C.append(np.tile(hx(c),(len(v),1)) if isinstance(c,str) or np.ndim(c)==1 else c);k+=len(v)
     return np.vstack(V),F,np.vstack(C)
 def nrm(V,F):
     N=np.zeros_like(V)

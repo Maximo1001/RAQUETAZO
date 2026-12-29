@@ -67,3 +67,5 @@ cola([[0,0,0],[.02,.12,-.02],[.05,.24,.06],[.06,.30,.20],[.03,.30,.34]],.030,RO,
 for i in range(26): z=.25+.75*((i%13)/12);q=i*2.39996;s_=np.sqrt(max(0,1-(z*.8)**2));d=np.array([s_*np.cos(q),s_*np.sin(q),z*.8]);L.append((*tubo(spl([b,b+d*.07+[0,0,.02],b+d*.13+[0,0,.0],b+d*.15+[0,0,-.045]],7),lambda t,qq:(.021*np.clip(np.sin(PI_*np.clip(t*.68+.28,0,1)),0,1)**.8+.001)*np.sqrt(1/((np.cos(qq)/.35)**2+np.sin(qq)**2)),m=6)[:2],[BL,OR,NA,RO][i%4]))
 v,f,c=une(L);mete('borlaC',v,f,c,'pelo',None,wc=reparte('cola',v))
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=RO)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'shishi')

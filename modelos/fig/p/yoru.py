@@ -61,3 +61,5 @@ for i in range(6):
 fijo(L,{'spine01':.6,'spine02':.4},'espadaY','plas')
 e=espalda(.42,.0,.075);d=nor([1,0,.55]);Rk=alinea([0,0,1],d);fijo([(*torno(e,[(-.165,0),(-.163,.037),(.163,.037),(.165,0)],18,Rk),'#f4e6c4')]+[(*torno(e+d*x,[(-.014,.041),(-.008,.045),(.008,.045),(.014,.041)],18,Rk),k_) for x,k_ in((-.10,RO),(0,TE),(.10,RO))]+[(*torno(e+d*s*.178,[(-.014,.022),(-.006,.028),(.010,.026),(.016,.012),(.017,0)] if s>0 else [(-.017,0),(-.016,.012),(-.010,.026),(.006,.028),(.014,.022)],14,Rk),OR) for s in(1,-1)],{'spine02':.4,'spine03':.6},'pergaminoY','tela')
 termina();caraw(sinojos=1,sinceja=1,sinboca=1,sinnariz=1,piel=NE,rubor=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'yoru')

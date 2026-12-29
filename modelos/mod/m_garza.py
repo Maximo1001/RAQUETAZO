@@ -2,7 +2,7 @@ from kit import *
 QUITA=OJOS;TOPE=9000
 NO=pal('#0c0e22','#1a1f3e','#2c3464','#4a569a','#8494d0')
 def cara(col):
-    Q=mirada(('#ffe27a','#f0a030'),('#ffd23f','#c8401c'),'#120c18',(19,44),0,pal('#5a0c18','#9c1a28','#d8303c','#f06a50','#ffb090'),(.02,-.06),(16,14),-.50,'#1a1f3e',1.0,.42)
+    Q=mirada(('#ffe27a','#f0a030'),('#ffd23f','#c8401c'),'#120c18',(19,44),0,pal('#5a0c18','#9c1a28','#d8303c','#f06a50','#ffb090'),(.42,.36),(16,14),-.62,'#1a1f3e',1.0,.42)
     for s,n in((1,'L'),(-1,'R')): c,r=Q[n];pon('Kohl.'+n,*tub(spl([c+[s*r*.2,-r*.95,-r*.25],c+[s*r*1.15,-r*.2,-r*.05],c+[s*r*1.75,r*1.1,r*.55]],14),lambda t:r*.17*(1-t)**.6+.0006,8),'#1a1f3e','cuero','head')
 def saya(col):
     # funda de laca carmesi cruzada a la espalda, con cordon, y sombrilla de papel plegada

@@ -89,3 +89,5 @@ calza(NT,Z3,punta=AZ,talon=RO,banda=RO,vira=RO,cordon=RO,lengua=AM,cana=.060,alt
 cuelloB(.072,RS,mat='brillo',z_=.98);sincuerpo()
 print('NAN',[o['n'] for o in OB if not np.isfinite(np.asarray(o['V'])).all()])
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=RS)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'polo')

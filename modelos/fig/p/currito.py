@@ -61,3 +61,5 @@ for j in range(2,mc-2,3):
 A_.append((*tubo(Vc[1]+[0,0,.004],.0085,up=(0,0,1),m=6)[:2],OR));cosef('capote',A_,'esclavina','metal')
 fijo([(*elip(AR[2]+[0,-.030,-.01],(.014,.010,.014),7,10),OR)],'spine01','brocheCp','metal')
 termina();caraw(**{**HOMBRE,**dict(ojo=('#3a1c0a','#7a4a20','#e0b070'),ceja='#17100f',cg=.027,ct=.095,cy=.515,eh=.070,R=.060,ab=.86,vello='#2a1a18',vu=.10,bs='torcida',lunar=(.13,.20),labio='#a85a4a',labio2='#c87a66',pest=.7)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'currito')

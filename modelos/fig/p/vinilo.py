@@ -82,3 +82,5 @@ for s in 'LR':
     w=bon('wrist.'+s);k3=bon('finger3-1.'+s);k2=bon('finger2-1.'+s);k5=bon('finger5-1.'+s);d=nor(k3-w);kk=nor((k5-k2)-((k5-k2)@d)*d);n=np.cross(d,kk);n=n if n@(bon('finger3-3.'+s)-k3)<0 else -n;R=np.column_stack([kk,d,n]);p=w*.42+k3*.58+n*.0185;fijo([(*torno(p,[(-.004,.019),(.002,.019),(.004,.016),(.0045,0)],18,R),NE),(*torno(p,[(.003,.0075),(.0060,.0075),(.0065,0)],12,R),NA)],{'wrist.'+s:1},'disquito','brillo')
     fn=rama(s,'b');d=nor(fn(1.8)-fn(1.6));x=nor(np.cross(d,[0,1,0]));y=np.cross(d,x)
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=RO)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'vinilo')

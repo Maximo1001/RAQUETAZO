@@ -54,3 +54,5 @@ calza(AM,'#a8701a',punta=AM,talon=M2,vira=OR,cordon=None,cana=.030,alto=.026,anc
 # ---- munequeras de campeon, vendas y dedos libres
 funda2('b',1.20,1.86,.012,MO,nom='munequera',suav=3,dec=.55,sub=1,alto_=(OR,.009,.016,'metal'),bajo=(OR,.009,.016,'metal'),zonas=[(lambda Q,c:np.minimum(.10-np.abs(bz(c)-1.52),1)*.25,AM)]);vendas('b',1.90,2.02,BL,n=3,g_=.007)
 termina();caraw(**{**HOMBRE,**dict(ojo=('#5a2a08','#c8781e','#ffe08a'),ceja='#3a2010',cg=.001,cy=.52,eh=.070,R=.060,labio='#b86a50',boca1='#4a1820',bs='sonrisa',bw=.12,rubor=0,sinceja=1)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'candado')

@@ -69,3 +69,5 @@ for s in 'LR':
 b0=np.array([.215,-.150,Z(.28)]);b1=np.array([.290,.330,Z(-.24)]);d=nor(b1-b0);R=alinea([0,0,1],d);L=[(*tubo([b0+d*.10,b1],lambda t,q:np.sqrt(1/((np.cos(q)/.011)**2+(np.sin(q)/(.026-.006*t))**2)),up=(1,0,0),m=9)[:2],CU),(*tubo([b0-d*.02,b0+d*.085],.0125,m=9)[:2],K2),(*elip(b0-d*.032,(.019,)*3,9,14),OR),(*tubo([b0+d*.092-[0,.0,.062],b0+d*.092+[0,0,.062]],.0095,m=8)[:2],OR),(*tubo([b1-d*.03,b1+d*.012],lambda t,q:.022*(1-t)+.004,m=9)[:2],OR)]+[(*tubo([b0+d*(.0+.022*i)+R@np.array([np.cos(a)*.0132,np.sin(a)*.0132,0]) for a in np.linspace(0,2*PI_,13)],.0024,m=4,cap=False)[:2],OR) for i in range(4)];fijo(L,'spine05','espadaB','metal')
 sincuerpo(False);X['suela']=.026;X['unas']=None
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel='#3a3e58')
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'bigotes')

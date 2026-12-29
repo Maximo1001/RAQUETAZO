@@ -75,3 +75,5 @@ for s in 'LR':
     e.caja([xc,yb-.04,z_-.058],[.4,.5,.060],R4,k=.004).resta();v,t=e.malla(1900);C=e.colores(v,.004);C[(np.hypot(v[:,0]-xc,v[:,1]-yb+.026)>.120)&(v[:,2]<z_+.035)]=hx(R4);fijo([(v,[tuple(i) for i in t],C)],{'foot.'+s:1},'pataT','brillo');TAPA.append(('pie',s))
 X['suela']=0;X['unas']=None;cuelloB(.076,R2,z_=.98,anill=.05);sincuerpo()
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=RO)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'tenaza')

@@ -67,3 +67,5 @@ cinto(.14,OR,off=.030,alto=.012,heb='redonda',heb_col=TU,tach=None)
 pant(BL,z1=.1,t1=1.96,off=.004,sim=None,arr=0,dec=.3,sub=0)
 calza(GR,ON,punta=OR,talon=OR,vira=OR,cordon=None,cana=.0,alto=.030,ancho=1.0,taco=.03,afila=.8,mat='brillo')
 termina();caraw(ojo=('#0f5a3a','#2ab07a','#c8ffd8'),ceja='#8a3a14',cg=.020,ct=.10,ca=.036,labio='#c01e3e',labio2='#e8506a',rubor=.5,pest=1.2,parpado='#38b0a8',bs='sonrisa',eh=.082,marcas=lambda k,po,**q:(po([(.115,.165),(.128,.172),(.134,.160),(.122,.150)],'#4a1a20',1)) if k else None)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'forte')

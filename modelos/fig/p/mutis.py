@@ -33,3 +33,5 @@ calza(BL,'#1c1824',punta=NE,talon=NE,vira=NE,cordon=NE,lengua=BL,cana=.016,alto=
 def mk(k,po,E,**q):
     L=[po([(s*(EX-.014),.462),(s*(EX+.014),.462),(s*(EX+.003),.615),(s*(EX-.003),.615)],'#221e2c') for s in(1,-1)]+[po([(s*(EX-.012),.325),(s*(EX+.012),.325),(s*EX,.205)],'#221e2c') for s in(1,-1)] if (EX:=globals().get('EX',.165)) else [];L.append(E(.26 if k else -.26,.265,.034,.030,'#ff8a9a',.85,'b1'));return L
 termina();caraw(**{**HOMBRE,**dict(ojo=('#2a3458','#5a78a8','#dcecff'),piel='#fbf8fb',ceja='#221e2c',cg=.012,ca=.06,cy=.57,ct=0,eh=.086,R=.066,ab=1.0,lb=1.0,labio='#c81e34',labio2='#ec4456',bw=.066,bs='sonrisa',boca1='#5a0a18',rubor=0,pest=.8,nariz='#a898b8',linea='#a898b8',pliegue='#c4b8d0',marcas=mk)})
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'mutis')

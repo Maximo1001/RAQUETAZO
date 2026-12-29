@@ -66,3 +66,5 @@ for s in 'LR':
     q=P[cuer][(wf[s][cuer]>.5)];sg=1 if s=='L' else -1;cx=q[:,0].mean()+sg*.004;zs_=q[:,2].min();yb=bon('foot.'+s)[1];pe=Esc(.0065);pe.elip([cx,yb-.034,zs_+.048],[.080,.104,.060],G1,k=.03).elip([cx,yb-.010,zs_+.095],[.066,.070,.050],G1,k=.04);pe.caja([cx,yb-.03,zs_-.060],[.3,.3,.060],G2,k=.008).resta();v,tt=pe.malla(1100);fijo([(v,[tuple(z) for z in tt],G1),(*torno([cx,yb-.034,zs_+.004],[(-.006,.074),(.006,.080)],22,None,sy=1.30),G2)]+[(*elip([cx+np.sin(z)*.072,yb-.034-np.cos(z)*.098,zs_+.026],(.019,.013,.020),7,10),BL) for z in(-.95,-.45,0,.45,.95)],{'foot.'+s:1},'pie','piel')
 [TAPA.append(('pie',s)) for s in 'LR']
 termina();caraw(ojo=('#5a3a18','#8a5a24','#ffd8a0'),piel=G1,sinojos=1,sinceja=1,sinboca=1,sinnariz=1,rubor=0,pest=0)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'baobab')

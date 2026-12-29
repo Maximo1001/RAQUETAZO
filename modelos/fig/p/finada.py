@@ -75,3 +75,5 @@ for s in 'LR':
 b=elipse(.04,.085)(1.30);cadena('bol','pelvis',np.array([b,b+[.006,0,-.10],b+[.010,0,-.25]]),r=.05,g=7,k=9,kf=.6,d=.87,c=64);c=b+[.012,-.004,-.205];R=giro(0,0,72);w=lambda x,y,z:c+R@np.array([x,y,z]);L=[(*caja(w(0,0,0),(.074,.030,.054),R,.35),RO),(*caja(w(0,-.006,.034),(.076,.030,.022),R,.4),'#a02430'),(*tubo([w(-.066,0,.058),w(0,0,.064),w(.066,0,.058)],.0070,m=7)[:2],OR),(*elip(w(-.008,-.008,.074),(.0095,)*3,6,9),OR),(*elip(w(.008,.004,.074),(.0095,)*3,6,9),OR),(*elip(w(0,-.034,-.012),(.016,.005,.018),8,12),BL)]+[(*elip(w(s*.0055,-.039,-.010),(.0040,.002,.0045),5,7),NE) for s in(1,-1)]+[(*tubo(spl([w(-.050,0,.058),b+[0,-.012,-.06],b+[0,-.006,.0]],10),.0058,m=6)[:2],'#a02430'),(*tubo(spl([w(.050,0,.058),b+[0,.012,-.06],b+[0,.006,.0]],10),.0058,m=6)[:2],'#a02430')];v,f,k_=une(L);mete('bolso',v,f,k_,'brillo',None,wc=reparte('bol',v))
 sincuerpo(False)
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=BL)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'finada')

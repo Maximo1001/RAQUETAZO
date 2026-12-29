@@ -74,3 +74,5 @@ for s in 'LR':
     v,t=g.malla(1500);fijo([(v,[tuple(i) for i in t],g.colores(v))]+[(*tubo([[xc+dx,ya-.122,zf+.052],[xc+dx,ya-.140,zf+.040],[xc+dx,ya-.142,zf+.026]],lambda t,q:.0095*(1.02-t),m=6)[:2],OR) for dx in(-.046,-.0155,.0155,.046)]+[x for y_ in(-.075,.030) for x in((*torno([xc,ya+y_,zf+.018],[(-.016,.013),(-.014,.018),(.014,.018),(.016,.013)],16,giro(0,90)),OR),(*torno([xc,ya+y_,zf+.018],[(-.018,.008),(.018,.008)],10,giro(0,90)),NE),(*caja([xc,ya+y_,zf+.036],(.019,.008,.012),None,.3),ON))],{'foot.'+s:1},'garraB','plas');TAPA.append(('pie',s))
 X['suela']=0;cuelloB(.085,CO,mat='tela',z_=.95);sincuerpo();X['unas']=None
 termina();caraw(sinojos=1,sinboca=1,sinnariz=1,sinceja=1,rubor=0,piel=CO)
+
+import sys;sys.path.insert(0,'/home/claude/mod');import puente;puente.suma(sys.modules['taller'],'butacon')
