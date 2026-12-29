@@ -51,7 +51,7 @@ export const SKINS = {
   rahim: [S('Mensajero Urgente', 'Entrega en 24 horas. O en 3000 años', 'azafran jean perla', 'mochila'), S('Sol Naciente', 'Cada mañana, el mismo numerito', 'oro lava perla', 'hombreras aureola'), 'amigo'],
   anku: [S('Juez de Silla', 'La balanza ha pitado fuera', 'jean perla sangre', 'bufanda'), S('Noche Eterna', 'Pesa tu corazón y te cobra el envío', 'tinta cian plata', 'capa brazales'), 'copa'],
   kefer: [S('Escarabajo Taxi', 'Bajada de bandera: tres soles', 'oro tinta perla', 'bandera'), S('Joya Viva', 'Tasado en un reino pequeño', 'menta uva cian', 'cristales'), 'maestria'],
-  nalani: [S('Surf Nocturno', 'La ola tampoco duerme', 'neon uva cian', 'medallon'), S('Diosa del Volcán', 'No le lleves la contraria en su isla', 'lava tinta oro', 'cristales brazales'), 'gana'],
+  nalani: [S('Surf Nocturno', 'La ola tampoco duerme', 'cian neon uva', 'medallon'), S('Diosa del Volcán', 'No le lleves la contraria en su isla', 'oro lava sangre', 'cristales brazales'), 'gana'],
   moku: [S('Moai de Vacaciones', 'Lleva mil años sin pedir un día', 'melon cian lima', 'flotador gafas'), S('Ídolo de Jade', 'Pulido por cuarenta generaciones', 'oro menta bosque', 'medallon hombreras'), 'amigo'],
 };
 { Object.defineProperty(SKINS, 'maximo', { value: TRAJES_H, enumerable: false }); }
