@@ -7,6 +7,7 @@ import { PLAYERS, SECRETOS, BARS, SUPERS, GROUPS, ELEMENTS, TYPES, playerById } 
 import { SURFACES, SLAMS, SLAM_ORDER } from './data/venues.js';
 import { FORMATS } from './scoring.js';
 import { LEVELS } from './ai.js';
+import { iconos } from './util.js';
 import { store } from './store.js';
 import { flag } from './flags.js';
 import { ACTIONS, keyName, altKey, twoKey } from './controls.js';
@@ -52,11 +53,11 @@ export class UI {
   menuBg() { if (!this.game.demo) { this.hud.open(false); this.game.openHub().catch((e) => { console.error(e); if (!this.game.running) this.game.demo = false; }); } this.audio.music(true); $('#touch').hidden = true; }
   /** Los huecos pequeños usan el icono de la cabeza en vez del retrato entero */
   iconos() {
-    const C = this.heads = new Map(), pre = (id) => { if (!C.has(id)) { const g = new Image(); g.decoding = 'async'; g.src = `assets/ico/${id}.webp`; C.set(id, g); } };
+    // Todos vienen juntos en un archivo; hasta que llega, se ve el retrato entero
+    let C = null; iconos().then((q) => { this.heads = C = q; document.querySelectorAll('img').forEach(fix); });
     // Se cambia y se decodifica antes de pintar, para que las caras no parpadeen al repintar un menú
-    const fix = (g) => { g.decoding = 'sync'; const m = /assets\/face\/(\w+)\.webp/.exec(g.getAttribute('src') || ''); if (m && g.clientWidth && g.clientWidth <= 124 && !g.closest('#sbig')) { pre(m[1]); g.loading = 'eager'; g.src = `assets/ico/${m[1]}.webp`; g.classList.add('fi'); } };
+    const fix = (g) => { g.decoding = 'sync'; const m = /assets\/face\/(\w+)\.webp/.exec(g.getAttribute('src') || ''); if (m && C && C.has(m[1]) && g.clientWidth && g.clientWidth <= 124 && !g.closest('#sbig')) { g.loading = 'eager'; g.src = C.get(m[1]).src; g.classList.add('fi'); } };
     new MutationObserver((L) => { for (const r of L) for (const n of r.addedNodes) if (n.nodeType === 1) { if (n.tagName === 'IMG') fix(n); else n.querySelectorAll('img').forEach(fix); } }).observe(document.body, { childList: true, subtree: true });
-    setTimeout(() => PLAYERS.forEach((p) => pre(p.id)), 2500);
   }
   face(id) { return `<img alt="" loading="lazy" src="${this.img[id]}">`; }
 

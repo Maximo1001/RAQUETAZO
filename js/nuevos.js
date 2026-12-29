@@ -1,4 +1,4 @@
-// Personajes modelados en Blender: se cargan ya hechos (assets/m/<id>.json, <id>_l.json la ligera con la cara, <id>_sk.json las skins) y usan el esqueleto y las animaciones del juego.
+// Personajes modelados en Blender: se cargan ya hechos (assets/m/<id>.json, <id>_l.json la ligera con la cara, sk_<n>.json las skins de dos en dos) y usan el esqueleto y las animaciones del juego.
 import * as THREE from 'three';
 export const NUEVOS = new Set(['aldaba','anku','astado','bao','baobab','berta','bigotes','bombarda','boreas','borrego','bram','brasa','butacon','camelia','candado','capitan','cardo','cefiro','ceniza','chinche','cometa','coral','cosme','cuervo','currito','direte','dorna','drako','espina','finada','forte','fosforo','fragua','fugu','garza','gasha','gemelos','glup','gravo','guardia','hanxue','hollin','ilmara','itzel','kagura','kairos','kefer','kiko','kuku','lia','linse','liren','luz','marlo','maximo','melisa','menguante','mico','minuta','mirela','moku','morrok','murci','musgo','mutis','naftalina','nalani','nefru','niebla','nilo','nix','nono','nova','olga','ovi','peaje','pelayo','perla','pipa','pluma','polo','purpurina','quark','racano','rahim','rastrojo','regaliz','rita','rong','samovar','sauce','shishi','sibila','sira','sopo','susto','syrra','tao','tenaza','tino','tintero','tizne','tola','truco','trufo','tundra','umbra','vendo','vespero','vinilo','yaya','yoru','zahra','zeta','rumi']);
 const D = new Map(), VA = new Map();
@@ -12,10 +12,10 @@ export async function cargaNuevos(ids, lig) {
   await Promise.all([...L.flatMap((i) => (lig ? [una(i, 1)] : [una(i, 1), una(i, 0)])), ...ids.filter((i) => JEFES.has(i)).map((i) => cargaJefe(i))]);
 }
 const AR = new Map(), archivo = (f) => { if (!AR.has(f)) AR.set(f, fetch(`assets/m/${f}.json`).then((r) => { if (!r.ok) throw r.status; return r.json(); }).catch((e) => { AR.delete(f); throw e; }).finally(() => setTimeout(() => AR.delete(f), 5000))); return AR.get(f); };
-/** Texto de un modelo: el completo va suelto, el ligero lleva la cara y las skins de un personaje van juntas */
+/** Texto de un modelo: el completo va suelto, el ligero lleva la cara y las skins van juntas de dos en dos personajes */
 async function trozo(f) {
   const [id, s, q] = f.split('_'); if (!s) { const r = await archivo(f); AR.delete(f); return r; } if (s === 'l') return (await archivo(f)).m;
-  return (await archivo(id === 'maximo' ? `${id}_${s}` : `${id}_sk`))[s][q ? 1 : 0];
+  return (await archivo(id === 'maximo' ? `${id}_${s}` : `sk_${[...NUEVOS].indexOf(id) >> 1}`))[id === 'maximo' ? s : `${id}_${s}`][q ? 1 : 0];
 }
 /** Abre un modelo empaquetado: planos de bytes con diferencias, comprimidos */
 async function abre(f) {
