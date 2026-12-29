@@ -94,19 +94,25 @@ def ojosJ(c,r,k):
     x,y,z=c
     def lado(s,q):
         o=np.array([s*x,y,z]);R=giro(0,s*k.get('gira',12));rr=np.array(np.broadcast_to(r,3),float);r1=rr.max()
-        pon('cab',[el(o,rr,k.get('blanco','#fff6d8'),R,14,22)],'brillo',.8,'globo',ao='ojo')
+        inc=giro(0,-s*k.get('inc',0))
+        if 'luz' in k:
+            # ojo de luz: almendra encendida en una cuenca oscura, sin globo ni pupila realistas
+            kl=[hx(q_) for q_ in k['luz']];pon('cab',[el(o-[0,0,.012],rr*1.12,k.get('cuenca','#1c1030'),R,12,20)],'plas',.05,'cuencaL',ao='ojo');v,f_,_c=el([0,0,0],rr,kl[0],None,16,26);u_=np.hypot(v[:,0]/rr[0],v[:,1]/rr[1])*(v[:,2]>0)+1.*(v[:,2]<=0);C=np.where((u_<.34)[:,None],kl[2],np.where((u_<.68)[:,None],kl[1],kl[0]));V_=v@R.T+o;pon('cab',(V_,f_,C),'luz',0,'ojoL')
+            if k.get('brillo'): L_=lambda a,b,e:o+(np.array([a*rr[0],b*rr[1],np.sqrt(max(.05,1-a*a-b*b))*rr[2]])*1.0)@R.T;pon('cab',[el(L_(-.30,.36,1),(r1*.24,r1*.24,r1*.10),'#ffffff',R,7,12),el(L_(.30,-.34,1),(r1*.12,r1*.12,r1*.06),'#bfe4ff',R,6,9)],'luz',0,'brilloL')
+        else: pon('cab',[el(o,rr,k.get('blanco','#fff6d8'),R,14,22)],'brillo',.8,'globo',ao='ojo')
         d=nor([s*k.get('ab',.16),0,1]);ri=r1*k.get('tam',.66);a=np.linspace(0,2*PI_,25)[:-1];U=np.cross([0,1,0],d);W_=np.cross(d,U);cap=[]
         def disco(rad,col,al,sx=1.): 
             V_=[o+d*(np.sqrt(max(0,1-0))*0)];V_=[]
             for t in(1.,.55,0): 
                 for b in a: p=U*np.cos(b)*rad*t*sx+W_*np.sin(b)*rad*t;h=np.sqrt(max(0,1-(np.linalg.norm(p)/r1)**2))*r1*.985;V_.append(o+p+d*(h+al))
             n=24;F_=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(2) for j in range(n)];return (np.array(V_),F_ if normales(np.array(V_),F_)[0]@d>0 else [q_[::-1] for q_ in F_],col)
-        G=[disco(ri,np.array([.45,.35,.35])*hx(k['iris']),.002),disco(ri*.86,k['iris'],.005),disco(ri*.60,k['iris2'],.008)]
-        pon('pu',G,'brillo',.6,'iris',ao='ojo2',cerrado=False);pon('pu',[disco(ri*.46 if not k.get('raja') else ri*.80,k.get('pup','#140c16'),.012,1. if not k.get('raja') else .24)],'brillo',.6,'pupila',ao='ojo2',cerrado=False)
-        pb=o+U*(-ri*.34)+W_*ri*.40+d*(np.sqrt(max(0,r1**2-(ri*.52)**2))+.016);pon('pu',[el(pb,(r1*.17,r1*.17,r1*.05),'#ffffff',None,6,9)],'luz',0,'brilloJ',ao='ojo3')
+        if 'luz' not in k:
+         G=[disco(ri,np.array([.45,.35,.35])*hx(k['iris']),.002),disco(ri*.86,k['iris'],.005),disco(ri*.60,k['iris2'],.008)]
+         pon('pu',G,'brillo',.6,'iris',ao='ojo2',cerrado=False);pon('pu',[disco(ri*.46 if not k.get('raja') else ri*.80,k.get('pup','#140c16'),.012,1. if not k.get('raja') else .24)],'brillo',.6,'pupila',ao='ojo2',cerrado=False)
+         pb=o+U*(-ri*.34)+W_*ri*.40+d*(np.sqrt(max(0,r1**2-(ri*.52)**2))+.016);pon('pu',[el(pb,(r1*.17,r1*.17,r1*.05),'#ffffff',None,6,9)],'luz',0,'brilloJ',ao='ojo3')
         # parpados: medias esferas con canto grueso que giran sobre el eje x del ojo
         for h,y0,y1,kk,g_ in(('pa',0,.5,k['parp'],1.10),('pb',.5,1.,k.get('parp2',k['parp']),1.075)):
-            th=np.linspace(0,PI_/2,8);ph=np.linspace(0,2*PI_,27)[:-1];sg=1 if h=='pa' else -1;V_=np.array([[np.sin(t)*np.cos(p),sg*np.cos(t),np.sin(t)*np.sin(p)] for t in th for p in ph])*np.array([rr[0]*g_*1.03,max(rr[1],rr[2])*g_,max(rr[1],rr[2])*g_])+o;n=26;F_=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(7) for j in range(n)];n0=normales(V_,F_);F_=F_ if ((V_-o)*n0).sum()>0 else [q_[::-1] for q_ in F_];ed=V_[-26:];pon(h,[(V_,F_,kk),(*tubo(np.concatenate([ed,ed[:1]]),r1*.075,up=(0,1,0),m=7,cap=False)[:2],np.clip(hx(kk)*.72,0,1))],'piel',.1,'parpJ'+h,ao='parp'+h,cerrado=False)
+            th=np.linspace(0,PI_/2,8);ph=np.linspace(0,2*PI_,27)[:-1];sg=1 if h=='pa' else -1;V_=np.array([[np.sin(t)*np.cos(p),sg*np.cos(t),np.sin(t)*np.sin(p)] for t in th for p in ph])*np.array([rr[0]*g_*1.03,max(rr[1],rr[2])*g_,max(rr[1],rr[2])*g_])+o;n=26;F_=[(i*n+j,i*n+(j+1)%n,(i+1)*n+(j+1)%n,(i+1)*n+j) for i in range(7) for j in range(n)];V_=(V_-o)@inc.T+o;n0=normales(V_,F_);F_=F_ if ((V_-o)*n0).sum()>0 else [q_[::-1] for q_ in F_];ed=V_[-26:];pon(h,[(V_,F_,kk),(*tubo(np.concatenate([ed,ed[:1]]),r1*.075,up=(0,1,0),m=7,cap=False)[:2],np.clip(hx(kk)*.72,0,1))],'piel',.1,'parpJ'+h,ao='parp'+h,cerrado=False)
         if k.get('ceja'):
             cj=k.get('cejap') or [(1.7,1.32,-.20),(.6,1.42,.62),(-.55,1.02,.92),(-1.4,.55,.80)];pon('ce'+q,[tb([[s*(x+a_*r1),y+b_*r1,z+c_*r1] for a_,b_,c_ in cj],lambda t,q_:r1*(.10+.38*np.sin(PI_*np.clip(t*.9+.05,0,1))**.7),k['ceja'],14,10)]+[pua([s*(x+a_*r1),y+(b_+.25)*r1,z+c_*r1],[s*(x+a_*1.35*r1),y+(b_+1.0)*r1,z+(c_-.35)*r1],r1*.20,k['ceja']) for a_,b_,c_ in(k.get('cejapuas') or ())],'plas',.2,'cejaJ')
     two(lado)

@@ -5,17 +5,17 @@ H_=HC/.30;E3=lambda *a:np.array(a,float)*H_;esfera_cab(.42);yn=bon('neck01')[1]
 e=Esc(.0058);e.elip(E3(0,.014,.178),E3(.132,.126,.114),BL,k=.03).elip(E3(0,-.060,.108),E3(.078,.060,.050),BL,k=.035)
 for s in(1,-1):
     e.elip(E3(s*.082,-.076,.122),E3(.036,.036,.026),BL,k=.020);e.cap([E3(s*.018,-.112,.212),E3(s*.054,-.108,.226),E3(s*.092,-.080,.214)],[.012*H_,.014*H_,.010*H_],BL,k=.012)
-    e.elip(E3(s*.052,-.116,.174),E3(.036,.038,.036),NE,k=.010).resta();e.elip(E3(s*.0095,-.124,.128),E3(.0085,.016,.0145),NE,k=.004,R=giro(0,s*14)).resta();e.elip(E3(s*.096,-.030,.112),E3(.024,.026,.018),B2,k=.012).resta()
-V,Tq=e.malla(5600);N=norm_(V,Tq);u=V/H_;C=np.tile(hx(BL),(len(V),1));q=ruido3(V,16,3);C[q>.30]=hx(B2);x=np.abs(u[:,0]);hu=(np.hypot(x-.052,u[:,2]-.174)<.0365)&(u[:,1]<-.05)&(np.hypot(np.hypot(x-.052,u[:,2]-.174)*1.,(u[:,1]+.116))<.0400);C[hu]=hx('#3a2348');C[(np.hypot((x-.0095)/.010,(u[:,2]-.128)/.016)<1)&(u[:,1]<-.095)]=hx('#3a2348')
+    e.elip(E3(s*.052,-.116,.174),E3(.040,.038,.041),NE,k=.010).resta();e.elip(E3(s*.0095,-.124,.128),E3(.0085,.016,.0145),NE,k=.004,R=giro(0,s*14)).resta();e.elip(E3(s*.096,-.030,.112),E3(.024,.026,.018),B2,k=.012).resta()
+V,Tq=e.malla(5600);N=norm_(V,Tq);u=V/H_;C=np.tile(hx(BL),(len(V),1));q=ruido3(V,16,3);C[q>.30]=hx(B2);x=np.abs(u[:,0]);hu=(np.hypot(x-.052,u[:,2]-.174)<.0405)&(u[:,1]<-.05)&(np.hypot(np.hypot(x-.052,u[:,2]-.174)*1.,(u[:,1]+.116))<.0440);C[hu]=hx('#3a2348');C[(np.hypot((x-.0095)/.010,(u[:,2]-.128)/.016)<1)&(u[:,1]<-.095)]=hx('#3a2348')
 # flores pintadas alrededor de las cuencas, en la frente y barbilla
-ang=np.arctan2(u[:,2]-.174,x-.052);rr=np.hypot(x-.052,u[:,2]-.174);pe=.0415+.0085*np.abs(np.cos(ang*4));C[(rr<pe)&(rr>.0365)&(u[:,1]<-.03)]=hx(RS);C[(rr<pe-.006)&(rr>.0365)&(u[:,1]<-.03)&(np.abs(np.cos(ang*4))>.75)]=hx(OR)
+ang=np.arctan2(u[:,2]-.174,x-.052);rr=np.hypot(x-.052,u[:,2]-.174);pe=.0455+.0075*np.abs(np.cos(ang*4));C[(rr<pe)&(rr>.0405)&(u[:,1]<-.03)]=hx(RS);
 hz=np.hypot(u[:,0],(u[:,2]-.252));an2=np.arctan2(u[:,2]-.252,u[:,0]);C[(hz<.012+.012*np.abs(np.cos(an2*2.5)))&(u[:,1]<.0)]=hx(TU);C[(hz<.0085)&(u[:,1]<.0)]=hx(OR)
 C[(np.abs(u[:,2]-.150+.006*np.sin(u[:,0]*150))<.0028)&(u[:,1]>-.01)]=hx(B3);en_cabeza(V,Tq,C,'calavera','piel');gestos(man=E3(0,.010,.110),par=E3(0,-.106,.174))
 j=Esc(.0054);j.cap([E3(-.082,.0,.112),E3(-.072,-.050,.062),E3(-.036,-.100,.044),E3(0,-.112,.040),E3(.036,-.100,.044),E3(.072,-.050,.062),E3(.082,.0,.112)],[.013*H_,.017*H_,.020*H_,.022*H_,.020*H_,.017*H_,.013*H_],BL,k=.012,n=26);Vj,Tj=j.malla(1500);uj=Vj/H_;Cj=np.tile(hx(BL),(len(Vj),1));hj=np.hypot(uj[:,0],uj[:,2]-.036);Cj[(hj<.0095+.006*np.abs(np.cos(np.arctan2(uj[:,2]-.036,uj[:,0])*2)))&(uj[:,1]<-.10)]=hx(RS);en_cabeza(Vj,Tj,Cj,'mandibF','piel','man')
 cab([(*elip(E3(0,-.060,.080),E3(.060,.050,.024),9,16),'#3a2348')],'fondoB','tela')
 for i,t in enumerate(np.linspace(-.92,.92,8)): p=E3(np.sin(t)*.072,-.050-np.cos(t)*.066,0);R=giro(0,0,np.degrees(t));k=OR if i==5 else CR;cab([(*caja(p+[0,0,.0845*H_],np.array([.0083,.0070,.0120])*H_,R,.35),k)],'dientesF','brillo');v,f=caja(p*[.95,.97,1]+[0,0,.064*H_],np.array([.0080,.0066,.0100])*H_,R,.35);en_cabeza(v,tri_(f),CR,'dientesF2','brillo','man')
 for s in(1,-1):
-    c=E3(s*.052,-.104,.174);v,f,k=une([(*elip(c,E3(.0225,.0225,.0225),12,18),AM),(*elip(c+[s*.002,-.014*H_,0],E3(.0140,.0120,.0150),10,14),'#fff8c8'),(*elip(c+[s*.002,-.0235*H_,-.001],E3(.0062,.0045,.0075),8,11),NE)]);en_cabeza(v,tri_(f),k,'brasa','luz','par')
+    c=E3(s*.052,-.110,.174);v,f,k=une([(*elip(c+E3(-s*.004,0,.002),E3(.0150,.0060,.0195),12,18),'#fff2d0'),(*elip(c+E3(s*.012,-.004,-.014),E3(.0060,.0040,.0070),8,11),'#ffd0e4')]);en_cabeza(v,tri_(f),k,'brasa','luz','par');cab([(*elip(E3(s*.090,-.104,.118),E3(.020,.010,.015),7,12,giro(0,0,s*24)),RS)],'colorF','plas')
     cab([(*tubo([E3(s*(.076+.007*i),-.112+.012*i,.202-.002*i),E3(s*(.090+.010*i),-.124+.014*i,.216),E3(s*(.098+.012*i),-.125+.016*i,.232)],lambda t,q:.0042*(1.03-t),m=5)[:2],NE) for i in range(4)],'pestF','pelo')
     cab([(*tubo([E3(s*.022,-.130,.226),E3(s*.054,-.128,.243),E3(s*.092,-.100,.236)],lambda t,q:.0058*np.sin(PI_*np.clip(t*.84+.08,0,1))**.7,up=(0,-1,0),m=6)[:2],V2)],'cejaF','pelo')
 # ---- gafas de media luna con cadenita de perlas, sobre la punta de la nariz

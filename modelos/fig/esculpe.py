@@ -289,16 +289,18 @@ def en_cabeza(V,T,C,nom,mat='piel',hx_=None,a=1.,dec=0,gl=None):
 def gestos(man=None,par=None):
     """pivotes (espacio de la cabeza) de la mandibula y de los parpados"""
     X['gestos']={k:(O+np.asarray(p,float)).tolist() for k,p in(('man',man),('par',par)) if p is not None}
-def ojo3(c,r,mira,blanco='#fff8e0',iris='#f0a820',iris2='#ffe070',pup='#1a0f18',raja=0,tam=.62,parp=None,parp2=None,baja=.58,sube=.50,ceja=0,lad=1):
+def ojo3(c,r,mira,blanco='#fff8e0',iris='#f0a820',iris2='#ffe070',pup='#1a0f18',raja=0,tam=.62,parp=None,parp2=None,baja=.58,sube=.50,ceja=0,lad=1,viv=1):
     """ojo de verdad: globo, iris en dos tonos, pupila redonda o rajada, brillo y parpados (el de arriba se cierra)"""
+    if viv and X.get('ojos_vivos',1): tam=X.get('iris_t',.74 if raja else .70);baja=min(baja,.10);sube=X.get('sube',min(max(sube-.06,.16),.40));VIV=1;mira=(mira[0]*.35,mira[1],mira[2]);blanco=blanco if hx(blanco).mean()>.80 else '#fff8ea'
+    else: VIV=0
     c=np.asarray(c,float);v,f=elip([0,0,0],r,18,26);T=tri_(f);d=nor(mira);R=alinea([0,0,1],d);loc=lambda V:V@R;tam_=tam*r;U=R.T@np.array([0,0,1.]);U=nor(U*[1,1,0]);Wd=np.array([U[1],-U[0],0]);rad=lambda V:np.where(loc(V)[:,2]>0,np.hypot(loc(V)[:,0],loc(V)[:,1]),9)
-    pu=(lambda V:np.where(loc(V)[:,2]>0,1-np.sqrt(((loc(V)@U)/(tam_*.86))**2+((loc(V)@Wd)/(tam_*.20))**2),-1)*r*.3) if raja else (lambda V:tam_*.50-rad(V))
-    V,T,C,_=zonas_(v,T,blanco,[(lambda V:tam_-rad(V),oscuro(iris,.45)),(lambda V:tam_*.86-rad(V),iris),(lambda V:np.minimum(tam_*.80-rad(V),-(loc(V)@U)-tam_*.12),iris2),(pu,pup),(lambda V:r*.17-np.linalg.norm(V-(R@(U*tam_*.42+Wd*lad*-tam_*.30+np.array([0,0,1])*np.sqrt(max(0,r*r-(tam_*.52)**2)))),axis=1),'#ffffff')]);en_cabeza(V+c,T,C,'globo','brillo',gl=.0)
+    pu=(lambda V:np.where(loc(V)[:,2]>0,1-np.sqrt(((loc(V)@U)/(tam_*.90))**2+((loc(V)@Wd)/(tam_*(.40 if VIV else .24)))**2),-1)*r*.3) if raja else (lambda V:tam_*(.76 if VIV else .58)-rad(V))
+    V,T,C,_=zonas_(v,T,blanco,[(lambda V:tam_-rad(V),oscuro(iris,.45)),(lambda V:tam_*.86-rad(V),iris),(lambda V:np.minimum(tam_*.80-rad(V),-(loc(V)@U)-tam_*.12),iris2),(pu,pup),(lambda V:r*(.23 if VIV else .17)-np.linalg.norm(V-(R@(U*tam_*.42+Wd*lad*-tam_*.30+np.array([0,0,1])*np.sqrt(max(0,r*r-(tam_*.52)**2)))),axis=1),'#ffffff')]);en_cabeza(V+c,T,C,'globo','brillo',gl=.0)
     if parp is not None:
         # casquete superior: eje x por el centro del ojo; abierto deja ver el iris
         q=1.10*r;a=np.linspace(-PI_/2,PI_/2,13);b=np.linspace(0,1,7);g0,g1=np.radians(90+78),np.radians(90-90*sube+0)
         def cas(g0,g1,k): return np.array([[q*k*np.sin(x),-q*k*np.cos(x)*np.sin(g0+(g1-g0)*t),q*k*np.cos(x)*np.cos(g0+(g1-g0)*t)] for t in b for x in a]),[(i*13+j,i*13+j+1,(i+1)*13+j+1,(i+1)*13+j) for i in range(6) for j in range(12)]
-        up0,up1=np.radians(-70),np.radians(90-90*sube);v,f=cas(up0,up1,1.0);inc=giro(0,ceja*lad);v=v@inc.T;en_cabeza(v+c,tri_(f),parp,'parpado','piel','par');lo0,lo1=np.radians(180+40),np.radians(90+90*(1-baja));v,f=cas(lo0,lo1,.985);en_cabeza(v+c,tri_(f),parp2 or parp,'parpadoB','piel')
+        up0,up1=np.radians(-70),np.radians(90-90*sube);v,f=cas(up0,up1,1.0);inc=giro(0,ceja*lad);v=v@inc.T;en_cabeza(v+c,tri_(f),parp,'parpado','piel','par');lo0,lo1=np.radians(180+40),np.radians(90+90*(1-baja));v,f=cas(lo0,lo1,.985);en_cabeza(v+c,tri_(f),parp2 if parp2 is not None else parp,'parpadoB','piel')
 
 def ventosas(LL,rad,lado,n,col='#f6b8c4',col2='#c8607c',t0=.06,t1=.95,filas=1):
     """ventosas en aro a lo largo de un tentaculo; lado(i,t)->normal hacia donde miran"""

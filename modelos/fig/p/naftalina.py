@@ -1,14 +1,19 @@
 cuerpo('naftalina',g='f',mus=.32,peso=.16,pier=.85,hom=-.08,cint=.62,H=.292,piel='#e6dcf2',piel2='#a898c4',mano=.45)
+n0_=len(OB)
 cabeza(mand=.88,nariz=.62,labio=1.05,pomulo=.8,menton=.92)
+del OB[n0_:]
 BL,B2,B3,VI,V2,V3,V4,OR,O2,O3,DO,D2,D3,NE,CR,TU,RS='#fbf8ff','#e2d9ee','#b8a8d0','#5c2c72','#381a4a','#8a54a4','#b88cd0','#ec9438','#b05c1c','#ffc878','#f2c24a','#a87a22','#ffe8a4','#1e1528','#f4e6c6','#48ccaa','#e87ab0'
 yn=bon('neck01')[1];rg=np.random.default_rng(4)
 # ---- ojos de azabache enormes con parpado violeta y pestañas; naricilla y probóscide enroscada
-gestos(man=en(0,.30,-.06),par=en(0,.44,-.03))
+SU_=(X['sup'],X.get('en'));H_=HC/.30
+def colN(u,C): q=ruido3(u*H_,18,4);C=C.copy();C[q>.26]=hx(BL);C[q<-.28]=hx(B3);return C
+E3,V,N,pj,pm,H_=carita(B2,BL,cr=(.124,.112,.130),cz=.158,nuca=(.070,.070,.070),moz=(-.092,.082,.030,.026,.022),par=.012,moj=.052,mojz=-.070,col=colN,nar=(0,0,NE),ojo=(.060,-.080,.170,.040),ok=dict(iris='#1c1030',iris2='#1c1030'),rub=None,ancho=.52,sonr=.008,boca='#8a4a78')
+OB[:]=[o for o in OB if not o['n'].startswith(('ojo','brilloO','parp','ceja','pest'))]
 for s in(1,-1):
-    c=en(s*.178,.435,-.030);ojo3(c,.0365*HC/.292,(s*.40,-1,.0),'#241a30','#0e0a16','#3a2458',pup='#07050c',tam=.96,parp=V3,parp2=B2,ceja=-10,lad=s,sube=.44,baja=.78);dm=nor([s*.40,-1,.0]);Rm=alinea([0,0,1],dm);r=.0365
-    cab([(*elip(c+dm*r*.96+Rm@np.array([-.010,.013,0]),(.0085,.0060,.0030),7,11,Rm),'#ffffff'),(*elip(c+dm*r*.99+Rm@np.array([.011,-.013,0]),(.0050,.0040,.0022),6,9,Rm),'#d8b0ff'),(*elip(c+dm*r*.99+Rm@np.array([.004,-.020,0]),(.0030,.0022,.0020),5,7,Rm),'#ffb0d8')],'brilloOj','luz')
-    cab([(*tubo([c+Rm@np.array([s*(.020+.0045*i),.022-.004*i,-.006]),c+Rm@np.array([s*(.032+.007*i),.034-.003*i,.0]),c+Rm@np.array([s*(.038+.009*i),.048-.001*i,.003])],lambda t,q:.0034*(1.03-t),m=5)[:2],NE) for i in range(5)],'pestaN','pelo')
-    cab([(*tubo([en(s*.075,.585,.004),en(s*.17,.625,.006),en(s*.27,.585,.004)],lambda t,q:.0050*np.sin(PI_*np.clip(t*.84+.08,0,1))**.7,up=(0,-1,0),m=6)[:2],V2)],'cejaN','pelo')
+    c=E3(s*.058,-.078,.166);r=np.array(E3(.044,.044,.062));v,f=elip([0,0,0],(1,1,1),22,30);d=nor([s*.34,-1,.02]);dd=v@d;C=np.tile(hx('#1a1024'),(len(v),1));C[(v[:,2]<-.40)]=hx('#4a2a6a');C[(v[:,2]<-.70)]=hx('#8a5ab0');en_cabeza(v*r+c,tri_(f),C,'ojoL','brillo',gl=.0);X1=nor(np.cross(d,[0,0,1]));Wq=lambda a_,b_,k_=1.02:c+(d*np.sqrt(max(0,1-a_*a_-b_*b_))*k_+X1*a_*k_+np.array([0,0,1])*b_*k_)*r
+    cab([(*elip(Wq(-.18,.44),E3(.0140,.006,.0200),8,12,giro(0,0,s*20)),'#ffffff'),(*elip(Wq(.26,-.10),E3(.0070,.004,.0090),7,10,giro(0,0,s*20)),'#ffffff')],'brilloL','luz')
+    cab([(*tubo(spl([p,p+dn*.018,p+dn*.034+[0,0,.010]],6),lambda t,q:.0044*(1.03-t),m=5)[:2],NE) for p,dn in((c+np.array([s*np.sin(b_)*1.0,-.45,np.cos(b_)*1.0])*r,nor([s*np.sin(b_),-.5,np.cos(b_)])) for b_ in(.25,.65,1.05))],'pestN','pelo');cab([(*elip(pj(E3(s*.088,-.09,.092),-.001),E3(.018,.007,.011),7,12,giro(0,0,s*34)),RS)],'colN','piel')
+X['sup'],X['en']=SU_
 # ---- melena de peluche: bucles de borla en tres pisos, dos mechones, antenas de pluma con huesos
 AC=[];rg=np.random.default_rng(2)
 def bola(c,r,k,n=26):

@@ -12,7 +12,7 @@ for c in CE: i=tr.query(c)[1];d=np.linalg.norm(V-V[i],axis=1);r=.010+.012*rg.ran
 en_cabeza(V,Tq,C,'manto','piel');gestos(man=E3(0,-.045,.100),par=E3(0,-.088,.178))
 cab([(*tubo(spl([pj(E3(x,-.12,.112-.034*np.cos(x/.052*1.5))) for x in np.linspace(-.052,.052,11)],16),lambda t,q:.0042*H_*np.sin(PI_*np.clip(t*.86+.07,0,1))**.5,m=6)[:2],P4),(*elip(pj(E3(0,-.12,.084),-.004),E3(.026,.006,.010),8,12),'#4a1238')],'bocaS','piel');v,f=elip(pj(E3(0,-.12,.073),.0),E3(.025,.009,.0075),8,14);en_cabeza(v,tri_(f),RO,'labioS','brillo','man');cab([(*elip(pj(E3(s*.012,-.12,.091),.001),E3(.015,.006,.0055),7,10,giro(0,-s*8)),RO) for s in(1,-1)]+[(*elip(pj(E3(.040,-.1,.082),.001),E3(.0042,.003,.0042),5,7),NE)],'labioA','brillo')
 for s in(1,-1):
-    ojo3(E3(s*.0620,-.0905,.1780),.0385*H_,(s*.30,-1,.0),'#fff6ff','#1a9c9c','#7af0d8',tam=.80,parp=MO,parp2=M3,ceja=16,lad=s,sube=.20,baja=.66)
+    ojazo(E3(s*.0620,-.0800,.1800),.0430*H_,(s*.12,-1,.0),lad=s,iris='#123c4a',iris2='#3ac8b8',tam=.74,parp=MO,parp2=PU,sube=.52,baja=.22,ceja=6)
     G_=[]
     for i,a in enumerate(np.linspace(-.15,1.35,5)): b=E3(s*(.063+.036*np.sin(a)),-.120+.026*np.sin(a)**2,.186+.018*np.cos(a));d=np.array([s*(.2+.8*np.sin(a)),-.5,.35+.35*np.cos(a)]);G_.append((*tubo(spl([b,b+nor(d)*.015,b+nor(d)*.032+[0,0,.009]],6),lambda t,q:.0044*(1.04-t),m=5)[:2],NE))
     cab(G_,'pestS','pelo');gordo([E3(s*.022,-.112,.228),E3(s*.060,-.108,.243),E3(s*.102,-.066,.222)],.015,.010,col=P4,pt=P4,n=10,punta=.15,ref=E3(0,0,.15));cab([(*elip(pj(E3(s*.082,-.11,.118),-.001),E3(.017,.006,.011),8,12,giro(0,0,s*25)),RS)]+[(*elip(pj(E3(s*(.076+.009*k),-.11,.119+.003*k),.004),E3(.0024,.002,.0024),4,6),OR) for k in range(3)],'colS','piel')

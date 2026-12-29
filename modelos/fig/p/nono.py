@@ -12,7 +12,7 @@ for s in(1,-1): t_.elip(E3(s*.0085,-.246,.158),E3(.0048,.006,.0058),R2,k=.002).r
 esc_cab(t_,1500,'trompa','piel',filo_=.006)
 b_=Esc(.0052);b_.cap([E3(0,-.045,.070),E3(0,-.105,.074),E3(0,-.158,.090)],[.050*H_,.036*H_,.020*H_],F3,k=.02,plano=((0,0,1),.62));esc_cab(b_,900,'mandibula','pelo','man');bo=Esc(.006);bo.cap([E3(0,-.07,.092),E3(0,-.13,.098),E3(0,-.165,.108)],[.034*H_,.026*H_,.014*H_],'#6a1e30',plano=((0,0,1),.45));esc_cab(bo,360,'boca','piel','man')
 gestos(man=E3(0,-.010,.095),par=E3(0,-.100,.165));cab([(*caja(E3(s*.0105,-.176,.092),(.0092*H_,.0045*H_,.0195*H_),giro(-10,0,0)),'#fffbe8') for s in(1,-1)],'paletas','brillo')
-for s in(1,-1): ojo3(E3(s*.052,-.092,.168),.0235*H_,(s*.34,-1,.05),'#ffffff','#3a2a4a','#6a5688',pup='#120c1a',tam=.80,parp=F2,parp2=FU,ceja=8,lad=s,sube=.62,baja=.62)
+for s in(1,-1): ojazo(E3(s*.054,-.092,.176),.0380*H_,(s*.10,-1,.05),lad=s,iris='#14404a',iris2='#5ad0e0',tam=.70,parp=F2,parp2=FU,sube=.70,baja=.20,ceja=3)
 cab([(*tubo([E3(s*.034,-.185,.128+.008*i),E3(s*.080,-.205,.126+.020*i),E3(s*.128,-.190,.112+.032*i)],lambda t,q:.0026*(1-t*.7),m=4)[:2],CR) for s in(1,-1) for i in(-1,0,1)],'bigotes','plas')
 dO=lambda q:np.min([np.linalg.norm(q-E3(s*.052,-.105,.168),axis=1) for s in(1,-1)],0)
 pelusa(V,N,hw(V),lambda q:((dO(q)>.040*H_)&(q[:,1]>-.165*H_)&(q[:,2]<.225*H_)&(np.linalg.norm(np.abs(q)-E3(.110,.022,.206),axis=1)>.030)).astype(float),lambda q:.030,lambda q:C*(1+.10*ruido3(q,30)[:,None]),lambda q:np.stack([q[:,0]*4,.7+0*q[:,0],-.7+0*q[:,0]],1),n=430,nom='pelajeC',cab=True)

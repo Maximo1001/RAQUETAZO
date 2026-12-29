@@ -2,25 +2,18 @@ cuerpo('luz',g='f',mus=.25,peso=.08,pier=.55,hom=-.10,cint=.55,H=.310,piel='#efe
 CR,C2,C3,IN,I2,I3,LI,L2,TU,T2,OR,ON,O3,NE,VI,V2,V3,BL,RS,CU,K2,LZ,L_3='#f4ecdc','#cfc0bc','#ffffff','#3c3270','#221c48','#6452a8','#a894dc','#7c68b8','#34b8ac','#16707a','#f2c04a','#a8741e','#ffeaa4','#16101e','#7a3ad0','#3e1a7c','#c89aff','#fdf8ff','#ffa8b8','#6a4a34','#3e2a20','#ffe06a','#fff6c4'
 H_=HC/.30;E3=lambda *a:np.array(a,float)*H_;esfera_cab(.40);yn=bon('neck01')[1];rg=np.random.default_rng(21)
 # ---- cabeza de polilla: redonda y afelpada, ojos compuestos enormes con facetas y brillos, trompita enroscada, sonrisa
-e=Esc(.0058);e.elip(E3(0,.010,.165),E3(.116,.110,.104),CR,k=.03).elip(E3(0,-.050,.120),E3(.074,.062,.050),CR,k=.045).elip(E3(0,.020,.070),E3(.070,.070,.060),CR,k=.05)
-for s in(1,-1): e.elip(E3(s*.066,-.070,.178),E3(.050,.044,.054),CR,k=.010).resta()
-V,Tq=e.malla(5200);N=norm_(V,Tq);u=V/H_;C=e.colores(V,.01);q=ruido3(V,18,4);C[q>.24]=hx(C3);C[(q<-.26)]=hx(C2);C[(np.abs(u[:,0])<.016)&(u[:,2]>.215)]=hx(LI);en_cabeza(V,Tq,C,'polilla','pelo');tr=cKDTree(V);pj=lambda p,o=.002:(lambda i:V[i]+N[i]*o)(tr.query(p)[1]);gestos(man=E3(0,-.040,.105),par=E3(0,-.075,.178))
+def colL(u,C): q=ruido3(u*H_,18,4);C=C.copy();C[q>.24]=hx(C3);C[q<-.28]=hx(C2);return C
+E3,V,N,pj,pm,H_=carita(CR,CR,cr=(.138,.120,.122),cz=.160,moz=(-.092,.104,.032,.026,.022),par=.012,moj=.060,col=colL,nar=(0,0,NE),ojo=(.062,-.084,.176,.044),ok=dict(iris='#1c1030',iris2='#1c1030'),rub=None,ancho=.52,sonr=.008,boca='#8a4a68')
+OB[:]=[o for o in OB if not o['n'].startswith(('ojo','brilloO','parp','ceja','pest'))]
 for s in(1,-1):
-    c=E3(s*.064,-.066,.178);r=np.array(E3(.052,.048,.056));v,f=elip([0,0,0],(1,1,1),26,34);d=nor([s*.42,-1,.02]);dd=v@d;C=np.tile(hx(VI),(len(v),1));C[dd<.35]=hx(V2);C[dd<-.1]=hx(NE);C[(v[:,2]>.25)&(dd>.35)]=hx('#5a24a8');C[(v[:,2]<-.35)&(dd>.45)]=hx(V3)
-    x_=np.cross(d,[0,0,1]);a1=v@nor(x_);a2=v[:,2];hxg=(np.abs(((a1*7+a2*4)%1)-.5)<.10)|(np.abs(((a1*7-a2*4)%1)-.5)<.10);C[hxg&(dd>.2)]=C[hxg&(dd>.2)]*.72;pup=np.hypot((a1)/.42,(a2)/.50)<1;C[pup&(dd>0)]=hx(NE);en_cabeza(v*r+c,tri_(f),C,'ojoL','brillo',gl=.0)
-    X1=nor(x_);Wq=lambda a_,b_,k_=1.02:c+(d*np.sqrt(max(0,1-a_*a_-b_*b_))*k_+X1*a_*k_+np.array([0,0,1])*b_*k_)*r
-    cab([(*elip(Wq(-.16,.36),E3(.0135,.005,.0165),8,12,giro(0,0,s*24)),'#ffffff'),(*elip(Wq(.24,-.30),E3(.0062,.003,.0075),7,10,giro(0,0,s*24)),'#ffffff'),(*elip(Wq(.02,-.52),E3(.016,.003,.0050),7,10,giro(0,0,s*24)),V3)],'brilloL','luz')
-    a=np.linspace(-PI_/2,PI_/2,17);q_=1.07;v2=np.array([[np.sin(x)*q_,-np.cos(x)*np.sin(g)*q_,np.cos(x)*np.cos(g)*q_] for g in np.linspace(np.radians(-60),np.radians(34),7) for x in a]);f2=[(i*17+j,i*17+j+1,(i+1)*17+j+1,(i+1)*17+j) for i in range(6) for j in range(16)];v2=v2@giro(0,s*8,s*22).T;en_cabeza(v2*r+c,tri_(f2),LI,'parL','piel','par')
-    G_=[]
-    for i,b_ in enumerate(np.linspace(-.75,.95,6)): p=c+np.array([s*np.sin(b_+.6)*1.05,-.35,np.cos(b_+.6)*1.05])*r;dn=nor([s*np.sin(b_+.6),-.5,np.cos(b_+.6)]);G_.append((*tubo(spl([p,p+dn*.016,p+dn*.032+[0,0,.007]],6),lambda t,q:.0042*(1.03-t),m=5)[:2],NE))
-    cab(G_[1:],'pestL','pelo');cab([(*elip(pj(E3(s*.070,-.10,.112),-.001),E3(.016,.006,.010),8,12,giro(0,0,s*30)),RS)],'colL','piel')
+    c=E3(s*.064,-.078,.172);r=np.array(E3(.049,.046,.060));v,f=elip([0,0,0],(1,1,1),22,30);d=nor([s*.40,-1,.02]);dd=v@d;C=np.tile(hx('#2a1450'),(len(v),1));C[(v[:,2]<-.30)]=hx('#5a2ea0');C[(v[:,2]<-.62)]=hx('#9a6ae0');en_cabeza(v*r+c,tri_(f),C,'ojoL','brillo',gl=.0);X1=nor(np.cross(d,[0,0,1]));Wq=lambda a_,b_,k_=1.02:c+(d*np.sqrt(max(0,1-a_*a_-b_*b_))*k_+X1*a_*k_+np.array([0,0,1])*b_*k_)*r
+    cab([(*elip(Wq(-.20,.42),E3(.0155,.006,.0190),8,12,giro(0,0,s*24)),'#ffffff'),(*elip(Wq(.30,-.06),E3(.0075,.004,.0090),7,10,giro(0,0,s*24)),'#ffffff')],'brilloL','luz');cab([(*elip(pj(E3(s*.092,-.10,.100),-.001),E3(.020,.008,.012),8,12,giro(0,0,s*34)),RS)],'colL','piel')
     # antenas de pluma: raquis con barbas a ambos lados y huesos
     b=E3(s*.036,-.040,.258);L=np.array([b,b+[s*.040,-.030,.075],b+[s*.100,-.030,.140],b+[s*.170,.0,.170]]);k=f'anL{s}';cadena(k,'head',L+O,r=.015,g=.5,k=11,kf=.6,d=.86,c=0);LL=spl(L,30);TT=np.gradient(LL,axis=0);P_=[]
     for i in range(3,29):
         t=nor(TT[i]);n=nor(np.cross(t,[0,-1,0]));l_=.058*np.sin(PI_*np.clip(i/29*.80+.16,0,1))**.8
         for sg in(1,-1): P_.append(pluma1(LL[i],n*sg+t*.55,[0,-1,0],l_,.0060,[OR,CR][i%2],pt=O3,curva=.12,m=5))
     v,f,c_=une([cierra2(P_),(*tubo(LL,lambda t,q:.0062*(1.05-.7*t),m=6)[:2],ON)]);mete('antenaL',v+O,f,c_,'pelo',None,wc=reparte(k,v+O))
-Lb=[pj(E3(x,-.14,.103-.016*np.cos(x/.034*1.5)),.002) for x in np.linspace(-.034,.034,11)];cab([(*tubo(spl(Lb,14),lambda t,q:.0046*H_*np.sin(PI_*np.clip(t*.86+.07,0,1))**.6,up=(0,-1,0),m=6)[:2],'#6a3a50')]+[(*tubo([E3(0,-.112,.124)+E3(0,-np.sin(t)*(.004+.0016*t),-.004+np.cos(t)*(.004+.0016*t)) for t in np.linspace(0,8.5,26)],lambda t,q:.0044*(1.05-.5*t),up=(1,0,0),m=6)[:2],LI)],'trompa','piel');v,f=elip(E3(0,-.102,.082),E3(.024,.012,.0065),7,12);en_cabeza(v,tri_(f),C2,'labL','piel','man')
 pelusa(V,N,hw(V),lambda q:((q[:,1]>-.045*H_)|(q[:,2]>.228*H_)).astype(float)*(q[:,2]>.02),lambda q:.034,lambda q:np.where((ruido3(q,22,3)>.14)[:,None],hx(C2),np.where((ruido3(q,20,5)>.10)[:,None],hx(LI),hx(CR))),lambda q:np.stack([q[:,0]*2,.6+0*q[:,0],-.9+0*q[:,0]],1),n=300,nom='felpaL',forma=(.6,2.1),cab=True)
 for i in range(7): a_=(i-3)/3;b=E3(a_*.050,-.050+.02*abs(a_),.258-.012*abs(a_));gordo([b,b+[a_*.012,-.026,.016],b+[a_*.024,-.044,.006],b+[a_*.030,-.050,-.014]],.026,.014,col=[CR,C3,LI][i%3],pt=C3,n=9,punta=.12,ref=E3(0,0,.15))
 # ---- sombrerito de farolera ladeado

@@ -2,24 +2,24 @@ cuerpo('quark',g='m',mus=.5,peso=.2,pier=.4,hom=.3,cint=.3,H=.300,piel='#dcdfea'
 BL,B2,B3,GO,G2,OR,O2,RO,R2,R3,CY,C2,NE,N2,AM,A2='#e6eaf4','#b8bfd2','#ffffff','#8e96b0','#565e7a','#f0923a','#b8601c','#e04a3c','#98261e','#ff8a74','#5af0e0','#1e9a96','#1c2236','#2c3654','#ffcf3a','#c08c1a'
 H_=HC/.30;E3=lambda *a:np.array(a,float)*H_;esfera_cab(.30);Rf=giro(90)
 # ---- cabeza: monitor de esquinas redondas con marco, pantalla hundida, rejillas y tornillos
-e=Esc(.0062);e.caja(E3(0,.012,.150),E3(.150,.098,.122),BL,k=.01,rd=.040*H_);e.caja(E3(0,-.092,.150),E3(.120,.030,.090),NE,k=.006,rd=.024*H_).resta();e.caja(E3(0,.112,.150),E3(.108,.030,.080),B2,k=.03,rd=.020*H_)
-for s in(1,-1): e.caja(E3(s*.095,.0,.268),E3(.030,.050,.012),B2,k=.012,rd=.008*H_)
+e=Esc(.0062);e.caja(E3(0,.012,.150),E3(.172,.098,.134),BL,k=.01,rd=.040*H_);e.caja(E3(0,-.092,.150),E3(.146,.030,.106),NE,k=.006,rd=.024*H_).resta();e.caja(E3(0,.112,.150),E3(.108,.030,.080),B2,k=.03,rd=.020*H_)
+for s in(1,-1): e.caja(E3(s*.095,.0,.280),E3(.030,.050,.012),B2,k=.012,rd=.008*H_)
 V,Tq,N,C=esc_cab(e,5200,'monitor','plas',filo_=.004)
-p_=Esc(.006);p_.caja(E3(0,-.068,.150),E3(.120,.012,.090),NE,rd=.022*H_);Vp,Tp=p_.malla(900);en_cabeza(Vp,Tp,NE,'cristal','brillo',gl=.35)
-cab([(*tubo([E3(-.088,-.081,.226),E3(-.060,-.081,.232),E3(-.034,-.081,.232)],.0030,m=4)[:2],'#8ab0d8'),(*tubo([E3(-.100,-.081,.214),E3(-.103,-.081,.196)],.0030,m=4)[:2],'#8ab0d8')]+[(*caja(E3(0,-.0805,.070+.013*i),E3(.112,.0006,.0016)),N2) for i in range(13)],'reflejo','plas')
+p_=Esc(.006);p_.caja(E3(0,-.068,.150),E3(.146,.012,.106),NE,rd=.022*H_);Vp,Tp=p_.malla(900);en_cabeza(Vp,Tp,NE,'cristal','brillo',gl=.35)
+cab([(*tubo([E3(-.088,-.081,.226),E3(-.060,-.081,.232),E3(-.034,-.081,.232)],.0030,m=4)[:2],'#8ab0d8'),(*tubo([E3(-.100,-.081,.214),E3(-.103,-.081,.196)],.0030,m=4)[:2],'#8ab0d8')]+[(*caja(E3(0,-.0805,.060+.030*i),E3(.136,.0006,.0010)),N2) for i in range(7)],'reflejo','plas')
 # rostro de pixeles: ojos que giran para cerrarse y boca que se abre
 gestos(man=E3(0,-.030,.112),par=E3(0,-.0815,.166))
 OJ=[]
 for s in(1,-1):
-    for x,z in((-1,-1),(-1,0),(-1,1),(0,-1),(0,0),(0,1),(0,2),(1,-1),(1,0),(1,1),(0,-2)): OJ.append((*caja(E3(s*.052+x*.0125,-.084,.166+z*.0125),E3(.0056,.0022,.0056),None,.1),B3 if (x,z)==(-s,1) else CY))
-v,f,c=une(OJ);en_cabeza(v,tri_(f),c,'ojosP','luz','par');BO=[(*caja(E3(x*.0125,-.083,.108+(.0125 if abs(x)>2 else 0)),E3(.0056,.0022,.0056),None,.1),CY) for x in range(-3,4)];v,f,c=une(BO);en_cabeza(v,tri_(f),c,'bocaP','luz');v,f,c=une([(*caja(E3(x*.0125,-.0835,.106),E3(.0056,.0022,.0050),None,.1),CY) for x in range(-2,3)]);en_cabeza(v,tri_(f),c,'bocaQ','luz','man');v,f,c=une([(*caja(E3(s*(.086+.010*j),-.083,.122),E3(.0036,.002,.0036),None,.1),R3) for s in(1,-1) for j in(0,1)]);en_cabeza(v,tri_(f),c,'coloretes','luz')
+    for x,z in((-1,-1),(-1,0),(-1,1),(0,-1),(0,0),(0,1),(0,2),(1,-1),(1,0),(1,1),(0,-2)): OJ.append((*caja(E3(s*.062+x*.0180,-.084,.172+z*.0170),E3(.0086,.0022,.0081),None,.1),B3 if (x,z)==(-s,1) else CY))
+v,f,c=une(OJ);en_cabeza(v,tri_(f),c,'ojosP','luz','par');BO=[(*caja(E3(x*.0150,-.083,.092+(.0130 if abs(x)>2 else 0)),E3(.0072,.0022,.0064),None,.1),CY) for x in range(-3,4)];v,f,c=une(BO);en_cabeza(v,tri_(f),c,'bocaP','luz');v,f,c=une([(*caja(E3(x*.0150,-.0835,.090),E3(.0072,.0022,.0050),None,.1),CY) for x in range(-2,3)]);en_cabeza(v,tri_(f),c,'bocaQ','luz','man');v,f,c=une([(*caja(E3(s*(.098+.014*j),-.083,.112),E3(.0052,.002,.0052),None,.1),R3) for s in(1,-1) for j in(0,1)]);en_cabeza(v,tri_(f),c,'coloretes','luz')
 AC=[]
 for x in(-1,1):
-    for z in(-1,1): p=E3(x*.136,-.080,.150+z*.108);AC+=[(*torno(p,[(-.002,.0085),(.005,.0085),(.007,.006)],12,Rf),GO),(*caja(p+[0,-.0075,0],(.0052,.0012,.0014),giro(0,40*x*z)),NE)]
+    for z in(-1,1): p=E3(x*.158,-.080,.150+z*.120);AC+=[(*torno(p,[(-.002,.0085),(.005,.0085),(.007,.006)],12,Rf),GO),(*caja(p+[0,-.0075,0],(.0052,.0012,.0014),giro(0,40*x*z)),NE)]
 # auriculares con altavoz, asa, antenas, aleta y luz de aviso
 for s in(1,-1):
-    R=giro(0,s*90);p=E3(s*.150,.004,.150);AC+=[(*torno(p,[(-.010,.058),(.010,.060),(.022,.054),(.026,.046)],24,R),OR),(*torno(p,[(.024,.043),(.030,.040),(.028,.030)],20,R),O2),(*torno(p,[(.024,.030),(.034,.024),(.036,.0)],18,R),GO)]+tuercas(p,R,.050,6,.0048,A2,.020)+[(*tubo([p+[0,.0,.050],p+[s*.012,.0,.105],p+[s*.010,.004,.150]],lambda t,q:.0095*(1-t*.45),m=8)[:2],GO),(*elip(p+[s*.010,.004,.156],(.014,.014,.014),8,11),AM if s>0 else RO)]
-AC+=[(*caja(E3(0,.006,.275),E3(.046,.060,.010),None,.3),GO),(*caja(E3(0,.112,.150),E3(.072,.010,.052),None,.2),G2)]+[(*caja(E3(0,.124,.115+.0175*i),E3(.060,.004,.0045),None,.3),NE) for i in range(5)];cab(AC,'herrajes','plas')
+    R=giro(0,s*90);p=E3(s*.172,.004,.150);AC+=[(*torno(p,[(-.010,.058),(.010,.060),(.022,.054),(.026,.046)],24,R),OR),(*torno(p,[(.024,.043),(.030,.040),(.028,.030)],20,R),O2),(*torno(p,[(.024,.030),(.034,.024),(.036,.0)],18,R),GO)]+tuercas(p,R,.050,6,.0048,A2,.020)+[(*tubo([p+[0,.0,.050],p+[s*.012,.0,.105],p+[s*.010,.004,.150]],lambda t,q:.0095*(1-t*.45),m=8)[:2],GO),(*elip(p+[s*.010,.004,.156],(.014,.014,.014),8,11),AM if s>0 else RO)]
+AC+=[(*caja(E3(0,.006,.287),E3(.046,.060,.010),None,.3),GO),(*caja(E3(0,.112,.150),E3(.072,.010,.052),None,.2),G2)]+[(*caja(E3(0,.124,.115+.0175*i),E3(.060,.004,.0045),None,.3),NE) for i in range(5)];cab(AC,'herrajes','plas')
 ale=[(-.052,.0),(.050,.0),(.074,.050),(.092,.118),(.040,.092),(-.018,.046)];v,f=placa([0,0,0],ale,.016);v=v@giro(0,0,90).T;cab([(v*H_+E3(0,.006,.283),f,OR),(*tubo([E3(0,.006+y,.283+z) for y,z in((-.048,.004),(-.016,.046),(.040,.092),(.090,.117))],.0062,m=6)[:2],AM)],'aleta','plas');cab([(*elip(E3(s*.098,.0,.284),E3(.012,.020,.007),6,10),CY) for s in(1,-1)],'pilotosC','luz');cab([(*placa(E3(.095,-.0835,.236),[(-.024,-.010),(.020,-.013),(.024,.008),(-.020,.012)],.004,giro(0,-12)),AM),(*tubo([E3(.080,-.0865,.236),E3(.090,-.0865,.239),E3(.110,-.0865,.233)],.0022,m=4)[:2],NE)],'pegatina','plas')
 # ---- torso: caja pectoral biselada, nucleo, rejillas, compuerta, fuelle de goma y cables
 yn=bon('neck01')[1];z9=Z(.86);t=Esc(.0075);t.caja([0,cw0+.004,z9],[.168,.106,.098],BL,k=.01,rd=.040);t.caja([0,cw0+.004,z9-.098],[.110,.080,.040],BL,k=.045,rd=.030);t.caja([0,cw0-.100,z9+.006],[.096,.022,.054],G2,k=.008,rd=.014).resta()

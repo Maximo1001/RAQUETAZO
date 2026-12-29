@@ -3,11 +3,10 @@ RJ,R2,R3,CR,C2,NE,N2,N3,BL,B2,AZ,A2,A3,RO,O2,OR,ON,MD,M2,M3,VE,V2,ME,M4,NA='#c85
 H_=HC/.30;yn=bon('neck01')[1];rg=np.random.default_rng(6)
 # ---- cabeza de panda rojo: careta blanca, lagrimas rojizas, cejas claras, hocico corto
 def colB(u,C):
-    x,y,z=np.abs(u[:,0]),u[:,1],u[:,2];q=ruido3(u*H_,18,4);C=C.copy();j=np.abs(C-hx(RJ)).sum(1)<.2;C[j&(q>.24)]=hx(R3);C[j&(q<-.28)]=hx(R2)
-    mof=(np.hypot((x-.086)/.050,(z-.112)/.042)<1.)&(y<.035);ce=(np.hypot((x-.052)/.026,(z-.232)/.014)<1.)&(y<.0);C[mof|ce]=hx(CR);la=(np.abs(x-(.060+.24*(.170-z)))<.0125)&(z<.158)&(z>.070)&(y<-.02);C[la]=hx(R2);C[(z<.060)&(y<.02)]=hx(NE);C[(np.hypot(x/.046,(z-.128)/.030)<1)&(y<-.09)]=hx(CR);return C
-E3,E0,V,Tq,N,C,pj,K_=testaM(arz=(.040,.041,.014),craneo=(.122,.112,.102),cz=.168,ho=(.040,.048,.038,.032,.026),hz=.114,ha=.008,mej=.054,arco=.012,ojo=(.056,-.090,.178,.0255),col=colB,c1=RJ,c2=CR,cm=CR,nar=(.0170,.0125,NE),boca=NE,colm=0,n=7600,cuello_=.074,hocico2=1.10)
+    x,y,z=np.abs(u[:,0]),u[:,1],u[:,2];q=ruido3(u*H_,18,4);C=C.copy();j=np.abs(C-hx(RJ)).sum(1)<.2;C[j&(q>.26)]=hx(R3);C[j&(q<-.30)]=hx(R2)
+    mof=(np.hypot((x-.100)/.046,(z-.108)/.040)<1.)&(y<.03);ce=(np.hypot((x-.056)/.030,(z-.250)/.015)<1.)&(y<.0);C[mof|ce]=hx(CR);la=(np.abs(x-(.066+.24*(.160-z)))<.0120)&(z<.150)&(z>.070)&(y<-.02);C[la]=hx(R2);C[(z<.050)&(y<.02)]=hx(NE);return C
+E3,V,N,pj,pm,H_=carita(RJ,CR,cr=(.138,.118,.114),moz=(-.104,.108,.054,.046,.040),par=.026,moj=.058,col=colB,nar=(.0185,.0135,NE),nz=.024,ojo=(.0590,-.0900,.1880,.0390),ok=dict(iris='#4a2616',iris2='#9a5a2c',sube=.66,parp=R2,parp2=RJ,ceja=4),rub='#ff9a80',sonr=.022,abre=0)
 for s in(1,-1):
-    ojo3(E3(s*.0555,-.0910,.1780),.0330*H_,(s*.30,-1,.02),'#fffaf2','#5a2e1c','#c8803c',tam=.90,parp=R2,parp2=RJ,ceja=6,lad=s,sube=.56,baja=.74)
     orejaT(f'orB{"d" if s>0 else "i"}',E3(s*.084,.020,.222),[s*.62,.08,.80],[s*.25,-1,.05],.098*H_,.052*H_,CR,NE,pf=lambda t:(1-t**2.4)**.6*.98+.02,hueco=.50,borde=CR,cad=1)
     for j in range(4): b=E3(s*(.092+.006*j),-.006,.236+.004*j);gordo([b,b+[s*.006,-.026,.020],b+[s*(.014+.010*j),-.030,.052-.008*j]],.020,.010,col=CR,pt=BL,n=7,punta=.15,ref=b+[0,.1,0])
     for j in range(5): b=pj(E3(s*(.122-.003*j),-.045+.020*j,.122-.016*j));o=nor([s,-.25+.2*j,-.45]);gordo([b-o*.010,b+o*.024,b+o*.050-[0,0,.010]],.036,.017,col=[CR,R3,RJ][j%3],pt=CR,n=7,punta=.15,ref=E3(0,0,.12))

@@ -1,6 +1,7 @@
 """python3 blendea.py id : guarda /tmp/.../<Nombre>.blend editable: piezas con nombre, color, cara y esqueleto con pesos"""
 import sys,os,glob
 ID=sys.argv[1];sys.path.insert(0,'/home/claude/fig/p');import taller as TA;sys.argv[0]='x';exec(compile(open(f'/home/claude/fig/p/{ID}.py').read(),ID+'.py','exec'),TA.__dict__)
+import carisma;carisma.aplica(TA,ID)
 import bpy,numpy as np;from escena import *
 OB,HU,CADS,B,W=TA.OB,TA.HU,TA.CADS,TA.B,TA.W
 for o in list(bpy.data.objects): bpy.data.objects.remove(o,do_unlink=True)

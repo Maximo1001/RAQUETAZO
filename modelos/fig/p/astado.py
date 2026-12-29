@@ -1,13 +1,13 @@
 cuerpo('astado',g='m',mus=1,peso=.58,pier=.10,hom=.95,cint=.25,H=.305,piel='#7a4a34',piel2='#4a2a24',mano=.95)
 MA,M2,M3,M4,CR,C2,NE,N2,OR,ON,O3,RO,R2,TU,T2,CU,K2,K3,AZ,A2,GP,G2,G3,BL='#7a4a34','#51302a','#a46a46','#34201f','#ecd2b0','#c8a27c','#241a22','#3c2e38','#f0ba40','#a8741e','#ffe79a','#cc4430','#8a2420','#2c9a98','#1a6468','#6e4228','#442618','#a8703e','#2e3158','#1e203c','#b4aab8','#e6dfe8','#7e7488','#fbf4e8'
-yn=bon('neck01')[1]
+yn=bon('neck01')[1];X['dibujo']=dict(cr=(1.12,1.,1.04),l=.80,w=1.50,h=1.45)
 def colA(u,C):
     C=np.tile(hx(MA),(len(u),1));q=ruido3(u,18,3);C[q>.22]=hx(M3);C[q<-.26]=hx(M2);C[(u[:,1]<-.128)|((u[:,1]<-.10)&(u[:,2]<.110))]=hx(CR);C[(np.abs(u[:,0])<.020*np.clip((u[:,2]-.12)/.05,0,1))&(u[:,1]<-.05)&(u[:,2]<.236)&(u[:,2]>.140)]=hx(CR);C[(np.hypot(np.abs(u[:,0])-.060,u[:,2]-.180)<.036)&(u[:,1]<-.04)]=hx(M2);C[u[:,2]<.055]=hx(M2);return C
 E3,E0,V,Tq,N,C,pj,K_=testaM(craneo=(.110,.120,.096),cz=.172,ho=(.082,.062,.050,.054,.042),hz=.110,ha=.020,mej=.040,arco=.020,ojo=(.060,-.092,.184,.0235),col=colA,c1=MA,c2=CR,cm=CR,nar=(.030,.0120,'#5a3230'),boca=M4,colm=0,n=5200,cuello_=.088,hocico2=1.05,quij=1.15)
 H_=K_['H'];yf=K_['yf'];zp=K_['zp'];AC=[]
 for s in(1,-1):
     ojo3(E3(s*.0600,-.0925,.1840),.0285*H_,(s*.50,-1,-.02),'#fff2d6','#e07a28','#ffc06a',tam=.76,parp=M2,parp2=MA,ceja=-22,lad=s,sube=.20,baja=.60)
-    cab([(*elip(E3(s*.0300,yf-.012,zp+.018),E0(.0150,.010,.0115),9,14,giro(0,s*20)),'#5a3230'),(*elip(E3(s*.0310,yf-.0195,zp+.018),E0(.0085,.0055,.0062),7,11),NE)],'ollar','brillo')
+    cab([(*elip(E3(s*.0400,yf-.012,zp+.026),E0(.0200,.012,.0165),9,14,giro(0,s*20)),'#5a3230'),(*elip(E3(s*.0410,yf-.0215,zp+.026),E0(.0125,.0060,.0100),7,11),NE)],'ollar','brillo')
     # cuernos inmensos anillados con fundas de oro
     L=spl([E3(s*.078,.006,.226),E3(s*.150,.012,.236),E3(s*.225,.006,.262),E3(s*.268,-.022,.330),E3(s*.262,-.060,.410)],40);v,f,t,a=tubo(L,lambda t,q:.0410*H_*(1-t)**.62*(1+.055*np.abs(np.sin(t*PI_*13))*(t<.62))+.0012,up=(0,-1,0),m=13);c=np.where((np.abs(np.sin(t*PI_*13))<.40)[:,None]&(t<.62)[:,None],hx(C2),hx(BL));c=np.where((t>.74)[:,None],hx(NE),np.where((t>.64)[:,None],hx('#8a6a50'),c));en_cabeza(v,tri_(f),c,'cuerno','brillo')
     for t_,k_ in((.17,OR),(.24,TU),(.31,OR),(.58,OR)): i=int(t_*39);r_=.0410*H_*(1-t_)**.62*1.05;v,f=torno(L[i],[(-.0085,r_*1.0),(-.006,r_*1.10),(.006,r_*1.10),(.0085,r_)],18,alinea([0,0,1],nor(L[i+1]-L[i-1])),cap=False)[:2];AC.append((v,f,k_))

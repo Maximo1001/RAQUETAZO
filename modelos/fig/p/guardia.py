@@ -4,20 +4,19 @@ cabeza();ME,M2,OS,O2,RO,R2,OR,ON,AZ,CU='#ccd4e6','#a2aeca','#5a6488','#3e4668','
 e=Esc(.0055);c0=np.array([0,.004,.50*HC]);e.elip(c0,[.128,.146,.168],ME,k=.02);e.cap([[0,-.150,.62*HC],[0,-.125,.92*HC],[0,.0,1.09*HC],[0,.125,.88*HC],[0,.150,.55*HC]],[.010,.016,.020,.016,.010],ME,k=.03,n=16);e.elip([0,-.085,.36*HC],[.098,.095,.105],ME,k=.03);e.cap([[0,-.186,.50*HC],[0,-.206,.32*HC],[0,-.165,.10*HC]],[.012,.020,.014],ME,k=.05)
 Vy,Ty=e.malla(3000);ny=norm_(Vy,Ty)
 Cy=np.tile(hx(ME),(len(Vy),1))
+AY=np.arctan2(Vy[:,0],-Vy[:,1]);RY=np.hypot(Vy[:,0],Vy[:,1])
 def supY(a,z_,al=.002):
-    a=np.radians(a);d=np.array([np.sin(a),-np.cos(a),0]);q=Vy-[0,0,z_*HC];r=np.hypot(q[:,0]*d[1]-q[:,1]*d[0],q[:,2]);i=np.argmin(r+np.where(q@d<.05,9,0));o=np.argsort(np.linalg.norm(Vy-Vy[i],axis=1))[:12];return Vy[o].mean(0)+nor(ny[o].mean(0))*al
+    a=np.radians(a);z=z_*HC;w=np.exp(-((AY-a)/.09)**2-((Vy[:,2]-z)/.010)**2)*(RY>.06)+1e-12;r=(RY*w).sum()/w.sum()+al+.004;return np.array([np.sin(a)*r,-np.cos(a)*r,z])
 tir=lambda L,w,h:tubo(np.array(L),lambda t,q:np.sqrt(1/((np.cos(q)/w)**2+(np.sin(q)/h)**2)),up=lambda q:q*[1,1,0],m=8)[:2]
 hu=[];bo=[]
 ZL=lambda a:.545+.030*(abs(a)/60)**2
-L=[supY(a,ZL(a),.0015) for a in np.linspace(-60,60,25)];hu.append((*tir(L,.006,.0145),'#0b0c1a'))
-for q in(.021,-.021): bo.append((*tir([supY(a,ZL(a)+q/HC,.003) for a in np.linspace(-64,64,25)],.0065,.0060),M2))
-for z_,L_ in((.40,(14,30,46)),(.325,(16,32,48)),(.25,(14,30))):
-    for a in L_:
-        for q in(1,-1): hu.append((*tir([supY(q*(a-5),z_+.012,.001),supY(q*a,z_,.0015),supY(q*(a+5),z_-.004,.001)],.0045,.0058),'#0b0c1a'))
+L=[supY(a,ZL(a),.0015) for a in np.linspace(-60,60,25)];hu.append((*tir(L,.006,.0230),'#0b0c1a'))
+for q in(.030,-.030): bo.append((*tir([supY(a,ZL(a)+q/HC,.003) for a in np.linspace(-64,64,25)],.0065,.0060),M2))
+hu+=[(*elip(supY(q*a,z_,.0),(.0070,.0060,.0085),6,9),'#0b0c1a') for z_,L_ in((.375,(20,34)),(.30,(20,34)),(.225,(20,))) for a in L_ for q in(1,-1)]
 bo.append((*tir([supY(0,z,.002) for z in np.linspace(.50,.14,12)],.0075,.0075),OR))
 cab(hu,'rendija','plas');cab(bo,'viseraB','metal')
 cab([(Vy,[tuple(t) for t in Ty],Cy)],'yelmo','metal')
-cab([(*tubo(np.array([[np.sin(a)*(.133 if abs(a)<2.6 else .130),-np.cos(a)*.152+.004-(.034*np.cos(a)**4 if np.cos(a)>0 else 0),(.625-.02*np.cos(a))*HC] for a in np.linspace(-PI_,PI_,41)]),.0082,up=lambda q:q*[1,1,0],m=7,cap=False)[:2],OR)]+[(*torno([s*.130,.0,.60*HC],[(-.008,.022),(.006,.024),(.012,.016),(.013,0)],14,giro(0,s*90)),OR) for s in(1,-1)]+[(*tubo(np.array([[np.sin(a)*.118,-np.cos(a)*.128,(.02-.03*np.cos(a))*HC] for a in np.linspace(-PI_,PI_,33)]),.0105,up=(0,0,1),m=7,cap=False)[:2],OR)],'filosY','metal');cab([(*elip(supY(s*17,.548,.006),(.0125,.005,.0075),6,10),'#ffe27a') for s in(1,-1)],'ojosY','luz')
+cab([(*tubo(np.array([[np.sin(a)*(.136 if abs(a)<2.6 else .130),-np.cos(a)*.152+.004-(.034*np.cos(a)**4 if np.cos(a)>0 else 0),(.660-.02*np.cos(a))*HC] for a in np.linspace(-PI_,PI_,41)]),.0082,up=lambda q:q*[1,1,0],m=7,cap=False)[:2],OR)]+[(*torno([s*.130,.0,.60*HC],[(-.008,.022),(.006,.024),(.012,.016),(.013,0)],14,giro(0,s*90)),OR) for s in(1,-1)]+[(*tubo(np.array([[np.sin(a)*.118,-np.cos(a)*.128,(.02-.03*np.cos(a))*HC] for a in np.linspace(-PI_,PI_,33)]),.0105,up=(0,0,1),m=7,cap=False)[:2],OR)],'filosY','metal');cab([(*elip(supY(s*17,.548,.006),(.0150,.005,.0165),9,14),'#fff6d8') for s in(1,-1)]+[(*elip(supY(s*15.5,.546,.011),(.0070,.004,.0105),8,10),'#5a3a1a') for s in(1,-1)],'ojosY','luz')
 # penacho doble con plumas rizadas
 cab([(*torno([0,.030,1.10*HC],[(-.012,.018),(.0,.021),(.026,.014),(.028,0)],12),OR)],'portap','metal')
 for i,(dx,l,w,c1) in enumerate(((0,1.,.040,RO),(.028,.86,.034,'#d8405e'),(-.028,.86,.034,R2))):

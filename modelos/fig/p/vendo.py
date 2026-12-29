@@ -19,8 +19,8 @@ for zv0,inc,k in((.092,.004,V3),(.076,-.004,VB),(.060,.004,V3)): venda(zv0,inc,.
 venda(.170,.050,.0,.012,.12,VB,a0=.55,a1=3.6,fase=-.6) ;venda(.168,-.055,.0,.0115,.13,V3,a0=-3.4,a1=-.62,fase=.6)
 Lb=[E3(x,-.112-.010*np.cos(x*22),.108-.010*np.cos(x/.044*1.5)) for x in np.linspace(-.044,.044,11)];cab([(*tubo(spl(Lb,18),lambda t,q:.0070*H_*np.sin(PI_*np.clip(t*.86+.07,0,1))**.6,up=(0,-1,0),m=7)[:2],NE)]+[(*caja(E3(x,-.123,.104),E3(.0048,.0030,.0052),None,.25),V3) for x in(-.016,-.0045,.009)],'bocaV','plas')
 for s in(1,-1):
-    c=E3(s*.045,-.092,.174);ojo3(c,.0310*H_,(s*.12,-1,.0),'#2a1a20',LU,'#fff4b0',pup='#7a3a10',tam=.72,parp=PI,parp2=P2,ceja=6,lad=s,sube=.60,baja=.78)
-    cab([(*tubo([c+E3(np.sin(q)*.034,-.012-.004*np.cos(q*2),np.cos(q)*.030) for q in np.linspace(0,2*PI_,23)],.0056*H_,up=(0,-1,0),m=7,cap=False)[:2],V2)],'cuencaV','tela')
+    c=E3(s*.042,-.104,.176);v,f,k_=une([(*elip(c,E3(.0230,.0070,.0250),12,18),'#ffd45a'),(*elip(c+E3(0,-.0050,.001),E3(.0150,.0050,.0170),10,14),'#fff8d8')]);en_cabeza(v,tri_(f),k_,'ojosV','luz','par')
+v,f=elip(E3(0,-.020,.176),E3(.104,.084,.036),12,30);cab([(v,f,'#2a1a24')],'rendijaV','plas')
 gordo([E3(-.012,-.118,.214),E3(-.044,-.126,.232),E3(-.078,-.104,.222)],.013,.009,col=CU,pt=C2,n=8,punta=.3,ref=E3(0,0,.16));gordo([E3(.012,-.118,.208),E3(.044,-.126,.218),E3(.078,-.104,.214)],.013,.009,col=CU,pt=C2,n=8,punta=.3,ref=E3(0,0,.16))
 for k_,(p,dx) in enumerate(((E3(.100,.040,.100),.05),(E3(-.080,.075,.130),-.04),(E3(.030,.110,.070),.01))):
     k=f'vs{k_}';L=np.array([p,p+[dx*.6,.050,-.010],p+[dx*1.4,.085,-.090],p+[dx*1.8,.090,-.190-.03*k_]]);cadena(k,'head',L+O,r=.015,g=4,k=6,kf=.5,d=.90,c=1|32);v,f,t,a=tubo(spl(L,18),lambda t,q:np.sqrt(1/((np.cos(q)/.0030)**2+(np.sin(q)/(.0190*(1-.25*t)))**2)),up=(1,.25,.1),m=8);mete('vendaS',v+O,f,np.where((np.sin(t*60+a)>.8)[:,None],hx(V2),hx(V3 if k_%2 else VB)),'tela',None,wc=reparte(k,v+O))

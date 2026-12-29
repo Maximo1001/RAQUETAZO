@@ -37,7 +37,7 @@ En móvil se juega tocando la pantalla.
 - `js/arenas*.js`, `js/court.js`: estadios
 - `js/hub.js`: la plaza
 - `js/mundo.js`, `js/zonas.js`, `js/zonas2.js`, `js/desierto.js`: el mundo, sus minijuegos y sus zonas
-- `js/ui*.js`, `css/style.css`: menús y marcador
+- `js/ui*.js`, `js/hudpx.js`, `js/menupx.js`, `css/`: menús y marcador
 - `js/data/`: personajes, diálogos, encargos, raquetas, premios
 - `js/nuevos.js`, `assets/m/`: modelos de los personajes y jefes, con versión ligera para cuando están lejos
 - `assets/`: retratos, fondos, sonidos y animaciones

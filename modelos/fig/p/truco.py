@@ -6,7 +6,7 @@ def colC2(u,C): q=ruido3(u*H_,18,4);C=C.copy();C[(q>.26)&(u[:,1]>-.03)]=hx(B2);C
 E3,E0,V,Tq,N,C,pj,K_=testaM(arz=(.028,.042,.030),craneo=(.100,.106,.094),cz=.168,ho=(.036,.044,.036,.036,.026),hz=.116,ha=.008,mej=.040,arco=.010,ojo=(.054,-.084,.184,.0265),col=colC2,c1=BL,c2=BL,cm=BL,nar=(.0120,.0085,RS),boca=R2,colm=0,n=6000,cuello_=.056,hocico2=1.22)
 cab([(*caja(E3(s*.0085,-.112,.076),E3(.0078,.0040,.0165),giro(-6),.3),CR) for s in(1,-1)],'paletasT','brillo')
 for s in(1,-1):
-    ojo3(E3(s*.0540,-.0845,.1840),.0335*H_,(s*.32,-1,.0),'#fffafc','#b81e4c','#ff7a9c',tam=.80,parp=B3,parp2=B2,ceja=-10 if s>0 else 8,lad=s,sube=.30 if s>0 else .54,baja=.68)
+    ojazo(E3(s*.0550,-.0790,.1880),.0380*H_,(s*.12,-1,.0),lad=s,iris='#5a1430',iris2='#e0486c',tam=.76,parp=B3,parp2=BL,sube=.46 if s>0 else .66,baja=.22,ceja=-4 if s>0 else 4)
     gordo([E3(s*.022,-.106,.224+.012*(s<0)),E3(s*.052,-.100,.242+.014*(s<0)),E3(s*.088,-.068,.226+.012*(s<0))],.014,.010,col=NE,pt=NE,n=9,punta=.18,ref=E3(0,0,.15))
     kk=[(s*.054,.030,.236),(s*.30,.10,1.),(s*.25,-1,.05)];orejaT(f'orT{"d" if s>0 else "i"}',E3(*kk[0]),kk[1],kk[2],.290*H_,.046*H_,BL,RS,pf=lambda t:np.sin(PI_*np.clip(t*.86+.12,0,1))**.62,hueco=.55,borde=B2,curva=.10 if s>0 else .42,cad=dict(g=1.2,k=11,d=.85),n=18)
     cab([(*tubo(spl([pj(E3(s*.024,-.17,.108-.006*k)),E3(s*(.085+.010*k),-.140+.010*k,.120-.018*k),E3(s*(.160+.008*k),-.100+.014*k,.130-.036*k)],9),lambda t,q:.0021*(1.05-t),m=4)[:2],B3) for k in range(3)],'bigoT','pelo')

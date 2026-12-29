@@ -14,7 +14,7 @@ e.caja(E0(0,-.074,.088),E0(.056,.034,.0125),GC,k=.012,rd=.011*H_);V,T_,N,C=esc_c
 j=Esc(.0060);j.caja(E0(0,-.028,.036),E0(.084,.080,.034),GR,k=.02,rd=.026*H_);j.caja(E0(0,-.092,.034),E0(.058,.026,.028),GR,k=.022,rd=.018*H_);j.caja(E0(0,-.090,.0645),E0(.050,.026,.0095),GC,k=.010,rd=.009*H_);Vj,Tj=j.malla(1900);Nj=norm_(Vj,Tj);en_cabeza(Vj,Tj,piedra(Vj,Nj,j.colores(Vj,.005),3),'mandibula','piel','man');gestos(man=E0(0,.030,.070),par=E0(0,-.080,.186));cab([(*caja(E0(0,-.060,.076),E0(.048,.034,.010),None,.3),G4)],'bocaF','tela')
 v,f,c=une([(*caja(E0(x,-.104,.0755),E0(.0072,.005,.0062),None,.3),CR) for x in np.linspace(-.036,.036,5)]);en_cabeza(v,tri_(f),c,'dientesM','brillo','man')
 for s in(1,-1):
-    ojo3(E0(s*.0500,-.0815,.1860),.0290*H_,(s*.34,-1,.0),'#fffaf0','#7a3a1c','#c8763a',pup='#1a1014',tam=.76,parp=GO,parp2=GO,ceja=-12,lad=s,sube=.26,baja=.60)
+    ojazo(E0(s*.0500,-.0815,.1860),.0300*H_,(s*.10,-1,.0),lad=s,iris='#3a1c10',iris2='#8a4a24',tam=.66,parp=GO,parp2=GO,ceja=-6,sube=.50,baja=.30)
     p=E0(s*.112,-.004,.070);R=giro(0,s*90);cab([(*torno(p,[(-.014,.022),(-.010,.0265),(.012,.0265),(.018,.021),(.0185,0)],20,R),AM),(*torno(p,[(.016,.0165),(.021,.0150),(.0215,0)],16,R),RO),(*torno(p,[(.018,.0075),(.0245,.0065),(.025,0)],12,R),CR)],'discoO','brillo')
 tr=cKDTree(V)
 def gra(L,r,col,nom='talla',mat='plas'): 

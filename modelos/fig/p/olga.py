@@ -1,12 +1,14 @@
 cuerpo('olga',g='f',edad=.4,mus=.55,peso=1.0,pier=-.15,hom=.45,cint=-.65,H=.345,piel='#f4f0ea',piel2='#c0c4d8',mano=1.05)
 BL,B2,B3,B4,NE,N2,AM,A2,A3,A4,RO,R2,R3,VE,V2,V3,CR,CU,K2,ME,M2,NA,PZ,P2,AZ,OR='#fbf7f0','#d2d6e6','#a4acc8','#7a84a8','#1c1a2a','#34324a','#f6b42c','#c67c16','#ffdc72','#8a5010','#d8384a','#941e34','#ff7c80','#2a7c80','#17505c','#5cb8b0','#fff2d8','#7a4e30','#4a2e1e','#c0cad8','#76829c','#f28a3a','#8ac4e0','#4a8cb8','#2c4a80','#f0c04a'
+X['dibujo']=dict(l=.52,w=1.2,h=1.2)
+X['sonrisa']=2.2
 H_=HC/.30;yn=bon('neck01')[1];rg=np.random.default_rng(5)
 # ---- cabeza de osa polar: hocico largo y ancho, mofletes de pelo, orejillas redondas
 def colO(u,C):
     q=ruido3(u*H_,17,6);C=C.copy();C[(q>.25)]=hx(B2);C[(u[:,1]>.02)&(q>.0)]=hx(B2);C[(u[:,2]<.050)&(q<.1)]=hx(B2);return C
 E3,E0,V,Tq,N,C,pj,K_=testaM(arz=(.040,.041,.014),craneo=(.122,.122,.102),cz=.172,ho=(.074,.056,.046,.042,.032),hz=.116,ha=.012,mej=.052,arco=.014,ojo=(.056,-.098,.186,.0230),col=colO,c1=BL,c2=BL,cm=BL,nar=(.0260,.0175,NE),boca=N2,colm=0,n=6200,cuello_=.092,hocico2=1.06)
 for s in(1,-1):
-    ojo3(E3(s*.0560,-.0985,.1855),.0285*H_,(s*.36,-1,.0),'#fffaf0','#3a78b0','#90d0f4',tam=.82,parp=B3,parp2=B2,ceja=7,lad=s,sube=.50,baja=.60)
+    ojazo(E3(s*.0580,-.0900,.1900),.0330*H_,(s*.12,-1,.0),lad=s,iris='#16263a',iris2='#4a90c8',tam=.80,parp=B3,parp2=BL,sube=.62,baja=.22,ceja=3)
     orejaT(f'orO{"d" if s>0 else "i"}',E3(s*.096,.026,.222),[s*.85,.10,.60],[s*.15,-1,.10],.060*H_,.045*H_,BL,'#e8b0b4',pf=lambda t:(1-t**2.6)**.5*.98+.02,hueco=.42,borde=B2,cad=1)
     gordo([E3(s*.026,-.118,.236),E3(s*.056,-.112,.240),E3(s*.090,-.082,.222)],.016,.010,col=B3,pt=B4,n=9,punta=.2,ref=E3(0,0,.15));cab([(*elip(pj(E3(s*.090,-.10,.122),-.001),E3(.0190,.006,.0130),8,12,giro(0,0,s*32)),'#ffb4b0')],'colO','piel')
     for j in range(6): b=pj(E3(s*(.112-.003*j),-.035+.018*j,.128-.016*j));o=nor([s,-.25+.2*j,-.55]);gordo([b-o*.010,b+o*.022,b+o*.044-[0,0,.010]],.034,.016,col=BL if j%2 else B2,pt=BL,n=7,punta=.15,ref=E3(0,0,.12))

@@ -10,13 +10,13 @@ for s in(1,-1):
 V,Tq=e.malla(4600);N=norm_(V,Tq);C=cas(V,N,2);u=V/H_;C[(u[:,2]<.098+.10*u[:,0]**2*8)&(u[:,1]<-.03)]=hx(CR);C[(u[:,2]<.056)]=hx(R2);g_=np.array([[.05,.158],[.095,.140],[.0,.170],[-.05,.158],[-.095,.140],[.12,.150],[-.12,.150]])
 for gx,gz in g_: C[(np.hypot(u[:,0]-gx,u[:,2]-gz)<.0085)&(u[:,1]<.0)]=hx(R3)
 en_cabeza(V,Tq,C,'cangrejo','brillo');gestos(man=E3(0,-.060,.080),par=E3(0,-.110,.262))
-j=Esc(.0056);j.elip(E3(0,-.076,.058),E3(.076,.060,.022),C2,k=.02);Vj,Tj=j.malla(600);en_cabeza(Vj,Tj,C2,'mandT','piel','man');cab([(*elip(E3(0,-.090,.080),E3(.070,.052,.014),8,16),R4)],'bocaT','piel')
-tq=cKDTree(V);Lb=np.array([V[tq.query(E3(x,-.16,.090+.022*(abs(x)/.1)**2))[1]]+[0,-.002,0] for x in np.linspace(-.098,.098,17)]);Lb[1:-1]=(Lb[:-2]+Lb[1:-1]*2+Lb[2:])/4;cab([(*tubo(spl(Lb,30),lambda t,q:.0052*np.sin(PI_*np.clip(t*.9+.05,0,1))**.5,up=(0,-1,0),m=6)[:2],R4)]+[(*tubo([Lb[i],Lb[i]+[0,-.004,-.014],Lb[i]+[0,-.002,-.030]],lambda t,q:.0075*(1.03-t)**.7,m=6)[:2],BL) for i in(2,4,12,14)],'colmT','brillo')
+j=Esc(.0056);j.elip(E3(0,-.076,.058),E3(.076,.060,.022),C2,k=.02);Vj,Tj=j.malla(600);en_cabeza(Vj,Tj,C2,'mandT','piel','man');cab([(*elip(E3(0,-.086,.078),E3(.050,.040,.009),8,16),R4)],'bocaT','piel')
+tq=cKDTree(V);Lb=np.array([V[tq.query(E3(x,-.16,.090+.030*(abs(x)/.08)**2))[1]]+[0,-.002,0] for x in np.linspace(-.080,.080,17)]);Lb[1:-1]=(Lb[:-2]+Lb[1:-1]*2+Lb[2:])/4;cab([(*tubo(spl(Lb,30),lambda t,q:.0056*np.sin(PI_*np.clip(t*.9+.05,0,1))**.5,up=(0,-1,0),m=6)[:2],R4)],'risaT','brillo')
 for s in(1,-1):
-    for j_,(x,l_) in enumerate(((.022,.075),(.040,.062))): L=[E3(s*x,-.126,.078),E3(s*(x+.014),-.150,.052),E3(s*(x+.010),-.150,.052-l_*.6),E3(s*(x-.004),-.136,.052-l_)];v,f,t,a=tubo(spl(L,14),lambda t,q:.0135*H_*(1-t*.75)*(1+.15*np.abs(np.sin(t*10))),m=8);en_cabeza(v,tri_(f),np.where((t>.70)[:,None],hx(R4),np.where((np.abs(((t*3)%1)-.5)<.12)[:,None],hx(OR),hx(R3))),'maxilip','brillo','man')
+    for j_,(x,l_) in enumerate(((.024,.036),(.044,.044))): L=[E3(s*x,-.126,.078),E3(s*(x+.014),-.150,.052),E3(s*(x+.010),-.150,.052-l_*.6),E3(s*(x-.004),-.136,.052-l_)];v,f,t,a=tubo(spl(L,14),lambda t,q:.0135*H_*(1-t*.75)*(1+.15*np.abs(np.sin(t*10))),m=8);en_cabeza(v,tri_(f),np.where((t>.70)[:,None],hx(R4),np.where((np.abs(((t*3)%1)-.5)<.12)[:,None],hx(OR),hx(R3))),'maxilip','brillo','man')
     # tallo + ojo
     b=E3(s*.058,-.070,.190);tp_=E3(s*.080,-.104,.258);v,f,t,a=tubo(spl([b,b*.5+tp_*.5+[s*.004,.004,0],tp_-[0,0,.018]],10),lambda t,q:.0185*H_*(1-.25*t)*(1+.10*np.sin(t*22)),m=11);cab([(v,f,np.where((np.sin(t*22)>.3)[:,None],hx(R3),hx(RO)))],'tallo','brillo')
-    ojo3(E3(s*.080,-.110,.264),.0370*H_,(s*.24,-1,-.02),'#fffdf4','#2a7ab8','#8ad8f8',tam=.78,parp=RO,parp2=R3,ceja=-20,lad=s,sube=.22,baja=.62)
+    ojazo(E3(s*.082,-.108,.268),.0420*H_,(s*.10,-1,-.02),lad=s,iris='#14304a',iris2='#4aa8e0',tam=.76,parp=R3,parp2=RO,sube=.58,baja=.22,ceja=-7)
     gordo([E3(s*.048,-.142,.286),E3(s*.080,-.150,.300),E3(s*.116,-.130,.302)],.016,.011,col=NE,pt=A2,n=8,punta=.3,ref=E3(0,0,.25))
     b=E3(s*.030,-.112,.166);L=np.array([b,b+[s*.050,-.070,.070],b+[s*.130,-.090,.120],b+[s*.220,-.060,.110],b+[s*.290,-.010,.060]]);k=f'an{s}';cadena(k,'head',spl(L,5)+O,r=.012,g=.8,k=10,kf=.5,d=.9,c=0);v,f,t,a=tubo(spl(L,26),lambda t,q:.0065*(1-t*.75)+.0008,m=6);mete('antenaT',v+O,f,np.where((np.abs(((t*9)%1)-.5)<.18)[:,None],hx(OR),hx(RO)),'brillo',None,wc=reparte(k,v+O))
 # ---- casco kabuto: cuenco de laminas con nervios, visera, luna de oro, cubrenuca colgante y cordon rojo

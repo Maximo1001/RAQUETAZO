@@ -2,7 +2,7 @@ AR,A2,A3,A4,A5,OR,O2,O3,TU,T2,T3,AM,A_M,CE,NE,CR,RO='#d8a058','#f0c880','#a86a40
 rg=np.random.default_rng(2);sim=lambda V:np.column_stack([np.abs(V[:,0]),V[:,1:]])
 def est(V,N,C=None,s=0,fq=5.5,base=None):
     """arenisca: estratos ondulados, granos y grietas finas"""
-    q=ruido3(V,1.6,s);u=(V[:,1]*fq+.55*q+.10*np.sin(V[:,0]*5))%1;D=np.where((u<.09)[:,None],hx('#b87c48'),np.where((u<.22)[:,None],hx('#cc9450'),np.where((u>.80)[:,None],hx(A2),np.where(((u>.52)&(u<.60))[:,None],hx('#e8b46c'),hx(AR)))));D=np.where((np.abs(ruido3(V,3.4,s+6))<.012)[:,None],hx(A4),D)
+    q=ruido3(V,1.6,s);u=(V[:,1]*fq*.8+.16*q+.10*np.sin(V[:,0]*5))%1;D=np.where((u<.09)[:,None],hx('#b87c48'),np.where((u<.22)[:,None],hx('#cc9450'),np.where((u>.80)[:,None],hx(A2),np.where(((u>.52)&(u<.60))[:,None],hx('#e8b46c'),hx(AR)))));D=np.where((np.abs(ruido3(V,3.4,s+6))<.012)[:,None],hx(A4),D)
     if C is not None and base is not None: sel=np.abs(C-hx(base)).sum(1)<.10;D=np.where(sel[:,None],D,C)
     return D
 # ---- falda: remolino de arena con surcos en espiral, cintas de tela y ruinas que giran
@@ -65,13 +65,13 @@ Lc=.44;wc=cuer_('c');v,f,t,a=tubo([[0,y,0] for y in np.linspace(0,Lc,12)],lambda
 e=Esc(.0092);e.elip([0,.13,-.01],[.315,.345,.31],AR,k=.03).elip([0,-.05,.06],[.250,.21,.232],AR,k=.06).cap([[0,.17,.315],[0,.09,.360],[0,.005,.392]],[.042,.040,.052],AR,k=.028,n=8).elip([0,-.150,.215],[.115,.080,.085],AR,k=.05)
 for s in(1,-1):
     e.elip([s*.050,-.010,.352],[.036,.030,.036],AR,k=.014);e.elip([s*.026,-.030,.376],[.014,.011,.020],NE,k=.004).resta();e.elip([s*.175,.010,.195],[.095,.070,.095],AR,k=.05).cap([[s*.045,.215,.312],[s*.145,.245,.290],[s*.250,.195,.200]],[.026,.032,.022],AR,k=.025);e.elip([s*.145,.115,.300],[.074,.054,.055],AR,k=.012).resta()
-e.cap([[-.082,-.078,.268],[-.03,-.064,.306],[0,-.069,.311],[.03,-.064,.306],[.082,-.078,.268]],[.012,.021,.018,.021,.012],'#a8583c',k=.008,n=10);V,F_,C,N=sdf(e,6800,None,.006);q=ruido3(sim(V),3.2,5);D=np.where((q>.24)[:,None],hx('#e6b472'),np.where((q<-.27)[:,None],hx('#c88e4c'),hx(AR)));D[(np.abs(ruido3(V,3.,9))<.010)&(V[:,1]>.20)]=hx(A3);lb=np.abs(C-hx(AR)).sum(1)>.12;D[lb]=C[lb]
-pon('cab',(V,F_,D),'plas',.16,'caraD',ao='cab',rad=.12)
+e.cap([[-.082,-.078,.268],[-.03,-.064,.306],[0,-.069,.311],[.03,-.064,.306],[.082,-.078,.268]],[.012,.021,.018,.021,.012],'#a8583c',k=.008,n=10);V,F_,C,N=sdf(e,6800,None,.006);q=ruido3(sim(V),3.2,5);ny=N[:,1]*.6+N[:,2]*.25;D=np.where((ny>.34)[:,None],hx('#ffe07a'),np.where((ny<-.22)[:,None],hx('#d08e2c'),hx('#f4bc40')));lb=np.abs(C-hx(AR)).sum(1)>.12;D[lb]=np.where((np.abs(C[lb]-hx(NE)).sum(1)<.3)[:,None],hx('#6a3a1c'),hx('#c0761c'))
+pon('cab',(V,F_,D),'brillo',.7,'caraD',ao='cab',rad=.12)
 def sup(x,y):
     d=np.hypot(V[:,0]-x,V[:,1]-y)+(V[:,2]<0)*9;i=np.argsort(d)[:5];return np.array([x,y,V[i,2].max()+.004])
 KO=[]
 for s in(1,-1):
-    KO+=[tb([sup(s*x,y) for x,y in L],lambda t,q,r=r:r*(1.05-.55*t),NE,16,7) for L,r in(([(.075,.092),(.105,.058),(.150,.046),(.200,.062),(.245,.085),(.292,.080)],.0125),([(.150,.046),(.158,.005),(.150,-.030)],.0085),([(.205,.060),(.232,.020),(.226,-.012),(.208,-.004)],.0075))]+[tb([sup(s*x,y) for x,y in((.225,.150),(.262,.142),(.300,.125))],lambda t,q:.011*(1.05-t),NE,8,7)]
+    KO+=[tb([sup(s*x,y) for x,y in L],lambda t,q,r=r:r*(1.05-.55*t),NE,16,7) for L,r in(([(.075,.092),(.105,.058),(.150,.046),(.200,.062),(.245,.085),(.292,.080)],.0125)  ,([(.245,.090),(.290,.112),(.330,.118)],.0105))]+[tb([sup(s*x,y) for x,y in((.225,.150),(.262,.142),(.300,.125))],lambda t,q:.011*(1.05-t),NE,8,7)]
 pon('cab',KO,'brillo',.5,'kohl',ao='kohl')
 # nemes a franjas en relieve con caidas, diadema, cobra y cuernos con sol
 def nemes():
@@ -99,9 +99,9 @@ G+=[tb([[np.sin(a)*.418,.285+.06*np.cos(a),np.cos(a)*.375-.0] for a in np.linspa
 G+=[tb([[0,.34,.39],[0,.44,.46],[0,.52,.40],[0,.61,.42]],lambda t,q:(.030+.038*np.exp(-((t-.62)/.20)**2))*np.sqrt(1/((np.cos(q))**2+(np.sin(q)/.55)**2)),lambda t,a_,v:np.where((np.sin(t*50)>.4)[:,None],hx(TU),hx(OR)),22,11,(1,0,0)),el([0,.62,.445],[.034,.028,.052],OR,None,8,12)]
 sol=np.array([0,.80,.12]);G+=[tb([sol+[np.sin(a)*.185,np.cos(a)*.185,0] for a in np.linspace(0,2*PI_,33)],.022,OR,33,8,(0,0,1),False)];K_.append((lambda q:q)(el(sol,[.170,.170,.060],AM,None,12,26)));K_.append(el(sol+[0,0,.035],[.105,.105,.045],A_M,None,9,20))
 pon('cab',T_,'brillo',.6,'nemesC',ao='nemc',cerrado=False,rad=.1);pon('cab',G,'metal',None,'coronaD',ao='corD',rad=.1);pon('cab',K_,'luz',0,'gemC');pon('cab',[el([s*.018,.632,.485],[.008,.008,.008],RO,None,5,7) for s in(1,-1)],'plas',.8,'cobraO')
-ojosJ((.145,.112,.262),(.068,.056,.064),dict(blanco='#fff4d0',iris='#e8741a',iris2='#ffd04a',pup='#2a0c0c',raja=0,parp='#b87c44',parp2=AR,tam=.86,ab=.20,gira=14))
+ojosJ((.142,.108,.258),(.090,.066,.064),dict(luz=('#0e8ea0','#2ee6d4','#a4fff2'),cuenca='#143a5c',iris='#fff',parp='#e0a83c',parp2='#c88a34',ab=.20,gira=14,inc=9))
 for s,q in((1,'R'),(-1,'L')): pon('ce'+q,[tb([[s*.055,.180,.352],[s*.13,.215,.348],[s*.215,.222,.290],[s*.285,.185,.21]],lambda t,q_:.022*np.sin(PI_*np.clip(t*.86+.10,0,1))**.6+.004,T2,14,8)],'brillo',.5,'cejaD',ao='cejD')
-e=Esc(.0088);e.elip([0,-.045,.090],[.225,.115,.200],AR,k=.03).elip([0,-.085,.225],[.105,.075,.080],AR,k=.04).elip([0,.030,.200],[.120,.030,.10],'#5a2428',k=.008).resta();e.cap([[-.080,.022,.245],[-.03,.012,.288],[.03,.012,.288],[.080,.022,.245]],[.012,.024,.024,.012],'#a8583c',k=.008,n=8);V,F_,C,N=sdf(e,1700,None,.006);q=ruido3(sim(V),3.2,5);D=np.where((q>.24)[:,None],hx('#e6b472'),np.where((q<-.27)[:,None],hx('#c88e4c'),hx(AR)));lb=np.abs(C-hx(AR)).sum(1)>.12;D[lb]=C[lb];pon('man',(V,F_,D),'plas',.16,'mandD',ao='manD');pon('man',[bx([i*.030,.042,.250-.006*i*i],[.014,.014,.012],CR,None,.25) for i in range(-2,3)],'plas',.5,'dienD',ao='manD')
+e=Esc(.0088);e.elip([0,-.045,.090],[.225,.115,.200],AR,k=.03).elip([0,-.085,.225],[.105,.075,.080],AR,k=.04).elip([0,.030,.200],[.120,.030,.10],'#5a2428',k=.008).resta();e.cap([[-.080,.022,.245],[-.03,.012,.288],[.03,.012,.288],[.080,.022,.245]],[.012,.024,.024,.012],'#a8583c',k=.008,n=8);V,F_,C,N=sdf(e,1700,None,.006);q=ruido3(sim(V),3.2,5);D=np.where((N[:,1]*.6+N[:,2]*.25>.34)[:,None],hx('#ffe07a'),np.where((N[:,1]<-.3)[:,None],hx('#d08e2c'),hx('#f4bc40')));lb=np.abs(C-hx(AR)).sum(1)>.12;D[lb]=C[lb];pon('man',(V,F_,D),'plas',.16,'mandD',ao='manD');pon('man',[bx([i*.030,.042,.250-.006*i*i],[.014,.014,.012],CR,None,.25) for i in range(-2,3)],'plas',.5,'dienD',ao='manD')
 Lv=.62;pon(cuer_('v'),[tb([[0,y,0] for y in np.linspace(0,Lv,6)]+[[0,Lv+.02,.03]],lambda t,q:(.085+.022*t)*(1-.75*np.clip((t-.88)/.12,0,1))*(1+.07*np.sign(np.sin(t*52)))*np.sqrt(1/(np.cos(q)**2+(np.sin(q)/.85)**2)),lambda t,a_,v:np.where((np.sin(t*52)>0)[:,None],hx(OR),hx(TU)),64,14)],'brillo',.7,'barbaD',L_=Lv,ao='bv')
 # ---- cuatro brazos con brazales y guante de oro; manos esculpidas
 def brazoD(pre,mpre,s,q,La,r,sd):

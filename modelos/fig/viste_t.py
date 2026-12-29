@@ -1,5 +1,5 @@
 import colorsys
-caja_f=caja;_ES=('capa','capita','armino','velo','alas','murcielago','mariposa','plumasE','mochila','jetpack','caja','engranajes','bandera','cristales');QUITA_AC={**{k:_ES for k in('melisa','naftalina','garza','rahim','luz','sopo')},'bigotes':('cresta','corona','copa','antifaz','gafas'),'forte':(),'coral':_ES+('faldon',),'shishi':('capa','velo','cristales')}
+caja_f=caja;_ES=('capa','capita','armino','velo','alas','murcielago','mariposa','plumasE','mochila','jetpack','caja','engranajes','bandera','cristales');QUITA_AC={**{k:_ES for k in('melisa','naftalina','garza','rahim','luz','sopo')},**{k:('antifaz','gafas','estrellas','antip','visera') for k in('cuervo','drako','cometa','polo','cardo','nono','umbra','vinilo','menguante','yoru','trufo','espina','pipa')},'bigotes':('cresta','corona','copa','antifaz','gafas'),'forte':(),'coral':_ES+('faldon',),'shishi':('capa','velo','cristales')}
 _id,_k,_sk,_RA=_SK
 _R=[np.array([hx(c) for c in _RA[n]]) for n in _sk['r']];CA,CB,CD_=_R
 _pr=(_sk.get('p') or '').replace('!','').split();_tr=_pr[0].rstrip('*') if _pr else '';_nohum='!' in (_sk.get('p') or '')

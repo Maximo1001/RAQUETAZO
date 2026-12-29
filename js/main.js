@@ -6,6 +6,8 @@ import { AudioFX } from './audio.js';
 import { Controls } from './controls.js';
 import { Game } from './game.js';
 import { store } from './store.js';
+import { menus } from './menupx.js';
+menus();
 
 /* global CARGA */
 const $ = (i) => document.getElementById(i), S = () => store.d.settings;

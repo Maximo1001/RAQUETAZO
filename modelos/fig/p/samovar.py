@@ -9,14 +9,14 @@ def florA(V_,N_,c,r,col=AZ,nuc=OR):
     for k in range(6): a=k*PI_/3;d=x*np.cos(a)+y*np.sin(a);L.append((*elip(p+d*r*.60+n0*.001,(r*.40,r*.24,r*.12),5,8,np.column_stack([d,np.cross(n0,d),n0])),col if k%2 else A3))
     return L+[(*elip(p+n0*.003,(r*.22,)*3,5,7),nuc)]
 # ---- cabeza-azucarero: porcelana redonda, visor oscuro con ojos de ascua, tapa con pomo y chimenea
-e=Esc(.0060);e.elip(E3(0,.010,.135),E3(.128,.126,.118),BL,k=.02);e.caja(E3(0,-.108,.158),E3(.092,.050,.034),NE,k=.008,rd=.030*H_).resta();V,Tq,N,C=esc_cab(e,4200,'azucarero','brillo',filo_=.004)
+e=Esc(.0060);e.elip(E3(0,.010,.135),E3(.128,.126,.118),BL,k=.02);e.caja(E3(0,-.108,.158),E3(.100,.050,.044),NE,k=.008,rd=.030*H_).resta();V,Tq,N,C=esc_cab(e,4200,'azucarero','brillo',filo_=.004)
 vi=Esc(.0060);vi.elip(E3(0,.010,.148),E3(.114,.112,.080),NE);Vv,Tv=vi.malla(900);en_cabeza(Vv,Tv,NE,'visor','brillo',gl=.3)
 gestos(man=E3(0,-.060,.085),par=E3(0,-.100,.158));L=[]
-for s in(1,-1): c=E3(s*.044,-.099,.158);R=alinea([0,0,1],nor([s*.35,-1,0]));L+=[(*torno(c,[(.0,.0215),(.006,.0205),(.009,.0)],18,R),BR),(*torno(c,[(.0082,.0115),(.0105,.0)],14,R),'#fff0b8')]
+for s in(1,-1): c=E3(s*.044,-.099,.158);R=alinea([0,0,1],nor([s*.35,-1,0]));L+=[(*torno(c,[(.0,.0310),(.006,.0295),(.009,.0)],18,R),BR),(*torno(c,[(.0082,.0190),(.0105,.0)],14,R),'#fffbe0')]
 v,f,c=une(L);en_cabeza(v,tri_(f),c,'ojosA','luz','par')
 AC=[]
 for z,r,g_,c_ in((.247,.1005,.0100,OR),(.232,.1105,.0042,AZ),(.028,.098,.0085,OR)): AC.append((*tubo([E3(np.sin(t)*r,.010-np.cos(t)*r,z) for t in np.linspace(0,2*PI_,49)],g_,up=(0,0,1),m=7,cap=False)[:2],c_))
-A_=np.linspace(-1.02,1.02,17);fr_=[E3(np.sin(t)*.1225,.010-np.cos(t)*.1205,.158+.036*k_) for k_,tt in((1,A_),(-1,A_[::-1])) for t in tt];AC.append((*tubo(np.array(fr_+fr_[:1]),.0062,up=lambda q:(q-[0,.01*H_,0])*[1,1,0],m=7,cap=False)[:2],OR));cab(AC,'arosC','metal')
+A_=np.linspace(-1.02,1.02,17);fr_=[E3(np.sin(t)*.1225,.010-np.cos(t)*.1205,.158+.046*k_) for k_,tt in((1,A_),(-1,A_[::-1])) for t in tt];AC.append((*tubo(np.array(fr_+fr_[:1]),.0062,up=lambda q:(q-[0,.01*H_,0])*[1,1,0],m=7,cap=False)[:2],OR));cab(AC,'arosC','metal')
 v,f=torno(E3(0,.010,.250),[(-.006,.098*H_),(.006,.112*H_),(.014,.110*H_),(.034,.086*H_),(.050,.052*H_),(.056,.028*H_)],36);a=np.arctan2(v[:,0],-(v[:,1]-.01*H_));cab([(v,f,np.where((np.floor((a+PI_)/(PI_/6))%2<1)[:,None],hx(BL),hx(AZ)))],'tapa','brillo');cab([(*tubo([E3(np.sin(t)*.111,.010-np.cos(t)*.111,.259) for t in np.linspace(0,2*PI_,49)],.0062,up=(0,0,1),m=7,cap=False)[:2],OR),(*torno(E3(0,.010,.306),[(-.006,.026),(.004,.030),(.010,.016),(.018,.012),(.026,.020),(.040,.024),(.052,.018),(.058,.0)],18),OR),(*torno(E3(.066,.030,.285),[(-.010,.023),(.030,.021),(.034,.026),(.046,.027),(.056,.024),(.110,.024),(.114,.031),(.128,.032),(.132,.024)],16,giro(-4,9),cap=False),CU),(*torno(E3(.066,.030,.285)+giro(-4,9)@np.array([0,0,.120]),[(0,.026),(.001,.0)],14,giro(-4,9)),NE)]+[(*torno(E3(.066,.030,.285)+giro(-4,9)@np.array([0,0,z]),[(-.004,.0265),(.004,.0265)],16,giro(-4,9)),OR) for z in(.040,.084)],'pomo','metal')
 # bigotazo de laton y barbilla movil, monoculo con cadena, valvulas de vapor
 for s in(1,-1):

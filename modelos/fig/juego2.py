@@ -4,6 +4,7 @@ mod,ID=sys.argv[1],sys.argv[2];sys.path.insert(0,'/home/claude/fig/p');import ta
 import os
 SKN=os.environ.get('SKIN')
 if SKN is not None: import viste;viste.aplica(TA,ID,int(SKN))
+ALT_=TA.O[2]+TA.HC;import carisma;KA=carisma.aplica(TA,ID)
 globals().update({k:v for k,v in vars(TA).items() if not k.startswith('__')});H=TA.HC;SUE=TA.X.get('suela',.02);zs_=TA.P[TA.cuer][:,2].min()-SUE
 ESC=TA.X.get('alto',1.90)/(O[2]+H-zs_);G=lambda v:np.stack([-np.asarray(v)[...,0],np.asarray(v)[...,2],np.asarray(v)[...,1]],-1)
 BON=['pelvis','chest','head','uaR','faR','haR','uaL','faL','haL','thR','shR','ftR','thL','shL','ftL','deR','ddR','inR','idR','puR','deL','ddL','inL','idL','puL']

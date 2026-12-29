@@ -1,5 +1,5 @@
 cuerpo('gravo',g='m',mus=1,peso=.9,pier=-.35,hom=1,cint=-.1,H=.300,piel='#8c88a2',piel2='#5e5a78',mano=1)
-GR,GC,GO,G4,VE,VC,V3,AM,A2,MA,M2,RO,CR,FL,AZ='#9f9b9c','#d2ccbe','#6f6a74','#3a3546','#4e8c36','#86c84a','#2f6230','#ffcf3e','#ff9a2a','#6e4a30','#4a3020','#d84a3a','#f4e8cc','#ff9ac0','#7ad8f0'
+GR,GC,GO,G4,VE,VC,V3,AM,A2,MA,M2,RO,CR,FL,AZ='#8f86a2','#b8aecb','#655c80','#332c48','#4e8c36','#86c84a','#2f6230','#ffcf3e','#ff9a2a','#6e4a30','#4a3020','#d84a3a','#f4e8cc','#ff9ac0','#7ad8f0'
 H_=HC/.30;E0=lambda *a:np.array(a,float)*H_;esfera_cab(.36);yn=bon('neck01')[1];rg=np.random.default_rng(4)
 # ---- piedra tallada: bloque con cantos rotos, desconches, betas y grietas encendidas
 def roca(nom,h,L,n=1500,s=0,gri=.016,cab_=False,man=None,k=.012,ruta=None,musg=0,rd=.022,runa=None):
@@ -22,12 +22,12 @@ def grieta(V,N,pts,r=.0055,cab_=False,h=None,nom='grieta',col=AM,man=None):
     if cab_: v,f,c=une(G_);en_cabeza(v,tri_(f),c,nom,'luz',man)
     else: fijo(G_,h,nom,'luz')
 # ---- cabeza: yunque de roca con ceja saliente, ojos de ambar hundidos, mandibula movil y colmillos de cuarzo
-V,T_,N=roca('craneoG',None,[(E0(0,.0,.185),E0(.118,.104,.088),None,GR),(E0(0,-.096,.226),E0(.112,.034,.024),giro(6),GC),(E0(0,-.108,.158),E0(.022,.026,.040),giro(8),GR),(E0(.122,.006,.168),E0(.026,.054,.056),giro(0,4),GO),(E0(-.122,.006,.168),E0(.026,.054,.056),giro(0,-4),GO),(E0(0,.030,.060),E0(.082,.074,.060),None,GO),(E0(.064,-.090,.128),E0(.040,.026,.022),giro(0,0,-8),GR),(E0(-.064,-.090,.128),E0(.040,.026,.022),giro(0,0,8),GR)],n=1200,cab_=True,s=1,musg=.26,rd=.014,k=.008)
-Vm,Tm,Nm=roca('mandG',None,[(E0(0,-.052,.058),E0(.104,.082,.034),giro(-5),GR),(E0(0,-.122,.070),E0(.070,.022,.030),giro(-6),GC)],n=620,cab_=True,man='man',s=5,rd=.014,k=.010);gestos(man=E0(0,.030,.080),par=E0(0,-.094,.182))
-cab([(*caja(E0(0,-.088,.180),E0(.096,.012,.026),None,.2),G4),(*caja(E0(0,-.070,.098),E0(.092,.050,.012),None,.2),G4)],'fondoG','tela')
+V,T_,N=roca('craneoG',None,[(E0(0,.0,.185),E0(.134,.104,.090),None,GR),(E0(0,-.096,.234),E0(.130,.036,.026),giro(4),GC),(E0(0,-.108,.150),E0(.028,.030,.034),giro(8),GR),(E0(.122,.006,.168),E0(.026,.054,.056),giro(0,4),GO),(E0(-.122,.006,.168),E0(.026,.054,.056),giro(0,-4),GO),(E0(0,.030,.060),E0(.082,.074,.060),None,GO),(E0(.064,-.090,.128),E0(.040,.026,.022),giro(0,0,-8),GR),(E0(-.064,-.090,.128),E0(.040,.026,.022),giro(0,0,8),GR)],n=1200,cab_=True,s=1,musg=.26,rd=.014,k=.008)
+Vm,Tm,Nm=roca('mandG',None,[(E0(0,-.052,.058),E0(.130,.090,.040),giro(-5),GR),(E0(0,-.122,.070),E0(.096,.026,.036),giro(-6),GC)],n=620,cab_=True,man='man',s=5,rd=.014,k=.010);gestos(man=E0(0,.030,.080),par=E0(0,-.094,.182))
+cab([(*caja(E0(0,-.088,.180),E0(.104,.012,.034),None,.2),G4),(*caja(E0(0,-.070,.098),E0(.092,.050,.012),None,.2),G4)],'fondoG','tela')
 for s in(1,-1):
-    v,f,c=une([(*caja(E0(s*.054,-.102,.180),E0(.026,.007,.0125),giro(0,s*-12),.3),AM),(*caja(E0(s*.054,-.108,.181),E0(.013,.004,.0068),giro(0,s*-12),.3),'#fff6c8')]);en_cabeza(v,tri_(f),c,'ojoG','luz','par')
-v,f,c=une([(*torno(E0(s*x,-.128,.094),[(-.008,.0125*k_),(.004,.0115*k_),(.030*k_,.0050),(.036*k_,0)],5,giro(-6,s*6)),CR) for s in(1,-1) for x,k_ in((.052,1.),(.024,.62))]);en_cabeza(v*[1,1,1.],tri_(f),c,'colmG','brillo','man')
+    v,f,c=une([(*caja(E0(s*.054,-.102,.180),E0(.030,.007,.0205),giro(0,s*-4),.3),AM),(*caja(E0(s*.054,-.108,.181),E0(.014,.004,.0120),giro(0,s*-4),.3),'#fff6c8')]);en_cabeza(v,tri_(f),c,'ojoG','luz','par')
+cab([(*tubo(spl([E0(-.060,-.150,.104),E0(-.036,-.156,.095),E0(0,-.158,.092),E0(.036,-.156,.095),E0(.060,-.150,.104)],16),.0055*H_,up=(0,-1,0),m=6)[:2],G4)],'sonrisaG','tela')
 grieta(V,N,[[E0(.095,-.13,.244),E0(.085,-.13,.226),E0(.104,-.13,.212)],[E0(-.10,-.10,.165),E0(-.118,-.09,.140),E0(-.104,-.10,.118)],[E0(-.02,-.02,.275),E0(-.055,-.06,.272),E0(-.070,-.12,.250)]],r=.0048,cab_=True);grieta(Vm,Nm,[[E0(.012,-.15,.092),E0(.0,-.15,.070),E0(.018,-.15,.050)]],r=.0044,cab_=True,man='man')
 # ---- arbol en la coronilla: raices que abrazan la frente, tronco torcido, copas por hojas, farolillo, nido y casita
 AR=[];TT=[E0(0,.020,.262),E0(.018,.012,.330),E0(-.012,.030,.400),E0(.020,.028,.468)];AR.append((*tubo(spl(np.array(TT),20),lambda t,q:.030*H_*(1-t*.55)*(1+.10*np.sin(q*4+t*9)),up=(0,-1,0),m=9)[:2],MA))

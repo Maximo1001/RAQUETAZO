@@ -2,17 +2,17 @@ cuerpo('boreas',g='m',edad=.5,mus=.75,peso=1.0,pier=-.25,hom=.65,cint=-.75,H=.34
 MA,M2,M3,M4,CR,C2,NV,N2,N3,OR,ON,O3,RO,R2,R3,BL,B2,CU,K2,K3,NE,ME,MM,AZ='#a86a4e','#74402f','#cc9070','#4e2a22','#f0cfae','#d0a484','#26375e','#17223e','#46608e','#f2ba40','#a8741e','#ffe79a','#cf3a3c','#8a2028','#f07a6c','#fbf4e6','#d8cdb8','#744628','#482a1a','#a87242','#1a1624','#c2cadc','#727c98','#6cb4d8'
 H_=HC/.30;E3=lambda *a:np.array(a,float)*H_;esfera_cab(.38);yn=bon('neck01')[1]
 # ---- cabeza de morsa: cuello de tocino con pliegues, dos almohadillas de bigote, colmillos, nariz ancha y cejas de escarcha
-e=Esc(.0062);e.elip(E3(0,.020,.165),E3(.124,.122,.112),MA,k=.03).elip(E3(0,.030,.060),E3(.142,.130,.070),MA,k=.05).elip(E3(0,.030,.010),E3(.150,.138,.050),MA,k=.02)
+e=Esc(.0062);e.elip(E3(0,.020,.165),E3(.142,.126,.116),MA,k=.03).elip(E3(0,.030,.060),E3(.142,.130,.070),MA,k=.05).elip(E3(0,.030,.010),E3(.150,.138,.050),MA,k=.02)
 for s in(1,-1):
-    e.elip(E3(s*.046,-.116,.106),E3(.056,.050,.050),CR,k=.012);e.elip(E3(s*.092,-.050,.100),E3(.050,.062,.052),MA,k=.030);e.cap([E3(s*.022,-.108,.196),E3(s*.058,-.100,.212),E3(s*.094,-.060,.206)],[.013*H_,.017*H_,.011*H_],MA,k=.014)
+    e.elip(E3(s*.050,-.116,.106),E3(.062,.054,.054),CR,k=.012);e.elip(E3(s*.092,-.050,.100),E3(.050,.062,.052),MA,k=.030);e.cap([E3(s*.024,-.104,.222),E3(s*.060,-.098,.232),E3(s*.098,-.060,.222)],[.010*H_,.012*H_,.009*H_],MA,k=.014)
 e.elip(E3(0,-.104,.148),E3(.034,.034,.026),MA,k=.018)
 for s in(1,-1): e.elip(E3(s*.056,-.094,.178),E3(.027,.026,.025),MA,k=.008).resta()
-V,Tq=e.malla(5600);N=norm_(V,Tq);C=e.colores(V,.006);u=V/H_;q=ruido3(V,18,3);C[(q>.26)&(u[:,2]>.05)&(C[:,0]<.75)]=hx(M3);C[(q<-.28)&(C[:,0]<.75)]=hx(M2);C[(np.abs(((u[:,2]+.012*np.cos(u[:,0]*12))/.030)%1-.5)<.10)&(u[:,2]<.075)]=hx(M2);en_cabeza(V,Tq,C,'morsa','piel');gestos(man=E3(0,-.030,.085),par=E3(0,-.090,.178))
+V,Tq=e.malla(5600);N=norm_(V,Tq);C=e.colores(V,.006);u=V/H_;q=ruido3(V,18,3);C[(q>.26)&(u[:,2]>.05)&(C[:,0]<.75)]=hx(M3);C[(q<-.28)&(C[:,0]<.75)]=hx(M2);C[(np.abs(((u[:,2]+.012*np.cos(u[:,0]*12))/.030)%1-.5)<.10)&(u[:,2]<.075)]=hx(M2);en_cabeza(V,Tq,C,'morsa','piel');t_m=cKDTree(V);pj_=lambda p,o=.002:(lambda i:V[i]+N[i]*o)(t_m.query(p)[1]);gestos(man=E3(0,-.030,.085),par=E3(0,-.090,.178))
 j=Esc(.0058);j.elip(E3(0,-.086,.058),E3(.054,.048,.026),C2,k=.02);Vj,Tj=j.malla(700);en_cabeza(Vj,Tj,C2,'mandB','piel','man');v,f=elip(E3(0,-.092,.076),E3(.040,.036,.010),8,14);en_cabeza(v,tri_(f),'#e8788a','lenguaB','piel','man');cab([(*elip(E3(0,-.086,.080),E3(.046,.040,.014),8,14),M4)],'bocaB','piel')
 n_=Esc(.0042);n_.elip(E3(0,-.138,.152),E3(.031,.016,.018),M4,k=.008);[n_.elip(E3(s*.014,-.152,.150),E3(.0075,.006,.0055),NE,k=.003).resta() for s in(1,-1)];Vn,Tn=n_.malla(600);en_cabeza(Vn,Tn,n_.colores(Vn,.002),'narizB','brillo');cab([(*elip(E3(-.010,-.152,.162),E3(.007,.003,.003),5,7),'#ffffff')],'brilloN','luz')
 rg=np.random.default_rng(2)
 for s in(1,-1):
-    ojo3(E3(s*.0560,-.0945,.1785),.0290*H_,(s*.34,-1,-.02),'#fff8ee','#3a82b4','#a0e0ff',tam=.74,parp=M2,parp2=MA,ceja=-14,lad=s,sube=.18,baja=.58)
+    ojazo(E3(s*.0580,-.0880,.1860),.0360*H_,(s*.10,-1,-.02),lad=s,iris='#1c3a5a',iris2='#5aa0d8',tam=.74,parp=M2,parp2=MA,ceja=-3,sube=.60,baja=.24);cab([(*elip(pj_(E3(s*.106,-.09,.138),-.001),E3(.018,.008,.011),6,10),'#f08a70')],'colorM','plas')
     for j in range(5): b=E3(s*(.026+.016*j),-.116+.012*j*j*.4,.210-.0022*(j-2)**2);gordo([b-[0,-.008,.006],b+[s*.012,-.018,.010],b+[s*(.028+.006*j),-.012,.004-.006*j]],.020,.013,col=BL if j%2 else B2,pt=ME,n=8,punta=.15,ref=b+[0,.1,0])
     L=spl([E3(s*.034,-.118,.092),E3(s*.040,-.148,.040),E3(s*.044,-.150,-.030),E3(s*.036,-.126,-.092)],22);v,f,t,a=tubo(L,lambda t,q:.0205*H_*(1-t)**.45+.0016,up=(1,0,0),m=12);cab([(v,f,np.where((np.sin(a*2+t*5)>.75)[:,None],hx(B2),hx(BL)))],'colmB','brillo')
     if s<0: i=9;cab([(*torno(L[i],[(-.014,.0180*H_),(-.010,.0205*H_),(.010,.0195*H_),(.014,.0165*H_)],18,alinea([0,0,1],nor(L[i+1]-L[i]))),OR)],'anillaB','metal')

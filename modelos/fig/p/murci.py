@@ -5,9 +5,8 @@ H_=HC/.30;yn=bon('neck01')[1];rg=np.random.default_rng(66)
 def colV(u,C):
     q=ruido3(u*H_,18,4);C=C.copy();j=np.abs(C-hx(GR)).sum(1)<.2;C[j&(q>.24)]=hx(G3);C[j&(q<-.26)]=hx(G2);C[(np.abs(u[:,0])<.018)&(u[:,2]>.21)&(u[:,1]<.0)]=hx(G2);return C
 E3,E0,V,Tq,N,C,pj,K_=testaM(arz=(.028,.038,.026),craneo=(.102,.106,.092),cz=.168,ho=(.030,.044,.034,.032,.024),hz=.114,ha=.006,mej=.036,arco=.014,ojo=(.054,-.084,.182,.0250),col=colV,c1=GR,c2=G3,cm=G3,nar=(.0150,.0085,R2),boca=G4,colm=.024,n=6400,cuello_=.056,hocico2=1.14)
-cab([(v@giro(-14).T+pj(E3(0,-.12,.138),.002),f,k) for (v,f),k in((placa(np.zeros(3),np.array([(-.014,-.012),(.014,-.012),(.017,.006),(.006,.026),(0,.040),(-.006,.026),(-.017,.006)])*H_,.006),RS),)]+[(*tubo([pj(E3(0,-.12,.132),.008),pj(E3(0,-.12,.160),.010)],.0035,m=5)[:2],R2)],'hojaN','piel')
 for s in(1,-1):
-    ojo3(E3(s*.0540,-.0850,.1820),.0315*H_,(s*.28,-1,-.04),'#fff6e4','#d8901c','#ffd860',tam=.80,parp=G2,parp2=GR,ceja=8,lad=s,sube=.30,baja=.62)
+    ojazo(E3(s*.0550,-.0820,.1840),.0360*H_,(s*.10,-1,-.04),lad=s,iris='#6a3a0c',iris2='#f0b030',tam=.74,parp=G2,parp2=GR,sube=.44,baja=.22,ceja=4)
     orejaT(f'orM{"d" if s>0 else "i"}',E3(s*.066,.016,.226),[s*.44,.04,1.],[s*.28,-1,.05],.250*H_,.078*H_,GR,RS,pf=lambda t:(1-t**1.9)**.72*.96*(1-.12*np.exp(-((t-.05)/.10)**2))+.02,hueco=.50,borde=G2,pt=G4,cad=dict(g=.6,k=13,d=.84),n=17,m=13,tp=.86);G_=[]
     b=E3(s*.066,.016,.226);d=nor([s*.44,.04,1.]);fr=np.array([s*.28,-1,.05]);fr=nor(fr-d*(fr@d));x_=np.cross(d,fr)
     for i in range(5): t0_=.18+.13*i;w_=.050*(1-t0_)**.6*H_;G_.append((*tubo([b+d*.250*H_*t0_+x_*w_*q-fr*(.026*H_*(1-q*q)*(1-t0_)-.004) for q in np.linspace(-.8,.8,7)],lambda t,q:.0032*np.sin(PI_*np.clip(t*.8+.1,0,1)),m=5)[:2],R2))

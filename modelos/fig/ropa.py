@@ -355,6 +355,8 @@ def libro(c,R,w,h,g,col,oro='#f0b83a',pag='#f4e8c8',cinta_=None):
     return L
 def testaM(craneo=(.100,.112,.092),cz=.165,ho=(.090,.040,.034,.024,.022),hz=.112,ha=.012,mej=.030,arco=.014,ojo=(.056,-.086,.182,.026),col=None,c1='#888888',c2='#ffffff',cm=None,nar=(.016,.012,'#201820'),boca='#1a1018',col_boca='#7a2430',leng='#e8788a',dien='#fff8ea',colm=0,n=4600,dz=0,hocico2=1.,cuello_=.066,ext=None,quij=1.,arz=(.020,.036,.026)):
     """cabeza de mamifero esculpida (coordenadas E3: cabeza de .30 de alto). ho=(largo, ancho y alto en la base, ancho y alto en la punta). col(u)->color por vertice"""
+    if X.get('dibujo',1): # proporciones de dibujo: craneo ancho y redondo, hocico corto y lleno, nariz grande
+        k_=X.get('dibujo',1);k_={} if k_==1 else k_;craneo=tuple(np.array(craneo)*k_.get('cr',(1.12,1.0,1.12)));L_,w0_,h0_,w1_,h1_=ho;ho=(L_*k_.get('l',.62),w0_*1.12,h0_*1.05,w1_*k_.get('w',1.28),h1_*k_.get('h',1.18));arco*=.55;nar=(nar[0]*1.35,nar[1]*1.25,nar[2]);mej*=1.15
     H_=HC/.30;E3=lambda x,y,z:np.array([x,y,z+dz],float)*H_;E0=lambda *a:np.array(a,float)*H_;X['sup']=lambda a,u,f=True:np.stack(np.broadcast_arrays(craneo[0]*1.05/.30*np.sin(a)*1.,-craneo[1]*1.0/.30*np.cos(a),u),-1);L,w0,h0,w1,h1=ho;y0=-craneo[1]*.55;yf_=y0-L-.035;zp=hz-ha
     e=Esc(.0056);e.elip(E3(0,.018,cz),E0(*craneo),c1,k=.03).elip(E3(0,.030,.060),E0(cuello_,cuello_*1.05,.085),c1,k=.05)
     def hoc(e,k,dz_,sc,cc,kk=.026):
@@ -376,10 +378,11 @@ def testaM(craneo=(.100,.112,.092),cz=.165,ho=(.090,.040,.034,.024,.022),hz=.112
     nw,nh,nc=nar;k_=Esc(.0036);k_.elip(E3(0,yf_-.019,zp+h1*.66),E0(nw,nh*.85,nh),nc,k=.006).elip(E3(0,yf_-.006,zp+h1*.62-nh*.7),E0(nw*.52,nh*.6,nh*.7),nc,k=.008)
     for s in(1,-1): k_.elip(E3(s*nw*.52,yf_-.019-nh*.72,zp+h1*.64),E0(nw*.24,nh*.40,nh*.30),boca,k=.003).resta()
     Vn,Tn=k_.malla(520);en_cabeza(Vn,Tn,k_.colores(Vn,.002),'narizM','brillo');cab([(*elip(E3(nw*.30,yf_-.019-nh*.70,zp+h1*.66+nh*.62),E0(nw*.24,nh*.16,nh*.16),5,7),'#ffffff')],'brilloN','luz')
-    tr_=cKDTree(V);pj=lambda p,o=.002:(lambda i:V[i]+N_[i]*o)(tr_.query(p)[1]);LB=[(*tubo([E3(0,yf_-.020,zp+h1*.66-nh*1.2),pj(E3(0,yf_-.024,zb(1)+.004))],.0030*H_,m=5)[:2],boca)]
-    for s in(1,-1): LB.append((*tubo(spl([pj(E3(0,yf_-.020,zb(1)+.004)),pj(E3(s*w1*.70,yf_-.004,zb(1)-.0),.0015),pj(E3(s*(w1+w0)*.52,(y0+yf_)/2,zb(.5)+.002),.0015),pj(E3(s*w0*1.02,y0-.006,zb(0)+.006),.0015),pj(E3(s*(w0*1.05+.008),y0+.006,zb(0)+.020),.0015)],16),lambda t,q:.0031*H_*(1.05-.5*t),m=5)[:2],boca))
+    tr_=cKDTree(V);pj=lambda p,o=.002:(lambda i:V[i]+N_[i]*o)(tr_.query(p)[1]);SO=X.get('sonrisa',1.);LB=[(*tubo([E3(0,yf_-.020,zp+h1*.66-nh*1.2),pj(E3(0,yf_-.024,zb(1)+.004))],.0030*H_,m=5)[:2],boca)]
+    z1_=zb(1)
+    for s in(1,-1): LB.append((*tubo(spl([pj(E3(0,yf_-.020,z1_+.004)),pj(E3(s*w1*.50,yf_-.012,z1_-.007),.0015),pj(E3(s*w1*.98,yf_+.010,z1_-.002+.006*SO),.0015),pj(E3(s*(w1*1.05+.012),yf_+.030,z1_+.003+.016*SO),.0015),pj(E3(s*(w1*1.05+.022),yf_+.044,z1_+.008+.028*SO),.0015)],18),lambda t,q:.0040*H_*(1.05-.45*t),m=5)[:2],boca))
     if colm:
-        for s in(1,-1): LB.append((*tubo([E3(s*w1*.78,yf_+.008,zb(1)+.006),E3(s*w1*.82,yf_+.004,zb(1)-colm*.5),E3(s*w1*.74,yf_+.008,zb(1)-colm)],lambda t,q:.0062*H_*(1.03-t),m=7)[:2],dien))
+        for s in(1,-1): LB.append((*tubo([E3(s*w1*.78,yf_+.002,zb(1)+.006),E3(s*w1*.82,yf_+.004,zb(1)-colm*.5),E3(s*w1*.74,yf_+.008,zb(1)-colm)],lambda t,q:.0062*H_*(1.03-t),m=7)[:2],dien))
     cab(LB,'bocaM','plas');return E3,E0,V,T_,N_,C,pj,dict(yf=yf_,zp=zp,zb=zb,y0=y0,H=H_)
 def orejaT(nom,b,d,fr,l,w,col,dentro,pf=None,hueco=.45,borde=None,pt=None,curva=0.,cad=None,n=11,m=9,g=.006,rb=.0040,tp=.72):
     """oreja de animal: concha con hueco. b raiz, d hacia la punta, fr hacia donde abre; pf(t) perfil de anchura; cad=dict(g,k) la hace flexible"""
@@ -461,3 +464,37 @@ def pinzaC(s,esc_=1.,cs=('#e8542e','#b02c22','#ff9058','#701a1c','#fbe2bc'),aro_
     for i in range(3): e.elip(T0(-.052+.004*i,0,.170+.036*i),r_(.011-.001*i,.014,.011),CR,k=.006,R=R)
     if aro_: e.elip(T0(-.046,0,.088),r_(.033,.060,.033),aro_,k=.006,R=R)
     V,T_=e.malla(1000);C=e.colores(V,.005);C[((V-c0)@R)[:,2]>.276*esc_]=hx(R4);fijo([(V,[tuple(t) for t in T_],C)],{'finger3-1.'+s:1},nom+'B','brillo');cP=coord(P,W);TAPA.append(('m',(cP['b'+s+'w']>.4)&(cP['b'+s]>1.88)))
+def ojazo(c,r,mira=(0,-1,0),lad=1,iris='#3a2418',iris2='#6a4428',pup='#120c14',blanco='#fffdf6',tam=.66,parp=None,parp2=None,sube=.62,baja=.26,ceja=0,raja=0,pest=None,contorno='#1a1222',br=1.):
+    """ojo grande de dibujo: pupila amplia, dos brillos y parpado que da la actitud. c y r en metros (espacio de la cabeza)"""
+    c=np.asarray(c,float);ojo3(c,r,mira,blanco,iris,iris2,pup,raja=raja,tam=tam,parp=parp,parp2=parp2,ceja=ceja,lad=lad,sube=sube,baja=baja,viv=0)
+    d=nor(np.asarray(mira,float));x=nor(np.cross([0,0,1],d));u=np.cross(d,x);t=tam*r;q=lambda a,b,g:c+nor(d*np.sqrt(max(.05,1-(a*a+b*b)))+x*a+u*b)*r*g
+    L=[(*elip([0,0,0],(r*.20*br,r*.20*br,r*.08),7,10,alinea([0,0,1],nor(q(.30*tam*-lad*np.sign(x[0]),.40*tam,1.)-c))),'#ffffff'),(*elip([0,0,0],(r*.10*br,r*.10*br,r*.05),6,8,alinea([0,0,1],nor(q(-.34*tam*-lad*np.sign(x[0]),-.36*tam,1.)-c))),'#ffffff')]
+    cab([(L[0][0]+q(.30*tam*-lad*np.sign(x[0]),.40*tam,.985),L[0][1],L[0][2]),(L[1][0]+q(-.34*tam*-lad*np.sign(x[0]),-.36*tam,.985),L[1][1],L[1][2])],'brilloO','luz')
+    if pest:
+        for i,a in enumerate(np.radians([20,48,76])):
+            b=c+(x*lad*np.sign(x[0])*np.cos(a)+u*np.sin(a))*r*1.02+d*r*.30;e=nor(x*lad*np.sign(x[0])*np.cos(a)+u*np.sin(a)+d*.25);cab([(*tubo([b,b+e*r*.26,b+(e+u*.35)*r*.46],lambda t,qq:r*.075*(1.03-t),m=6)[:2],pest)],'pestO','pelo')
+def sonrisa(P,g=.0042,col='#2a1420',comis=0.):
+    """linea de boca por los puntos P (espacio de la cabeza), con las comisuras marcadas"""
+    L=spl(np.asarray(P,float),22);G_=[(*tubo(L,lambda t,q:g*(.55+.45*np.sin(PI_*np.clip(t,0,1))**.5),m=6)[:2],col)]
+    if comis: G_+=[(*elip(L[i],(g*comis,g*comis,g*comis),5,8),col) for i in(0,-1)]
+    cab(G_,'bocaS','plas')
+def carita(c1,cm,cr=(.128,.116,.112),cz=.162,nuca=(.084,.082,.080),moz=(-.106,.100,.062,.050,.044),par=.032,moj=.052,mojz=-.056,col=None,colm=None,nar=(.019,.014,'#2a1a20'),nz=.030,ojo=(.054,-.088,.186,.042),ok=None,boca='#3a1a20',ancho=.78,sonr=.020,rub=None,n=5600,ext=None,mat='pelo',matm='pelo',c2=None,lengua='#f08a90',abre=0):
+    """cabeza de dibujo: craneo redondo, hocico blandito, ojazos vivos, naricilla y sonrisa. moz=(y,z,ancho,largo,alto) · ojo=(x,y,z,radio)"""
+    H_=HC/.30;E3=lambda *a:np.array(a,float)*H_;esfera_cab(cr[0]*1.05/.30);my,mz,mw,ml,mh=moz
+    e=Esc(.0056);e.elip(E3(0,.012,cz),E3(*cr),c1,k=.03).elip(E3(0,.026,.060),E3(*nuca),c1,k=.05)
+    for s in(1,-1): e.elip(E3(s*cr[0]*.62,-cr[1]*.42,cz+mojz),E3(moj,moj*1.05,moj*.95),c1,k=.03)
+    if ext: ext(e,E3)
+    V,T_=e.malla(n);N=norm_(V,T_);C=e.colores(V,.006);u=V/H_;C=col(u,C) if col else C;en_cabeza(V,T_,C,'craneoC',mat);t1=cKDTree(V);pj=lambda p,o=.002:(lambda i:V[i]+N[i]*o)(t1.query(p)[1]);gestos(man=E3(0,my*.5,mz-mh*.6),par=E3(0,ojo[1],ojo[2]))
+    e=Esc(.0048);e.elip(E3(0,my,mz),E3(mw*.86,ml,mh),cm,k=.02)
+    for s in(1,-1): e.elip(E3(s*par,my-ml*.16,mz-mh*.12),E3(mw*.62,ml*.94,mh*.86),cm,k=.014)
+    Vm,Tm=e.malla(2600);Nm=norm_(Vm,Tm);Cm=e.colores(Vm,.006);Cm=colm(Vm/H_,Cm) if colm else Cm;en_cabeza(Vm,Tm,Cm,'mozoC',matm);t2=cKDTree(Vm);pm=lambda p,o=.0016:(lambda i:Vm[i]+Nm[i]*o)(t2.query(p)[1])
+    j=Esc(.0052);j.elip(E3(0,my*.92,mz-mh*.96),E3(mw*.66,ml*.72,.017),c2 or cm,k=.01);Vj,Tj=j.malla(700);en_cabeza(Vj,Tj,j.colores(Vj,.01),'mandC',matm,'man')
+    zc=mz-mh*.42;w=mw*ancho;P=[pm(E3(x,my-ml*1.4,zc-.010*np.cos(x/w*PI_*1.0)+sonr*(abs(x)/w)**2.2)) for x in np.linspace(-w,w,13)];sonrisa(P,.0044*H_,boca,1.25)
+    nw,nh,nc=nar
+    if nw:
+        k_=Esc(.0036);p=pm(E3(0,my-ml*1.3,mz+nz))/H_;k_.elip(E3(0,p[1]-nh*.15,p[2]),E3(nw,nh*.75,nh),nc,k=.006).elip(E3(0,p[1],p[2]-nh*.6),E3(nw*.5,nh*.6,nh*.6),nc,k=.008);Vn,Tn=k_.malla(520);en_cabeza(Vn,Tn,k_.colores(Vn,.002),'narizC','brillo');cab([(*elip(E3(nw*.30,p[1]-nh*.80,p[2]+nh*.45),E3(nw*.26,nh*.16,nh*.18),5,7),'#ffffff')],'brilloN','luz');cab([(*tubo([pm(E3(0,my-ml*1.3,p[2]/1.-nh)),pm(E3(0,my-ml*1.3,zc-.008))],.0030*H_,m=5)[:2],boca)],'surcoC','plas')
+    o=dict(iris='#3a2014',iris2='#7a4a24',tam=.74,sube=.64,baja=.24,ceja=0,parp=c1,parp2=oscuro(c1,.15));o.update(ok or {});mira=o.pop('mira',.10)
+    for s in(1,-1):
+        ojazo(E3(s*ojo[0],ojo[1],ojo[2]),ojo[3]*H_,(s*mira,-1,-.02),lad=s,**o)
+        if rub: cab([(*elip(pj(E3(s*(ojo[0]+.036),ojo[1]-.02,ojo[2]-.062),-.001),E3(.018,.008,.011),7,12,giro(0,0,s*30)),rub)],'colorC','plas')
+    X['carisma']={**X.get('carisma',{}),'ojo':1.};return E3,V,N,pj,pm,H_

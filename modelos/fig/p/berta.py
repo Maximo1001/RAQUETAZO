@@ -2,7 +2,7 @@ cuerpo('berta',g='f',edad=.35,mus=.80,peso=.45,pier=.0,hom=.30,cint=.20,H=.315,p
 NA,N2,N3,N4,CR,C2,NE,G2,CU,K2,K3,OR,ON,O3,ME,M2,M3,FU,F2,F3,AZ,A2,RO,BL,LE='#ea6a2c','#a83a1a','#ff9c50','#64201a','#ffe2a8','#e8b070','#1e161c','#3a2c34','#7c4e32','#4c2c1e','#a87448','#f2b83e','#a8701c','#ffe69a','#c0c8d8','#6e7890','#eef2fa','#ff7a1e','#ffc83a','#fff2a0','#2e4274','#1a2648','#c83034','#fbf4e8','#7ae0c8'
 H_=HC/.30;E3=lambda *a:np.array(a,float)*H_;esfera_cab(.36);yn=bon('neck01')[1];rg=np.random.default_rng(3)
 # ---- cabeza de salamandra: hocico ancho y redondeado, boca larga sonriente, ojos altos, manchas negras y crema
-e=Esc(.0056);e.elip(E3(0,.018,.170),E3(.104,.118,.082),NA,k=.03).elip(E3(0,-.070,.130),E3(.096,.080,.050),NA,k=.05).elip(E3(0,-.118,.128),E3(.070,.044,.036),NA,k=.04).elip(E3(0,.040,.070),E3(.076,.080,.080),NA,k=.05)
+e=Esc(.0056);e.elip(E3(0,.018,.170),E3(.124,.120,.088),NA,k=.03).elip(E3(0,-.070,.130),E3(.108,.080,.054),NA,k=.05).elip(E3(0,-.118,.128),E3(.078,.044,.038),NA,k=.04).elip(E3(0,.030,.050),E3(.104,.100,.090),NA,k=.05)
 for s in(1,-1):
     e.elip(E3(s*.066,-.050,.206),E3(.040,.044,.040),NA,k=.022);e.elip(E3(s*.084,-.030,.118),E3(.038,.056,.040),NA,k=.03);e.elip(E3(s*.066,-.080,.208),E3(.030,.028,.029),NA,k=.010).resta();e.elip(E3(s*.020,-.160,.146),E3(.0058,.007,.0046),N4,k=.003).resta();e.cap([E3(s*.0,-.085,.196),E3(s*.018,-.130,.168)],[.010*H_,.007*H_],NA,k=.014)
 e.cap([E3(-.100,-.036,.136),E3(-.080,-.108,.114),E3(0,-.166,.102),E3(.080,-.108,.114),E3(.100,-.036,.136)],[.0045*H_,.0075*H_,.0080*H_,.0075*H_,.0045*H_],N4,k=.003,n=34).resta()
@@ -11,8 +11,8 @@ j_=Esc(.0056)
 for t in np.linspace(0,1,7): j_.elip(E3(0,-.045-.088*t,.086+.004*t),E3(.082-.026*t,.034,.018-.003*t),CR,k=.02)
 Vj,Tj=j_.malla(1200);en_cabeza(Vj,Tj,j_.colores(Vj,.01),'mandS','brillo','man');v,f=elip(E3(0,-.084,.103),E3(.066,.066,.0052),8,16);en_cabeza(v,tri_(f),'#ff8a90','lenguaS','piel','man');cab([(*elip(E3(0,-.080,.106),E3(.074,.072,.0050),8,16),N4)],'bocaS','piel')
 for s in(1,-1):
-    ojo3(E3(s*.0660,-.081,.2085),.0340*H_,(s*.34,-1,.0),'#fff6da','#3a8a3a','#a8e84a',raja=0,tam=.78,parp=N2,parp2=N3,ceja=4,lad=s,sube=.40,baja=.68)
-    cab([(*tubo(spl([pj(E3(s*.098,-.040,.134)),pj(E3(s*.108,-.022,.146)),pj(E3(s*.106,-.004,.160))],7),lambda t,q:.0055*(1.05-.7*t),m=6)[:2],N4)]+[(*elip(pj(E3(s*(.050+.013*k),-.14,.134+.006*(k%2)),.0),E3(.0045,.002,.0045),5,7),N2) for k in range(3)],'comisB','plas');cab([(*tubo([pj(E3(s*(.026+.018*i),-.14,.110)),pj(E3(s*(.026+.018*i),-.14,.110))+[0,-.003,-.012]],lambda t,q:.0050*(1.02-t),m=5)[:2],BL) for i in range(3)],'dienteB','brillo') if 0 else None
+    ojazo(E3(s*.0680,-.072,.2060),.0400*H_,(s*.14,-1,.0),lad=s,iris='#2a5a2a',iris2='#8ad04a',tam=.74,parp=N2,parp2=NA,sube=.62,baja=.24,ceja=2);cab([(*elip(pj(E3(s*.088,-.10,.150),-.001),E3(.016,.007,.010),6,10),'#ff8a70')],'colorS','plas')
+    cab([(*tubo(spl([pj(E3(s*.100,-.046,.134)),pj(E3(s*.116,-.024,.152)),pj(E3(s*.114,-.004,.172))],7),lambda t,q:.0055*(1.05-.7*t),m=6)[:2],N4)]+[(*elip(pj(E3(s*(.050+.013*k),-.14,.134+.006*(k%2)),.0),E3(.0045,.002,.0045),5,7),N2) for k in range(3)],'comisB','plas');cab([(*tubo([pj(E3(s*(.026+.018*i),-.14,.110)),pj(E3(s*(.026+.018*i),-.14,.110))+[0,-.003,-.012]],lambda t,q:.0050*(1.02-t),m=5)[:2],BL) for i in range(3)],'dienteB','brillo') if 0 else None
     p=E3(s*.080,.030,.110)
     for i in range(3): b=p+E3(0,.018*i,-.014*i);k=f'br{s}{i}';L=np.array([b,b+[s*.045,.030,.026-.016*i],b+[s*.080,.070,.030-.030*i]]);cadena(k,'head',L+O,r=.012,g=.5,k=11,kf=.6,d=.86,c=0);v,f,t,a=tubo(spl(L,12),lambda t,q:.0105*(1-t)**.6+.0012,m=8);G_=[(v,f,np.where((t>.7)[:,None],hx(F2),hx(RO)))]+[(*tubo([spl(L,12)[z],spl(L,12)[z]+[s*.010,.004,w*.026]],lambda t,q:.0052*(1.03-t),m=5)[:2],FU) for z in(3,5,7,9) for w in(1,-1)];v,f,k_=une(G_);mete('branqB',v+O,f,k_,'brillo',None,wc=reparte(k,v+O))
 # ---- llamas vivas: cresta en cabeza y lomo, con huesos
